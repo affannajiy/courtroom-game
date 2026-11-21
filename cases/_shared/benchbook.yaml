@@ -1,0 +1,62 @@
+# Bench Book reference cards. A case unlocks the cards listed in its `benchbook:`.
+# Every card cites register IDs from LEGAL_SOURCES.md; the validator checks they are shippable.
+- id: bb_plea
+  title: Taking a plea
+  plain: "Before recording a guilty plea, the court must be sure the accused understands the nature and consequences of the plea and intends to admit the offence without qualification. A plea such as “I took it, but I only borrowed it” admits the act but denies an ingredient, so it is not recorded, and the case goes to trial."
+  claims: [L-011]
+- id: bb_theft
+  title: Theft and motor vehicle theft
+  plain: "Theft has five ingredients: movable property, in another's possession, taken without consent, with a dishonest intention, and moved in order to take it. “Dishonestly” means intending wrongful gain to one person or wrongful loss to another. Theft of a motor vehicle carries a minimum of one year's imprisonment."
+  claims: [L-022, L-001]
+- id: bb_identification
+  title: Identification evidence (Turnbull)
+  plain: "An honest witness can be wrong about a face. Ask how long they watched, from how far, in what light, with what in the way, whether they knew the person before, how long until they identified them, and whether their first description matches the accused. A first identification made in the dock carries little weight."
+  claims: [L-009]
+- id: bb_hearsay
+  title: Hearsay
+  plain: "Oral evidence must be direct: the witness saw, heard or perceived the fact themselves. An officer repeating what a neighbour told them, to prove that it is true, is hearsay and is objectionable unless an exception applies."
+  claims: [L-017]
+- id: bb_prima_facie
+  title: The prima facie ruling
+  plain: "When the prosecution closes its case, the court asks whether there is credible evidence on every ingredient which, if unrebutted, would warrant a conviction. The court weighs credibility at this stage (maximum evaluation). If any ingredient fails, the accused is acquitted without being called."
+  claims: [L-007, L-007b]
+- id: bb_defence_options
+  title: The three defence options
+  plain: "When calling for the defence, the court must read and explain three options to the accused: give sworn evidence from the witness box (and be cross-examined), make an unsworn statement from the dock (not cross-examined, little weight), or remain silent. If the accused testifies, they go first."
+  claims: [L-008, L-008b]
+- id: bb_alibi
+  title: Notice of alibi
+  plain: "Evidence that the accused was somewhere else at the time is allowed only if written notice was given to the prosecution in time for it to be investigated. Without notice, the court should not admit it."
+  claims: [L-019]
+- id: bb_magistrate_powers
+  title: A Magistrate's powers
+  plain: "A First Class Magistrate tries offences with a maximum of up to 10 years' imprisonment, but can sentence only up to 5 years, a RM10,000 fine, or 12 strokes (more only where previous convictions justify it, with reasons recorded). Civil claims up to RM100,000."
+  claims: [L-003, L-004]
+- id: bb_prior_statement
+  title: Police reports and earlier statements
+  plain: "A witness can be cross-examined on an earlier written statement, such as their police report. To contradict them with it, counsel must first draw their attention to the parts relied on. An inconsistent earlier statement goes to the witness's credit; a consistent one made at the time can corroborate them."
+  claims: [L-018]
+- id: bb_private_defence
+  title: Private defence
+  plain: "Nothing done in private defence is an offence. The right begins when there is a reasonable fear of danger to the body and lasts only while that fear lasts. It never extends to inflicting more harm than is necessary, and it does not arise if there is time to call the authorities."
+  claims: [L-014]
+- id: bb_hurt
+  title: Voluntarily causing hurt
+  plain: "Voluntarily causing hurt is punishable with up to one year's imprisonment, a fine of up to RM2,000, or both."
+  claims: [L-025]
+- id: bb_remand
+  title: Remand
+  plain: "A magistrate may order a suspect held for investigation only on reading the diary entries the IO must produce, after hearing the suspect or their counsel, and only as long as is necessary. For offences carrying under 14 years, the first order is at most 4 days and the second at most 3. Reasons must be recorded."
+  claims: [L-005, L-006, L-006b]
+- id: bb_theft_sentences
+  title: Sentences for theft
+  plain: "Simple theft: up to 7 years, or a fine, or both. Theft in a dwelling: up to 10 years and a fine. Theft by a clerk or servant: up to 7 years and a fine."
+  claims: [L-023, L-024]
+- id: bb_youthful
+  title: Youthful offenders
+  plain: "An offender aged 18 to under 21 is a youthful offender. Instead of prison, the court may discharge them after an admonition, release them to a parent on a bond or a good-behaviour order, or order community service of up to 240 hours."
+  claims: [L-012]
+- id: bb_bonds
+  title: Good-behaviour bonds
+  plain: "After a conviction, the court may release the offender on a good-behaviour bond instead of sentencing at once. Where the charge is proved, it may even do so without recording a conviction: dismiss after a caution, or a bond of up to 3 years, with compensation of up to RM50."
+  claims: [L-010]

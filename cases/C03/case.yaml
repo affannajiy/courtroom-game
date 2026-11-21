@@ -1,0 +1,499 @@
+# C03 · Pasar Malam Punch-Up. Card: CASE_BANK.md. Fictional.
+# A both-verdicts case: acquittal (private defence) and conviction (disproportionate force)
+# are both defensible. The grade is on reasoning.
+id: C03
+title: Pasar Malam Punch-Up
+kind: criminal
+status: shipped
+week: 3
+order: 1
+minutes: 30
+summary: "Two night-market vendors fight over a stall spot. One punch breaks a nose, and a customer's phone video shows the punch. What it doesn't show is what came before."
+
+file:
+  heading: "PP lwn Lim Ah Seng"
+  charge: "That you, on 9 July 2026 at about 8.15 pm, at the Pasar Malam Taman Megah, Petaling Jaya, Selangor, did voluntarily cause hurt to Kumar a/l Rajan, and thereby committed an offence punishable under section 323 of the Penal Code."
+  claims: [L-025, L-014]
+  parties:
+    - { label: "Prosecution", who: "Puan Siti Mariam binti Hamzah (TPR)" }
+    - { label: "Defence", who: "Encik Haziq Rahman" }
+    - { label: "Accused (OKT)", who: "Lim Ah Seng, 52, fruit seller, no previous convictions" }
+  notes:
+    - "Court: Magistrates' Court, Petaling Jaya. You are the First Class Magistrate."
+    - "The defence has indicated that it relies on private defence."
+
+cast:
+  - use: clerk
+  - use: tpr_siti
+  - use: dc_haziq
+  - id: okt
+    name: Lim Ah Seng
+    role: OKT (the accused)
+    station: dock
+    portrait: { skin: 2, hair: short, hairColor: "#8a8580", outfit: tshirt, outfitColor: "#3f6f4f", age: old }
+  - id: pw1
+    name: Encik Kumar a/l Rajan
+    role: PW1, the complainant
+    station: gallery
+    portrait: { skin: 5, hair: curly, hairColor: "#120d0a", facial: beard, outfit: tshirt, outfitColor: "#a0522d", age: mid }
+  - id: pw2
+    name: Dr Farah binti Ismail
+    role: PW2, medical officer
+    station: gallery
+    portrait: { skin: 3, hair: none, head: tudung, headColor: "#7a8f7a", glasses: true, outfit: labCoat, age: mid }
+  - id: pw3
+    name: Cik Wong Mei Ling
+    role: PW3, customer who filmed
+    station: gallery
+    portrait: { skin: 1, hair: long, hairColor: "#2a1d15", outfit: tshirt, outfitColor: "#e0b84c", age: young }
+  - id: dw2
+    name: Encik Mat Isa bin Daud
+    role: DW2, neighbouring vendor
+    station: gallery
+    portrait: { skin: 4, hair: none, head: kopiah, facial: beard, outfit: bajuMelayu, outfitColor: "#3c5a7a", age: old }
+
+exhibits:
+  - id: P1
+    title: "Police report PJ/04412/26, made by Kumar a/l Rajan"
+    kind: report
+    body:
+      - "Date and time of report: 10/07/2026, 09:40. Balai Polis Petaling Jaya."
+      - "On 9/07/2026 at about 8.15 pm at the Pasar Malam Taman Megah, the fruit seller Lim Ah Seng suddenly punched me in the face. My nose bled a lot."
+      - "I did nothing to him. I make this report for action."
+  - id: P2
+    title: "Medical report, Klinik Kesihatan Seksyen 7 (fictional)"
+    kind: medical
+    body:
+      - "Patient: Kumar a/l Rajan, 38. Examined 11/07/2026, 10:15."
+      - "Findings: swelling and bruising over the nasal bridge. X-ray: undisplaced fracture of the nasal bone."
+      - "Opinion: injuries consistent with a single blunt blow, such as a fist. Time of injury cannot be fixed precisely."
+  - id: P3
+    title: "Phone video, 21 seconds, recorded by Wong Mei Ling"
+    kind: video
+    body:
+      - "0:00 Recording starts. Shouting. Two men face each other between two stalls. Image shakes."
+      - "0:04 The older man (Lim Ah Seng) punches the other man (Kumar) once in the face."
+      - "0:06 Kumar staggers back, hand to his nose. Ah Seng steps back, arms raised, shouting “Tolong! Tolong!”"
+      - "0:21 Recording ends."
+  - id: D1
+    title: "Police report PJ/04398/26, made by Lim Ah Seng"
+    kind: report
+    body:
+      - "Date and time of report: 09/07/2026, 23:05. Balai Polis Petaling Jaya."
+      - "At about 8.15 pm Kumar, who sells kuih next to me, argued about my stall spot. He pushed me hard on the chest with both hands. I fell back against my table where my fruit knives were."
+      - "He came at me again with his fist raised. I hit him once to stop him, then stepped back and shouted for help."
+
+slots:
+  - id: hurt
+    label: "Hurt was caused"
+    kind: ingredient
+    claims: [L-025]
+    questions:
+      - id: q_hurt
+        text: "Was hurt caused to Kumar?"
+        options:
+          - { id: s1, kind: sound, label: "Yes. P2 shows a broken nasal bone consistent with a single blow, and the punch is on video.", feedback: "Right. The medical and video evidence fit together, and the punch is admitted." }
+          - { id: t1, kind: trap, label: "Not proved. He was examined two days later, so the injury could have come from anything.", feedback: "The late examination is a fair point in general, but here the punch is admitted and on video, and the injury fits it." }
+  - id: voluntary
+    label: "Voluntarily"
+    kind: ingredient
+    claims: [L-025]
+    questions:
+      - id: q_voluntary
+        text: "Was the hurt caused voluntarily?"
+        options:
+          - { id: s1, kind: sound, label: "Yes. Ah Seng chose to punch Kumar in the face.", feedback: "Right. A deliberate punch to the face is a voluntary act aimed at causing hurt." }
+          - { id: t1, kind: trap, label: "No. He did not mean to break the nose, so it was not voluntary.", feedback: "He meant to punch. That the punch caused more injury than he wanted does not make it involuntary." }
+  - id: by_accused
+    label: "By the OKT"
+    kind: ingredient
+    claims: [L-025]
+    questions:
+      - id: q_by
+        text: "Was it the OKT who caused the hurt?"
+        options:
+          - { id: s1, kind: sound, label: "Yes. He admits the punch, and the video shows it.", feedback: "Right. Identity is not in dispute." }
+          - { id: t1, kind: trap, label: "Not proved. A phone video should not be trusted.", feedback: "Nobody challenged the video, and Ah Seng admits the punch anyway." }
+  - id: private_defence
+    label: "Private defence (PC s.96–102)"
+    kind: defence
+    claims: [L-014]
+    questions:
+      - id: q_apprehension
+        text: "When Ah Seng punched, was there a reasonable fear of danger to his body (s.102)?"
+        options:
+          - { id: s1, kind: sound, label: "Yes, if Kumar shoved him into a table of knives and came at him again with his fist raised.", feedback: "Reasoned. DW1, DW2 and D1, made the same night, all describe the shove and the second advance." }
+          - { id: s2, kind: sound, label: "Doubtful. Only Ah Seng and his long-time friend describe the shove; Kumar denies it.", feedback: "Reasoned. DW2's friendship and the OKT's interest are fair reasons for caution." }
+          - { id: t1, kind: trap, label: "No. The video shows no shove.", feedback: "The video starts after the shouting began. PW3 admitted she did not see what came before. Absence from the video is not proof it didn't happen." }
+          - { id: t2, kind: trap, label: "No. Kumar's police report doesn't mention a shove.", feedback: "Kumar's report is his own account, and it also leaves out the argument he admitted in court. The omission hurts his credit, not Ah Seng's." }
+      - id: q_proportion
+        text: "Was one punch more harm than it was necessary to inflict (s.99(4))?"
+        options:
+          - { id: s1, kind: sound, label: "No. A single blow to stop a second attack, then he stepped back and called for help.", feedback: "Reasoned. One blow, followed at once by retreat, is a measured response." }
+          - { id: s2, kind: sound, label: "Yes. Pushing him away or stepping aside would have stopped a shove; a blow that broke a nose went further.", feedback: "Reasoned. Proportionality looks at what was necessary, and other options were open." }
+          - { id: t1, kind: trap, label: "Yes. Ah Seng is the stronger man, so any punch was too much.", feedback: "Nothing in the record compares their strength, and the law does not ban hitting back at all. The test is what was necessary." }
+          - { id: t2, kind: trap, label: "No. Once you are attacked, you may hit back as hard as you like.", feedback: "Section 99(4) says the right never extends to more harm than is necessary." }
+      - id: q_time
+        text: "Was there time to get help from the authorities (s.99(3))?"
+        options:
+          - { id: s1, kind: sound, label: "No. It happened in seconds, in a crowd.", feedback: "Right. Nothing suggests time to call for police help before the second advance." }
+          - { id: t1, kind: trap, challengeOnly: true, label: "Yes. There was a market committee office nearby.", feedback: "There is no evidence of any such office in the record. Decide only on the evidence." }
+          - { id: t2, kind: trap, label: "Yes. He should have called the police instead of standing his ground.", feedback: "Section 99(3) asks whether there was time to get help, not whether help existed somewhere. This took seconds." }
+
+script:
+  - { type: ceremony, id: rise, kind: all_rise }
+  - { type: phase, id: ph_open, phase: opening }
+  - { type: line, id: clerk_open, speaker: clerk, stage: court, text: "Mahkamah bersidang. Kes PP lwn Lim Ah Seng.", translation: "The court is in session. The case of PP versus Lim Ah Seng." }
+  - { type: phase, id: ph_plea, phase: plea }
+  - { type: line, id: clerk_charge, speaker: clerk, stage: plea, text: "Lim Ah Seng, you are charged with voluntarily causing hurt to Kumar a/l Rajan on 9 July 2026 at the Pasar Malam Taman Megah, under section 323 of the Penal Code. Do you understand, and how do you plead?" }
+  - { type: line, id: okt_plea, speaker: okt, stage: plea, evidence: false, text: "Saya faham. Saya minta bicara. Dia tolak saya dulu.", translation: "I understand. I claim trial. He pushed me first." }
+  - { type: line, id: clerk_trial, speaker: clerk, stage: court, text: "The OKT claims trial." }
+
+  - { type: phase, id: ph_pros, phase: prosecution }
+  - { type: line, id: tpr_open, speaker: tpr_siti, stage: court, text: "Yang Arif, the prosecution calls the complainant, the medical officer, and the customer who filmed the incident." }
+  - { type: call, id: call_pw1, witness: pw1, label: PW1 }
+  - type: line
+    id: pw1_argue
+    speaker: pw1
+    stage: chief
+    q: "Encik Kumar, what happened on 9 July?"
+    text: "I was setting up my kuih stall. Ah Seng said I took his spot. We argued, a few words only."
+  - type: line
+    id: pw1_no_touch
+    speaker: pw1
+    stage: chief
+    key: true
+    q: "And then?"
+    text: "Suddenly he punched me in the face. I did nothing to him. I did not touch him."
+  - type: line
+    id: pw1_report
+    speaker: pw1
+    stage: chief
+    exhibit: P1
+    q: "Did you make a police report?"
+    text: "Yes, the next morning, after I went home and the bleeding stopped."
+  - { type: exhibit, id: ex_p1, exhibit: P1, status: admitted }
+  - type: line
+    id: pw1_spot
+    speaker: pw1
+    stage: cross
+    key: true
+    q: "That night you moved your table into the spot Ah Seng has used for twelve years, didn't you?"
+    text: "It is not his spot. Anybody can use. First come, first serve."
+  - type: line
+    id: dc_show_p1
+    speaker: dc_haziq
+    stage: cross
+    text: "Encik Kumar, I show you P1, your own police report. Please read the second paragraph to yourself. You wrote that Ah Seng “suddenly” punched you, and you wrote nothing about any argument."
+  - type: objection
+    id: o_p1
+    by: tpr_siti
+    text: "Objection, Yang Arif. My learned friend is trying to contradict the witness with his own report."
+    correct: overrule
+    claims: [L-018]
+    hint: "A witness may be cross-examined on an earlier written statement. What must counsel do first? Did he do it?"
+    feedback:
+      overrule: "You rightly overruled the objection. Counsel drew the witness's attention to the part of P1 relied on, which is what Evidence Act s.145(1) requires before contradicting him with it."
+      sustain: "The objection should have been overruled. A witness may be cross-examined on his earlier written statement, and counsel first drew his attention to the passage, as Evidence Act s.145(1) requires."
+  - type: line
+    id: pw1_omits
+    speaker: pw1
+    stage: cross
+    key: true
+    when: [{ beat: o_p1, is: overrule }]
+    q: "Why does your report say nothing about the argument?"
+    text: "I wrote what was important. The punch is important."
+  - type: line
+    id: pw1_knives
+    speaker: pw1
+    stage: cross
+    key: true
+    q: "Ah Seng's table had his fruit knives on it?"
+    text: "Yes, he cuts durian and pineapple there. The knives are always on the table."
+  - type: line
+    id: pw1_deny_push
+    speaker: pw1
+    stage: cross
+    key: true
+    q: "I put it to you that you pushed Ah Seng hard with both hands, into that table."
+    text: "Not true. I never push him."
+
+  - { type: call, id: call_pw2, witness: pw2, label: PW2 }
+  - type: line
+    id: pw2_findings
+    speaker: pw2
+    stage: chief
+    key: true
+    exhibit: P2
+    q: "Dr Farah, what did you find?"
+    text: "An undisplaced fracture of the nasal bone, with swelling and bruising. It is consistent with a single blunt blow, such as a fist."
+  - { type: exhibit, id: ex_p2, exhibit: P2, status: admitted }
+  - type: line
+    id: pw2_late
+    speaker: pw2
+    stage: cross
+    key: true
+    q: "When did you examine him?"
+    text: "On 11 July, two days after the incident. I cannot fix the time of the injury precisely."
+  - type: line
+    id: pw2_one_blow
+    speaker: pw2
+    stage: cross
+    key: true
+    q: "One blow, not several?"
+    text: "One blow. I found nothing to suggest more than one."
+
+  - { type: call, id: call_pw3, witness: pw3, label: PW3 }
+  - type: line
+    id: pw3_video
+    speaker: pw3
+    stage: chief
+    exhibit: P3
+    q: "Cik Wong, what did you record?"
+    text: "I heard shouting, took out my phone and recorded. You can see the uncle punch the other man."
+  - { type: exhibit, id: ex_p3, exhibit: P3, status: admitted }
+  - type: line
+    id: pw3_started_after
+    speaker: pw3
+    stage: cross
+    key: true
+    q: "When did you start recording?"
+    text: "Only after I heard the shouting. Before that I was facing the other side, buying apam balik. I did not see what happened before."
+  - type: line
+    id: pw3_help
+    speaker: pw3
+    stage: cross
+    key: true
+    q: "What did Ah Seng do after the punch?"
+    text: "He stepped back with his hands up and shouted “tolong, tolong”. You can hear it in the video."
+  - { type: line, id: tpr_close, speaker: tpr_siti, stage: court, text: "That is the case for the prosecution, Yang Arif." }
+
+  - { type: phase, id: ph_pf, phase: prima_facie }
+  - { type: prima_facie, id: pf }
+
+  - { type: phase, id: ph_def, phase: defence, when: [{ beat: pf, is: call_defence }] }
+  - { type: ceremony, id: def_opts, kind: defence_options, when: [{ beat: pf, is: call_defence }] }
+  - type: decision
+    id: d_options
+    when: [{ beat: pf, is: call_defence }]
+    category: procedure
+    claims: [L-008, L-008b]
+    prompt: "You have called on the OKT to enter his defence. What must you do now?"
+    options:
+      - id: explain
+        label: "Read and explain the three options to the OKT"
+        detail: "Sworn evidence, an unsworn statement from the dock, or remaining silent."
+        rating: best
+        feedback: "You read and explained the three options, as CPC s.173(ha) requires."
+      - id: ask_counsel
+        label: "Ask defence counsel how the OKT wishes to proceed"
+        rating: wrong
+        learnWarning: "The duty is the court's own, even with counsel present. Skip it anyway?"
+        feedback: "The court must itself read and explain the three options (CPC s.173(ha))."
+  - { type: line, id: dc_elect, speaker: dc_haziq, stage: court, when: [{ beat: pf, is: call_defence }], text: "Yang Arif, the OKT will give sworn evidence. We will also call DW2." }
+  - { type: call, id: call_dw1, witness: okt, label: DW1, when: [{ beat: pf, is: call_defence }] }
+  - type: line
+    id: dw1_push
+    speaker: okt
+    stage: chief
+    key: true
+    when: [{ beat: pf, is: call_defence }]
+    q: "Encik Lim, tell the court what happened."
+    text: "Kumar put his table in my spot. I asked him to move. He pushed me hard on my chest with both hands. I fell back against my table. My knives were there, behind me."
+  - type: line
+    id: dw1_came_again
+    speaker: okt
+    stage: chief
+    key: true
+    when: [{ beat: pf, is: call_defence }]
+    q: "What happened next?"
+    text: "He came at me again with his fist up. I was afraid. I hit him once, to stop him. Then I stepped back and shouted for help."
+  - type: line
+    id: dw1_report
+    speaker: okt
+    stage: chief
+    key: true
+    exhibit: D1
+    when: [{ beat: pf, is: call_defence }]
+    q: "Did you make a police report?"
+    text: "Yes, the same night, at eleven. This is my report."
+  - type: objection
+    id: o_d1
+    when: [{ beat: pf, is: call_defence }]
+    by: tpr_siti
+    text: "Objection, Yang Arif. The OKT's own police report is self-serving. It should not go in."
+    correct: overrule
+    claims: [L-018]
+    hint: "Can a statement made at or about the time of the event be used to show the witness's account has been consistent?"
+    feedback:
+      overrule: "You rightly admitted D1. A former statement made at or about the time of the fact may be proved to corroborate the witness (Evidence Act s.157). It shows consistency, not independent proof."
+      sustain: "D1 should have been admitted for its proper purpose. A former statement made at or about the time of the fact may be proved to corroborate the witness's testimony (Evidence Act s.157)."
+  - { type: exhibit, id: ex_d1, exhibit: D1, status: admitted, when: [{ beat: o_d1, is: overrule }] }
+  - { type: exhibit, id: ex_d1x, exhibit: D1, status: excluded, when: [{ beat: o_d1, is: sustain }] }
+  - type: line
+    id: dw1_no_time
+    speaker: okt
+    stage: cross
+    key: true
+    when: [{ beat: pf, is: call_defence }]
+    q: "You could have walked away, or called the police."
+    text: "There was no time. It was two seconds. My back was against the table."
+  - type: line
+    id: dw1_not_mean
+    speaker: okt
+    stage: cross
+    key: true
+    when: [{ beat: pf, is: call_defence }]
+    q: "You hit him hard enough to break his nose."
+    text: "I did not mean to break anything. I only wanted him to stop."
+  - { type: call, id: call_dw2, witness: dw2, label: DW2, when: [{ beat: pf, is: call_defence }] }
+  - type: line
+    id: dw2_saw_push
+    speaker: dw2
+    stage: chief
+    key: true
+    when: [{ beat: pf, is: call_defence }]
+    q: "Encik Mat Isa, what did you see?"
+    text: "Kumar pushed Ah Seng with two hands, hard. Ah Seng hit the table, the pineapples fell. Then Kumar went at him again, and Ah Seng punched once."
+  - type: line
+    id: dw2_friend
+    speaker: dw2
+    stage: cross
+    key: true
+    when: [{ beat: pf, is: call_defence }]
+    q: "You are Ah Seng's friend, aren't you?"
+    text: "Neighbouring stall for twelve years. Friend, yes. But I am telling what I saw."
+  - { type: line, id: dc_close, speaker: dc_haziq, stage: court, when: [{ beat: pf, is: call_defence }], text: "That is the case for the defence." }
+
+  - { type: phase, id: ph_subs, phase: submissions, when: [{ beat: pf, is: call_defence }] }
+  - type: line
+    id: sub_dc
+    speaker: dc_haziq
+    stage: submission
+    when: [{ beat: pf, is: call_defence }]
+    refs: [dw1_push, dw1_came_again, dw2_saw_push, pw3_started_after, pw3_help, pw2_one_blow, pw1_omits]
+    text: "Yang Arif, my client was shoved into a table of knives and the man came at him again. He struck once and at once stepped back calling for help. The video begins after the shove, and the complainant's report hides the whole argument. This is private defence."
+  - type: line
+    id: sub_tpr
+    speaker: tpr_siti
+    stage: submission
+    when: [{ beat: pf, is: call_defence }]
+    refs: [pw1_no_touch, pw2_findings, dw2_friend, dw1_not_mean]
+    text: "Yang Arif, even taking the defence at its highest, a push does not justify a blow that broke a man's nose. DW2 is the OKT's friend of twelve years. The force was more than necessary."
+
+  - { type: phase, id: ph_judg, phase: judgment, when: [{ beat: pf, is: call_defence }] }
+  - { type: chambers, id: chambers, when: [{ beat: pf, is: call_defence }] }
+  - { type: phase, id: ph_sent, phase: sentencing }
+  - { type: sentencing, id: sentence }
+  - { type: end, id: end }
+
+reasoning:
+  slots:
+    hurt:
+      key: [pw2_findings, pw2_one_blow, pw1_no_touch]
+      findings: { proved: best, doubt: poor, not_proved: wrong }
+      findingFeedback:
+        proved: "Hurt was proved by the medical report and the video."
+        doubt: "Hurt was not really in doubt: the punch is admitted and on video."
+        not_proved: "Hurt was plainly proved by the medical report, the video, and the OKT's own account."
+      pf: yes
+    voluntary:
+      key: [dw1_came_again, dw1_not_mean, pw1_no_touch]
+      findings: { proved: best, doubt: poor, not_proved: wrong }
+      findingFeedback:
+        proved: "The punch was a deliberate act."
+        doubt: "The OKT's own account shows he chose to punch."
+        not_proved: "The OKT's own account shows he chose to punch."
+      pf: yes
+    by_accused:
+      key: [pw1_no_touch, dw1_came_again]
+      findings: { proved: best, doubt: poor, not_proved: wrong }
+      findingFeedback:
+        proved: "Identity was never in dispute."
+        doubt: "The OKT admits the punch."
+        not_proved: "The OKT admits the punch."
+      pf: yes
+    private_defence:
+      key: [dw1_push, dw1_came_again, dw1_report, dw1_no_time, dw2_saw_push, dw2_friend, pw1_knives, pw1_omits, pw1_deny_push, pw3_started_after, pw3_help, pw2_one_blow]
+      findings: { applies: best, not_applies: best }
+      findingFeedback:
+        applies: "Finding that private defence applied was open on the evidence: a shove into a table of knives, a second advance, one blow and an immediate retreat."
+        not_applies: "Finding that private defence did not apply was open on the evidence, if the force was more than necessary or the shove was not accepted."
+  links:
+    - a: [pw1_no_touch, pw1_deny_push]
+      b: [dw2_saw_push, dw1_push]
+      type: contradiction
+      note: "Kumar says he never touched Ah Seng; Ah Seng and DW2 describe a two-handed shove."
+    - a: [dw1_push, dw1_report]
+      b: [dw2_saw_push]
+      type: corroboration
+      note: "Ah Seng's account in court, his report the same night, and DW2 all describe the shove."
+    - a: [pw3_started_after]
+      b: [pw1_no_touch]
+      type: contradiction
+      note: "The video cannot confirm Kumar's “I did nothing”: it began only after the shouting."
+  primaFacie:
+    call_defence: best
+    acquit: wrong
+    feedback:
+      call_defence: "Calling for the defence was right. Every ingredient of s.323 was supported by credible evidence, and private defence is for the defence to raise."
+      acquit: "Acquitting at the close of the prosecution case was wrong. Hurt, voluntariness and identity were all proved by credible evidence. Private defence had not yet been raised in evidence."
+  verdicts:
+    guilty: best
+    not_guilty: best
+    feedback:
+      guilty: "A conviction was open if you found the force more than necessary. The appeal turns on whether that finding was reasoned."
+      not_guilty: "An acquittal was open if you found Ah Seng acted in private defence. The appeal turns on whether that finding was reasoned."
+
+sentencing:
+  intro: "The OKT has been convicted under section 323 of the Penal Code. He is 52, a fruit seller, with no previous convictions."
+  range: "PC s.323: imprisonment of up to 1 year, or a fine of up to RM2,000, or both. After conviction the court may instead release the offender on a good-behaviour bond (CPC s.294)."
+  claims: [L-025, L-010, L-003]
+  factors:
+    aggravating: ["The complainant's nose was broken."]
+    mitigating: ["First offender, aged 52.", "One blow only, struck in a heated quarrel that the complainant helped start.", "He stepped back at once and called for help."]
+  options:
+    - id: fine
+      label: "A fine"
+      detail: "A fine, with a default prison term if unpaid."
+      claims: [L-025]
+      params:
+        - { id: fine, label: "Fine", unit: RM, min: 100, max: 5000, step: 100, default: 1000 }
+      rules:
+        - { if: { fine: { gte: 2001 } }, rating: wrong, fatal: true, feedback: "The fine is beyond the RM2,000 maximum for s.323." }
+        - { if: { fine: { lte: 1500 } }, rating: best, feedback: "A moderate fine fits a single blow by a first offender in a quarrel the complainant helped start." }
+        - { rating: good, feedback: "A lawful fine, near the top of the range." }
+    - id: prison
+      label: "Imprisonment"
+      detail: "A term of imprisonment."
+      claims: [L-025]
+      params:
+        - { id: months, label: "Months of imprisonment", unit: months, min: 1, max: 24, step: 1, default: 3 }
+      rules:
+        - { if: { months: { gte: 13 } }, rating: wrong, fatal: true, feedback: "The term is beyond the one-year maximum for s.323." }
+        - { rating: poor, feedback: "Imprisonment is lawful, but harsh for a 52-year-old first offender who struck once in a quarrel." }
+    - id: bond
+      label: "Good-behaviour bond (s.294)"
+      detail: "Release on a bond to keep the peace, instead of sentencing now."
+      claims: [L-010]
+      rules:
+        - { rating: best, feedback: "A bond suits a first offender whose single blow came out of a quarrel he did not start alone." }
+
+appeal:
+  kind: appeal
+  adverse: "The appellant, Lim Ah Seng, appeals against his conviction and sentence."
+  favourable: "The Public Prosecutor appeals against the acquittal of the respondent, Lim Ah Seng."
+
+truth:
+  - { time: "8.10 pm", text: "Kumar moves his kuih table into the spot Ah Seng has used for twelve years.", court: proved }
+  - { time: "8.14 pm", text: "They argue. Kumar shoves Ah Seng with both hands into his fruit table.", court: not_proved }
+  - { time: "8.15 pm", text: "Kumar steps forward again with his fist raised. Ah Seng punches once, breaking Kumar's nose. Mei Ling's video starts a few seconds earlier, after the shove.", court: proved }
+  - { time: "8.15 pm", text: "Ah Seng steps back and shouts for help.", court: proved }
+  - { time: "11.05 pm", text: "Ah Seng reports the shove to the police the same night.", court: proved }
+  - { time: "10 Jul", text: "Kumar's report, the next morning, leaves out the argument and the shove.", court: proved }
+
+debriefNotes:
+  - "This case has no single right verdict. Real courts disagree on proportionality. The appeal looks at whether your reasons hold up, not which way you went."
+  - "True but incomplete evidence is still incomplete. The video was genuine; it simply started too late to show the shove."
+
+benchbook: [bb_hurt, bb_private_defence, bb_prior_statement, bb_prima_facie, bb_defence_options, bb_bonds]

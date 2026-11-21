@@ -1,0 +1,246 @@
+# THE BENCH: Case Building Blocks
+
+How a logical case is put together from reusable parts. Companion to `DESIGN.md`.
+
+> **Sources of the patterns.** The patterns come from real Malaysian acquittals reported in the news (broken chains of custody, CCTV with no s.90A certificate, delayed identification parades, missing witnesses) and from legal-drama plot devices. Each TV trope is turned into the version a real Malaysian court would allow. Cases are always **fictional**: never real people, and never a retelling of one real case.
+> ⚠ = a legal point to check against the current statute before it ships.
+
+---
+
+## How these blocks are used
+
+We use the blocks to **plan cases for the case bank**. Each case is designed by picking blocks and filling in the truth, then written out in full by hand. There is no random generator in v1. In code, the blocks become schema types, and the validator checks every case file against the rules below.
+
+## The core rule: truth first
+
+A case is never built by shuffling evidence. It is designed in one direction:
+
+```
+OFFENCE ──► TRUTH (what really happened) ──► EVIDENCE (what was captured, and how badly)
+   │                                             │
+   └──► DEFENCE THEORY ◄── WITNESSES (who saw what, and their bias) ◄┘
+                    │
+           COMPLICATIONS (1–3 twists, each one checked against the rules)
+                    │
+           REASONING MAP (worked out automatically) ──► VALIDATOR ──► case file
+```
+
+Every piece of evidence and every witness line comes from a **fact** in the truth. So the engine always knows what actually happened, who knows it, and what each exhibit can or cannot prove.
+
+---
+
+## Layer 1: Offence modules
+
+Each module defines: statute and section, **ingredients** (these become the slots on the judgment board), the court that can hear it, the sentence range, and which defences fit.
+
+### Criminal (Magistrates' Court range ⚠ confirm limits under the Subordinate Courts Act)
+
+| Module | Statute | Ingredients (slots on the board) | Defences that fit |
+|---|---|---|---|
+| Theft | PC s.379 | movable property · out of possession · without consent · dishonest intention · by the accused | identity, claim of right, consent, borrowing |
+| Motor vehicle theft | PC s.379A ⚠ minimum sentence | as theft + motor vehicle | identity, borrowing, purchase |
+| Receiving stolen property | PC s.411 | stolen property · retained · knowing or believing it stolen | no knowledge, bought it honestly |
+| Voluntarily causing hurt | PC s.323 | hurt caused · voluntarily · by the accused | private defence (s.96–106), accident, identity |
+| Criminal intimidation | PC s.506 | threat · of injury · intent to cause alarm | words misunderstood, no intent |
+| Cheating | PC s.420 | deception · dishonest inducement · delivery of property | civil dispute, no intent at the time |
+| Criminal breach of trust | PC s.406 | property entrusted · dishonest misappropriation | authorised use, accounting error |
+| Mischief | PC s.427 | damage · intent or knowledge · value threshold | accident, own property |
+| Drug possession | DDA 1952 s.12(2) ⚠ | drug identified · custody and control · knowledge | innocent carrier, no exclusive control |
+| Insulting a woman's modesty | PC s.509 | word or gesture · intent to insult modesty | misunderstanding, identity |
+
+### Civil (Magistrates' Court claim limit ⚠ confirm)
+
+| Module | Issues to be tried | Typical evidence |
+|---|---|---|
+| Debt / unpaid invoice | was there a debt · is it due · was it paid | invoices, bank transfers, WhatsApp |
+| Breach of contract (renovation, services) | terms agreed · breach · loss | quotation, chat logs, photos, expert report |
+| Road accident negligence | duty · breach · causation · contributory negligence · damages | police sketch plan, photos, medical report, repair quote |
+| Tenancy / deposit dispute | terms · damage beyond wear and tear · deduction justified | tenancy agreement, inventory, photos |
+| Defective goods | implied terms · defect · loss | receipt, expert report |
+
+### Procedural (short cases)
+
+| Module | Decision |
+|---|---|
+| Remand application (CPC s.117) | grant / reduce / refuse, after reading the investigation diary |
+| Bail application | amount, conditions, or refusal |
+| Guilty plea + mitigation | is the plea unequivocal? what sentence? |
+
+---
+
+## Layer 2: Truth templates
+
+A truth template is a short **timeline of facts**. Each fact has *who did it, where, when*, and **observability**: who or what could have perceived it.
+
+```
+fact F3: accused rides motorbike out of car park
+  time: 23:40 · location: Block C car park
+  observable_by: [CCTV_carpark (if working), guard (if on post), neighbour_balcony]
+  conditions: lighting=dim, weather=rain
+```
+
+The same offence can be paired with different truth templates. For example, theft could be:
+- **guilty, as charged**
+- **guilty of a lesser offence** (borrowed it, so there was no dishonest intention to keep it)
+- **innocent, wrong person** (the real thief looks similar)
+- **innocent, claim of right** (they genuinely believed they owned it)
+- **innocent, framed** (a complainant with a motive)
+
+Facts can be **conditional**, which is where variety comes from. The CCTV may be working or not, the guard may be at his post or on break.
+
+---
+
+## Layer 3: Evidence blocks
+
+Each evidence type is a **sensor**: a rule for what it records from the truth, plus the **defects** it can have. Defects are what make the evidence legally interesting.
+
+| Evidence block | Records | Possible defects | Law it teaches |
+|---|---|---|---|
+| Eyewitness identification | a face or clothing at fact F | short glimpse · distance · poor lighting · stranger · only identified in the dock · ID parade held late | Turnbull guidelines (case law, L-009) |
+| Identification parade | witness picks the accused | held long after the event · suspect stood out · witness was shown a photo first | weight of an ID parade |
+| CCTV footage | video of fact F | **no s.90A certificate**, so ordinary use must be proved orally (L-013b) · timestamp drift · low resolution · gap in the recording | Evidence Act s.90A |
+| Police report (FIR) | the complainant's first account | **made late** · **contradicts testimony** · gaps in the account | FIR used to test consistency (s.157 / s.145 ⚠) |
+| Cautioned statement / confession | the accused's own words | challenged as involuntary (threat, inducement) → **trial within a trial** | voluntariness ⚠ CPC s.113 |
+| Recovery of property | item found because of information from the accused | the information was not recorded · the find was not witnessed | Evidence Act s.27 |
+| Seizure and chain of custody | exhibit → IO → lab → court | **markings don't match the seizure list** · storage not accounted for · lab received a different weight | chain of custody |
+| Chemist report | drug type and weight | chain broken · sample not representative | DDA presumptions ⚠ |
+| Medical report | injuries and their cause | examined late · injury doesn't match the account | expert opinion, s.45 |
+| WhatsApp / phone records | messages and timestamps | not authenticated · screenshot only · sender's identity disputed | electronic documents s.90A |
+| Bank records | transfers | Bankers' Books provisions ⚠ · whose account it is | documentary proof |
+| Documents (contract, invoice) | terms and amounts | copy only (secondary evidence s.65) · signature disputed · bundle Part B/C | primary vs secondary evidence |
+| Expert report | opinion | outside their expertise · facts assumed wrongly · opposing expert disagrees | s.45, weight of expert evidence |
+| Physical exhibit | object | not produced in court · not identified by the witness | production of exhibits |
+
+---
+
+## Layer 4: Witness blocks
+
+**Witness = role × knowledge × reliability profile × demeanour × relationship.**
+
+- **Role:** complainant, eyewitness, investigating officer (IO), arresting/raiding officer, chemist, doctor, accused, alibi witness, character witness, expert.
+- **Knowledge:** the list of truth facts they actually perceived, and under what conditions. The engine **cannot** give a witness a line about a fact they did not observe, unless the line is a **lie** or a **hearsay** flag.
+- **Reliability profile:**
+
+| Profile | Behaviour in the record |
+|---|---|
+| Honest, accurate | consistent, with limits stated ("I didn't see his face clearly") |
+| Honest, mistaken | confident but wrong; becomes *more* certain over time (realistic memory drift) |
+| Partial knowledge | truthful, but cannot prove the disputed fact |
+| Interested | truthful in parts, with a motive to shade (owes money, ex-partner, rival) |
+| Protecting someone | lies on one specific fact, consistent elsewhere |
+| Recanting / hostile | testimony departs from the earlier statement → prosecution applies to **impeach credit (Evidence Act s.155)** ⚠ |
+| Coached | over-rehearsed, identical phrasing to another witness |
+
+- **Demeanour tags** (flavour only, never proof): nervous, combative, rehearsed, tearful. These are a **trap source**: "seemed nervous, so lying" is a trap reason on the board.
+- **Relationship:** a hidden link to another party, which can be revealed in cross-examination (the "undisclosed relationship" twist).
+
+---
+
+## Layer 5: Defence theory blocks
+
+| Theory | Needs from the truth/evidence | Real procedural hook |
+|---|---|---|
+| Mistaken identity | weak identification evidence | Turnbull |
+| Alibi | an alibi witness or document | **notice of alibi, CPC s.402A** ⚠: if the alibi is raised without notice, the judge rules on whether to allow it |
+| Claim of right / borrowing | relationship plus history between the parties | defeats "dishonest intention" |
+| Private defence | a fight sequence | PC s.96–106, proportionality |
+| Lack of knowledge (drugs) | shared access to the bag, car or room | rebutting a presumption ⚠ |
+| Fabrication / frame-up | a complainant with a motive | late police report, inconsistencies |
+| Civil dispute, not a crime | a contract between the parties | cheating vs. breach of contract |
+| Bare denial | nothing | **weak**: teaches that a bare denial doesn't raise doubt on its own |
+
+---
+
+## Layer 6: Complication blocks (TV trope → realistic version)
+
+Legal TV loves ambushes. Real Malaysian procedure mostly forbids them, so each trope becomes a **ruling the judge has to make**. This turns drama into gameplay.
+
+| TV trope | Realistic version in The Bench | What the player has to do |
+|---|---|---|
+| Surprise witness | application to call an additional witness / late document | rule on whether to allow it, given fairness to the other side and an adjournment |
+| Witness recants on the stand | witness departs from police statement | allow the s.155 impeachment? then weigh which version to believe |
+| Gotcha cross-examination | defence puts the earlier police report to the witness | pin the contradiction, link it |
+| Shocking new evidence | CCTV appears without a certificate | admissibility ruling: was "ordinary use" proved, by certificate or orally? (s.90A, L-013) |
+| Coerced confession | defence challenges voluntariness | run a **trial within a trial**, admit or exclude |
+| Missing key witness | the prosecution doesn't call an obvious witness | consider an **adverse inference (Evidence Act s.114(g))** ⚠ |
+| Evidence tampering | exhibit markings don't match the seizure list | is the chain broken? does it create doubt? |
+| Secret relationship | a witness is related to the complainant | reassess their interest and bias |
+| Last-minute alibi | alibi raised with no s.402A notice | allow it or not, and what weight to give it |
+| Defendant has no lawyer | unrepresented accused | the judge must explain rights and procedure fairly (a procedural-fairness score) |
+| Lost in translation | the interpreter's rendering is off | (later feature) spot the mistranslation |
+| Adjournment stalling | a party asks to postpone | grant or refuse, balancing delay against prejudice |
+
+---
+
+## Layer 7: Procedural event blocks (objections and rulings)
+
+Generated lines can carry an **objection hook**. The opposing lawyer objects and the player rules.
+
+| Objection | Fires when the line is… | Correct ruling depends on |
+|---|---|---|
+| Leading question | examination-in-chief asks "You saw him take it, didn't you?" | the stage of questioning (leading is allowed in cross-examination) |
+| Hearsay | the witness repeats what someone else said, to prove it true | the purpose (truth vs. just "it was said") |
+| Relevance | a question about unrelated history | the link to an ingredient |
+| Speculation / opinion | a lay witness guesses | whether they are an expert |
+| Bad character | a past conviction is raised | Evidence Act rules on character ⚠ s.54 |
+| Badgering | repetitive aggressive cross-examination | judge's duty to protect the witness |
+
+Each ruling **changes the record**. A sustained objection strikes the line, so it can't be pinned.
+
+---
+
+## The reasoning map (worked out, not hand-written)
+
+For each ingredient, the engine computes:
+- **Supporting paths:** which evidence proves it, and how strongly once defects are counted
+- **Undermining paths:** contradictions, defects, defence evidence
+- **Sound reasons** and **trap reasons** for the guided questions
+- **Defensible verdicts:** usually one. Some cases are deliberately set up so that **both verdicts are defensible**, and the grade is entirely on reasoning.
+
+## Validator (runs on every case file)
+
+- Every ingredient has at least one supporting path, unless the case is meant to fail at prima facie.
+- No witness says anything about a fact outside their knowledge, unless it is flagged as a lie or hearsay.
+- Every defect can actually be discovered in the record (no invisible flaws).
+- The complication count fits the difficulty budget.
+- The court has jurisdiction, and the possible sentences fall within its powers.
+- At least one trap reason and one sound reason exist for each key question.
+
+## Dialogue
+
+Each block includes **line banks** with slots, for example:
+`"{witness.name} saw the {item} at about {time}, from about {distance} metres."`
+They can be in EN and BM. In v1 they serve as writing prompts. Every line in a shipped case is written by hand.
+
+### Pages and delivery in the dialogue box
+
+The game splits a long line into pages of about 140 characters (around 3 lines). It splits at a sentence end first, then at a comma, and never inside a glossary term. The Court Record, search and grading always use the whole line. Two marks control delivery:
+
+| Mark | Effect | Example |
+|---|---|---|
+| `\|` | Forces a page break here, for timing. | `I saw him... \| ...and then he ran.` |
+| `{{word}}` | The key word of the line. It shows in the accent colour, and a soft ping plays as it appears (when sound is on). Use it **at most once per line**. | `It was {{red}}, not blue.` |
+
+The typewriter pauses briefly after a comma and longer after a full stop, so punctuation sets the rhythm. The validator rejects a `{{` without `}}`, more than one key word in a line, and a `|` at the start or end of a line.
+
+### Faces (`mood`)
+
+A line can set the speaker's face with `mood`. Without it, a witness in cross-examination looks **tense** and everyone else looks **neutral**. An objection always shows the objecting lawyer as **firm**.
+
+| mood | Face | Use it for |
+|---|---|---|
+| `neutral` | Calm. | Most lines. |
+| `tense` | Brows pulled down, a tight mouth, a small shake. | Pressure, a hard question. |
+| `nervous` | Brows up, eyes to the side, sweat, a small shake. | A witness who is unsure or caught out. |
+| `firm` | Narrowed eyes, a flat mouth. | Counsel pressing a point, a stern clerk. |
+
+Keep `nervous` and `firm` for the moments that matter. If every line has a mood, none of them stands out.
+
+```yaml
+- type: line
+  id: pw1_cap
+  speaker: pw1
+  stage: cross
+  mood: nervous
+  text: "A cap? Maybe he had a cap. I am not sure."
+```

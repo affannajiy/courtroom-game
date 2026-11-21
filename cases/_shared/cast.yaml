@@ -1,0 +1,26 @@
+# Recurring characters. A case pulls one in with `- use: <id>`.
+- id: clerk
+  name: Puan Norhayati binti Kassim
+  role: Court clerk
+  station: clerk
+  portrait: { skin: 3, hair: none, head: tudung, headColor: "#5b6f8f", outfit: bajuKurung, outfitColor: "#5b6f8f", age: mid }
+- id: tpr_siti
+  name: Puan Siti Mariam binti Hamzah
+  role: TPR (prosecution)
+  station: prosecution
+  portrait: { skin: 2, hair: none, head: tudung, headColor: "#2c3548", glasses: true, outfit: robe, age: mid }
+- id: dc_priya
+  name: Cik Priya Devi a/p Raman
+  role: Defence counsel
+  station: defence
+  portrait: { skin: 5, hair: bun, hairColor: "#1d1410", outfit: robe, age: young }
+- id: dc_gerald
+  name: Encik Gerald Tan Wei Ming
+  role: Defence counsel
+  station: defence
+  portrait: { skin: 1, hair: side, hairColor: "#b9b4ad", glasses: true, outfit: robe, age: old }
+- id: dc_haziq
+  name: Encik Haziq Rahman
+  role: Defence counsel
+  station: defence
+  portrait: { skin: 3, hair: short, hairColor: "#1b1512", facial: stubble, outfit: robe, age: young }

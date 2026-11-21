@@ -1,0 +1,44 @@
+# Court terms. The game underlines these in dialogue and explains them on tap, focus or hover.
+- term: Yang Arif
+  meaning: "“Your Honour”. How counsel and witnesses address the judge or magistrate."
+- term: TPR
+  meaning: "Timbalan Pendakwa Raya: Deputy Public Prosecutor. Conducts the prosecution."
+- term: OKT
+  meaning: "Orang Kena Tuduh: the accused person."
+- term: PP
+  meaning: "Pendakwa Raya: the Public Prosecutor. Criminal cases are titled “PP lwn (the accused)”."
+- term: lwn
+  meaning: "Lawan: “versus”."
+- term: IO
+  meaning: "Investigating Officer: the police officer in charge of the investigation."
+- term: CRT
+  meaning: "Court Recording and Transcription: the system that records every hearing. In this game it is the Court Record panel, kept by the clerk."
+- term: PW1
+  aliases: [PW2, PW3, PW4]
+  meaning: "Prosecution Witness 1, 2, 3 and so on, numbered in the order they testify."
+- term: DW1
+  aliases: [DW2, DW3]
+  meaning: "Defence Witness 1, 2, 3 and so on."
+- term: prima facie
+  meaning: "“On first view.” At the close of the prosecution case, the court asks whether there is credible evidence on every ingredient that, if unrebutted, would warrant a conviction."
+- term: a/l
+  aliases: [a/p]
+  meaning: "Anak lelaki / anak perempuan: “son of” / “daughter of”, used in Indian Malaysian names."
+- term: binti
+  aliases: [bin]
+  meaning: "“Daughter of” / “son of”, used in Malay names."
+- term: Puan
+  meaning: "Madam: a polite title for a woman."
+- term: Encik
+  meaning: "Mister: a polite title for a man."
+- term: Inspektor
+  meaning: "Inspector: a police officer's rank."
+- term: balai polis
+  aliases: [Balai Polis]
+  meaning: "Police station."
+- term: dock
+  meaning: "The enclosed seat where the accused sits during the trial."
+- term: remand
+  meaning: "Keeping a suspect in police custody, with a magistrate's order, while the police investigate."
+- term: mitigation
+  meaning: "What the defence says to reduce the sentence: the offender's background, remorse and circumstances."

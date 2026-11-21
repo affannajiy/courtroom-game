@@ -1,0 +1,210 @@
+# P01 · Seven Days, Please. Remand application. Card: CASE_BANK.md. Fictional.
+id: P01
+title: "Seven Days, Please"
+kind: remand
+status: shipped
+week: 2
+order: 2
+minutes: 10
+summary: "An IO asks you to remand a theft suspect for seven days. Read the investigation diary before you decide what the law allows, and what the investigation actually needs."
+
+file:
+  heading: "Permohonan reman: Muhammad Amirul bin Hassan"
+  application: "Application by Inspektor Zulkifli bin Omar under section 117 of the Criminal Procedure Code for the detention of Muhammad Amirul bin Hassan for 7 days, for investigation of an offence under section 380 of the Penal Code (theft in a dwelling house)."
+  claims: [L-005, L-006, L-024]
+  parties:
+    - { label: "Applicant", who: "Inspektor Zulkifli bin Omar (IO)" }
+    - { label: "For the suspect", who: "Encik Haziq Rahman" }
+    - { label: "Suspect", who: "Muhammad Amirul bin Hassan, 27, restaurant cook" }
+  notes:
+    - "This is the first remand application for this suspect."
+    - "The IO has handed up a copy of the investigation diary entries (P1). The suspect may not inspect it."
+
+cast:
+  - use: clerk
+  - use: dc_haziq
+  - id: io
+    name: Inspektor Zulkifli bin Omar
+    role: Investigating officer (applicant)
+    station: prosecution
+    portrait: { skin: 4, hair: short, hairColor: "#15100c", facial: moustache, outfit: police, age: mid }
+  - id: okt
+    name: Muhammad Amirul bin Hassan
+    role: The suspect
+    station: dock
+    portrait: { skin: 3, hair: short, hairColor: "#130e0a", outfit: tshirt, outfitColor: "#8a2f2f", age: young }
+
+exhibits:
+  - id: P1
+    title: "Investigation diary entries, Ampang IP 3311/26 (copy for the Magistrate)"
+    kind: diary
+    body:
+      - "18/11/2026 21:30. Report received: theft from house No. 12, Jalan Cempaka 2, Ampang. A laptop, a phone and RM 300 cash taken."
+      - "19/11/2026 10:00. Scene visited. CCTV footage from house No. 14 seized: a man enters the gate of No. 12 at 20:05."
+      - "20/11/2026 22:40. Suspect arrested at his rented room, Jalan Cempaka 4. The victim's phone seized from the room. Suspect's own phone seized."
+      - "21/11/2026 08:00. Suspect's statement recorded."
+      - "21/11/2026 08:30. Suspect produced before the Magistrate. Held since arrest at 22:40 on 20/11/2026."
+      - "Further investigation: trace the laptop; identify any buyer."
+      - "Suspect's details: fixed address (rented room, 2 years). Employed as a cook, Restoran Selera Cempaka. No previous record."
+
+slots: []
+
+script:
+  - { type: phase, id: ph_app, phase: application }
+  - { type: line, id: clerk_open, speaker: clerk, stage: court, text: "Permohonan reman di bawah seksyen 117 Kanun Tatacara Jenayah. Suspek, Muhammad Amirul bin Hassan.", translation: "A remand application under section 117 of the Criminal Procedure Code. The suspect is Muhammad Amirul bin Hassan." }
+  - type: line
+    id: io_apply
+    speaker: io
+    stage: application
+    key: true
+    text: "Yang Arif, I apply for a remand order of seven days for investigation under section 380 of the Penal Code. The suspect was arrested last night."
+  - type: line
+    id: io_reasons
+    speaker: io
+    stage: application
+    key: true
+    text: "We need time to trace the laptop and to find his accomplices. Seven days, please. He is the one on the CCTV, I am sure of it."
+    tip: "Does the diary mention any accomplice? Check P1 in the evidence binder."
+  - type: line
+    id: io_diary
+    speaker: io
+    stage: application
+    exhibit: P1
+    text: "I hand up the investigation diary entries."
+  - { type: exhibit, id: ex_p1, exhibit: P1, status: admitted }
+  - type: decision
+    id: d_diary
+    category: procedure
+    claims: [L-006, L-006b]
+    prompt: "The IO has handed up the diary entries. What do you do before ruling?"
+    help: "Open P1 in the evidence binder to read it."
+    options:
+      - id: read
+        label: "Read the diary entries myself"
+        detail: "Check what has been done, what is left, and how long he has already been held."
+        rating: best
+        feedback: "You examined the diary yourself, as s.117 requires, rather than taking the IO's word for it."
+      - id: rely
+        label: "Rely on the IO's summary"
+        detail: "The IO knows the case and has explained what he needs."
+        rating: wrong
+        learnWarning: "A magistrate who does not read the diary is rubber-stamping the application. Are you sure?"
+        feedback: "The magistrate must actually examine the diary entries, not rubber-stamp the IO's request (CPC s.117; PP v Audrey Keong Mei Cheng)."
+  - type: line
+    id: dc_rise
+    speaker: dc_haziq
+    stage: application
+    text: "Yang Arif, I appear for the suspect. May I be heard in reply?"
+  - type: decision
+    id: d_reps
+    category: procedure
+    claims: [L-006]
+    prompt: "Counsel for the suspect asks to make representations. Do you hear him?"
+    options:
+      - id: hear
+        label: "Hear counsel's representations"
+        rating: best
+        feedback: "You allowed representations, as CPC s.117(5) requires."
+      - id: refuse
+        label: "Refuse: the suspect has not been charged"
+        rating: wrong
+        learnWarning: "The suspect has a right to be heard even before any charge. Refuse anyway?"
+        feedback: "The magistrate shall allow the suspect or counsel to make representations (CPC s.117(5)), charged or not."
+  - type: line
+    id: dc_reps
+    speaker: dc_haziq
+    stage: application
+    key: true
+    when: [{ beat: d_reps, is: hear }]
+    text: "Yang Arif, the phone has been recovered and the CCTV seized. His statement has been recorded. He has lived at the same address for two years and works as a cook. Nothing in the diary needs him in a cell to trace a laptop. And seven days is more than the law allows on a first application for this offence."
+  - type: line
+    id: okt_reps
+    speaker: okt
+    stage: application
+    key: true
+    when: [{ beat: d_reps, is: hear }]
+    text: "Yang Arif, saya ada kerja. Kalau saya tak datang, saya kena buang."
+    translation: "Your Honour, I have a job. If I don't turn up, I will be sacked."
+
+  - { type: phase, id: ph_order, phase: order }
+  - type: decision
+    id: d_order
+    category: law
+    claims: [L-005, L-024, L-006b]
+    final: true
+    prompt: "Make your order on the application."
+    help: "Section 380 carries up to 10 years. Check the s.117(2) cap for an offence under 14 years, and ask what the investigation still needs."
+    options:
+      - id: grant7
+        label: "Grant 7 days, as asked"
+        rating: wrong
+        fatal: true
+        outcome: adverse
+        learnWarning: "Check the cap: an offence punishable with less than 14 years allows at most 4 days on a first application. Grant 7 anyway?"
+        feedback: "Seven days is unlawful. For an offence punishable with less than 14 years, a first order is capped at 4 days (CPC s.117(2)), and s.380 carries up to 10."
+      - id: grant4
+        label: "Grant 4 days"
+        detail: "The most the law allows on a first application for this offence."
+        rating: poor
+        outcome: adverse
+        feedback: "Four days is lawful, but the diary shows the key evidence already seized and nothing that needs the suspect in custody. Remand must be necessary, not the maximum by default."
+      - id: grant2
+        label: "Grant 2 days"
+        detail: "A short order, so the IO can follow up the laptop lead."
+        rating: good
+        outcome: adverse
+        feedback: "A short, reduced order is lawful and defensible, though the diary shows little that needs the suspect held."
+      - id: refuse
+        label: "Refuse remand"
+        detail: "The suspect is released. The police may continue to investigate."
+        rating: best
+        outcome: favourable
+        feedback: "Refusing remand was right. The phone and CCTV were seized, his statement was recorded, and a man with a fixed address and a job need not be held to trace a laptop."
+  - type: decision
+    id: d_reasons
+    category: procedure
+    claims: [L-006, L-006b]
+    prompt: "Record the main reason for your order."
+    help: "The magistrate shall record the reasons for authorising (or refusing) detention."
+    options:
+      - id: necessity
+        label: "Necessity: what is left to do, and whether it needs him in custody"
+        detail: "The evidence seized, the statement recorded, a fixed address and a job."
+        rating: best
+        feedback: "Your reasons turned on necessity for the investigation, which is the right question."
+      - id: guilty
+        label: "The CCTV shows he is probably guilty"
+        rating: wrong
+        learnWarning: "Remand is not a punishment and is not about guilt. Record this anyway?"
+        feedback: "Remand is not about guilt. Treating the suspect as already guilty is the classic remand error."
+      - id: trust_io
+        label: "The IO is experienced and knows what he needs"
+        rating: poor
+        feedback: "The decision is the magistrate's, on the diary, not the IO's. Deference is not a reason."
+  - type: line
+    id: clerk_recorded
+    speaker: clerk
+    stage: court
+    text: "The order and the reasons are recorded."
+  - { type: end, id: end }
+
+reasoning:
+  slots: {}
+  links: []
+
+appeal:
+  kind: revision
+  adverse: "The suspect, through counsel, applies to the High Court to revise the remand order."
+  favourable: "The Public Prosecutor applies to the High Court to revise the refusal of remand."
+
+truth:
+  - { time: "18 Nov, 8.05 pm", text: "Amirul slips through the open gate of No. 12 and takes a laptop, a phone and RM 300.", court: not_before_court }
+  - { time: "19 Nov", text: "He sells the laptop to a friend from the restaurant. The friend's number is saved in Amirul's phone.", court: not_before_court }
+  - { time: "20 Nov", text: "Amirul is arrested. His phone is seized, with the friend's number in it.", court: proved }
+  - { time: "Remand hearing", text: "There are no accomplices. The laptop could be traced from the seized phone without holding Amirul.", court: not_before_court }
+
+debriefNotes:
+  - "Amirul probably did take the items. That is why “he is probably guilty” is such a tempting reason, and why it is the wrong one: remand is for the investigation, not a punishment before trial."
+  - "The IO's seven-day request was unlawful on its face. Always check the cap against the offence's maximum."
+
+benchbook: [bb_remand, bb_theft_sentences]

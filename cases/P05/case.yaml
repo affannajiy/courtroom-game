@@ -1,0 +1,221 @@
+# P05 · Mitigation Day. Guilty plea and sentencing. Card: CASE_BANK.md. Fictional.
+id: P05
+title: Mitigation Day
+kind: plea_sentence
+status: shipped
+week: 3
+order: 2
+minutes: 12
+summary: "A 19-year-old first offender pleads guilty to shoplifting RM 340 of groceries, and has paid it all back. His mother is in the gallery. The TPR says theft in the area is rising. What sentence fits?"
+
+file:
+  heading: "PP lwn Kevin Raj a/l Selvam"
+  charge: "That you, on 2 October 2026 at about 6.20 pm, at Pasaraya Hemat Jaya, Jalan Besar, Klang, Selangor, did commit theft of groceries valued at RM 340.00 belonging to Pasaraya Hemat Jaya Sdn Bhd, and thereby committed an offence punishable under section 379 of the Penal Code."
+  claims: [L-023, L-022, L-003]
+  parties:
+    - { label: "Prosecution", who: "Puan Siti Mariam binti Hamzah (TPR)" }
+    - { label: "Defence", who: "Encik Gerald Tan Wei Ming" }
+    - { label: "Accused (OKT)", who: "Kevin Raj a/l Selvam, 19, diploma student, no previous convictions" }
+  notes:
+    - "Court: Magistrates' Court, Klang. You are the First Class Magistrate."
+    - "The defence has indicated that the OKT will plead guilty."
+    - "Date of birth on the charge sheet: 14 May 2007 (aged 19)."
+
+cast:
+  - use: clerk
+  - use: tpr_siti
+  - use: dc_gerald
+  - id: okt
+    name: Kevin Raj a/l Selvam
+    role: OKT (the accused)
+    station: dock
+    portrait: { skin: 5, hair: short, hairColor: "#110c09", outfit: shirt, outfitColor: "#d9d2c2", age: young }
+
+exhibits:
+  - id: P1
+    title: "Facts of the case, read by the TPR"
+    kind: document
+    body:
+      - "On 2 October 2026 at about 6.20 pm the OKT took rice, cooking oil, milk powder, tinned food and toiletries worth RM 340.00 from Pasaraya Hemat Jaya and walked past the cashier without paying."
+      - "A store guard stopped him at the exit. The goods were recovered in a resaleable condition. The police were called and the OKT was arrested."
+      - "On 9 October 2026 the OKT, through his mother, paid the store RM 340.00 in full. Receipt attached."
+  - id: D1
+    title: "Letter from the OKT's college, and a letter from his mother"
+    kind: document
+    body:
+      - "Kolej Teknologi Klang (fictional): Kevin is a second-year diploma student in hospitality with 92% attendance. The college will allow him to complete his studies."
+      - "From Puan Lakshmi a/p Muthu: “I lost my cleaning job in September. Kevin wanted to help with the house. I know what he did was wrong. I will make sure he never does this again.”"
+
+slots: []
+
+script:
+  - { type: ceremony, id: rise, kind: all_rise }
+  - { type: phase, id: ph_plea, phase: plea }
+  - { type: line, id: clerk_charge, speaker: clerk, stage: plea, text: "Kevin Raj a/l Selvam, you are charged with the theft of groceries worth RM 340 from Pasaraya Hemat Jaya on 2 October 2026, under section 379 of the Penal Code. Do you understand the charge?" }
+  - { type: line, id: okt_understand, speaker: okt, stage: plea, evidence: false, text: "Faham, Yang Arif.", translation: "I understand, Your Honour." }
+  - { type: line, id: okt_plead, speaker: okt, stage: plea, evidence: false, text: "Saya mengaku salah.", translation: "I plead guilty." }
+  - type: decision
+    id: d_plea
+    category: procedure
+    claims: [L-011]
+    prompt: "The OKT pleads guilty, with no qualification. What do you do before recording the plea?"
+    help: "The court must be sure the accused understands the nature and consequences of the plea."
+    options:
+      - id: ascertain
+        label: "Explain the consequences and confirm he still pleads guilty"
+        detail: "Make sure he understands the charge, that he could go to prison, and that he admits it without qualification."
+        rating: best
+        verdict: guilty
+        feedback: "You ascertained that the OKT understood the nature and consequences of his plea before recording it (CPC s.173(b))."
+      - id: record
+        label: "Record the plea at once"
+        detail: "He has said he understands and pleads guilty."
+        rating: poor
+        verdict: guilty
+        learnWarning: "He is 19 and this is his first time in court. Has the court done everything s.173(b) asks before recording a plea?"
+        feedback: "The plea was unequivocal, but the court should have first made sure he understood its nature and consequences (CPC s.173(b)). With a young first offender, that step matters."
+      - id: reject
+        label: "Reject the plea and fix a trial date"
+        rating: wrong
+        goto: end
+        learnWarning: "Is anything in his plea qualified? Reject it anyway?"
+        feedback: "Nothing in the plea was qualified. There was no reason to reject it."
+  - { type: line, id: clerk_explain, speaker: clerk, stage: plea, when: [{ beat: d_plea, is: ascertain }], text: "Kevin, the court explains: if you plead guilty, you may be sentenced to prison, a fine, or both. Do you understand, and do you still plead guilty?" }
+  - { type: line, id: okt_confirm, speaker: okt, stage: plea, evidence: false, when: [{ beat: d_plea, is: ascertain }], text: "Ya. Saya faham. Saya mengaku salah.", translation: "Yes. I understand. I plead guilty." }
+  - { type: line, id: tpr_facts, speaker: tpr_siti, stage: court, exhibit: P1, when: [{ beat: d_plea, is: [ascertain, record] }], text: "Yang Arif, I tender the facts of the case." }
+  - { type: exhibit, id: ex_p1, exhibit: P1, status: admitted, when: [{ beat: d_plea, is: [ascertain, record] }] }
+  - { type: line, id: okt_facts, speaker: okt, stage: plea, when: [{ beat: d_plea, is: [ascertain, record] }], text: "Ya, saya setuju dengan fakta itu.", translation: "Yes, I agree with those facts." }
+  - { type: line, id: clerk_proved, speaker: clerk, stage: court, when: [{ beat: d_plea, is: [ascertain, record] }], text: "The court is satisfied that the charge is proved on the OKT's own plea." }
+
+  - { type: phase, id: ph_sent, phase: sentencing, when: [{ beat: d_plea, is: [ascertain, record] }] }
+  - type: line
+    id: tpr_record
+    speaker: tpr_siti
+    stage: court
+    key: true
+    when: [{ beat: d_plea, is: [ascertain, record] }]
+    text: "Yang Arif, the OKT has no previous record. However, thefts from shops in Klang have risen sharply this year. The prosecution asks for a sentence that deters others."
+  - type: line
+    id: dc_mitigation
+    speaker: dc_gerald
+    stage: court
+    key: true
+    exhibit: D1
+    when: [{ beat: d_plea, is: [ascertain, record] }]
+    text: "Yang Arif, in mitigation: Kevin is 19, a first offender, a second-year diploma student. His mother, a single parent, lost her job in September; he took food for the house. Every sen has been repaid. He pleaded guilty at the first opportunity. His mother is in court today. I ask the court to consider the options for a youthful offender, or a bond without recording a conviction."
+  - { type: exhibit, id: ex_d1, exhibit: D1, status: admitted, when: [{ beat: d_plea, is: [ascertain, record] }] }
+  - type: line
+    id: mother
+    speaker: narrator
+    stage: narration
+    when: [{ beat: d_plea, is: [ascertain, record] }]
+    text: "In the gallery, Puan Lakshmi stands when her son's name is mentioned, and sits again when the clerk gestures to her."
+  - type: decision
+    id: d_weight
+    when: [{ beat: d_plea, is: [ascertain, record] }]
+    category: sentence
+    claims: [L-012, L-010]
+    prompt: "Before you choose a sentence: which consideration should carry the most weight here?"
+    options:
+      - id: rehab
+        label: "Rehabilitation of a young first offender who has repaid in full"
+        rating: best
+        feedback: "You put rehabilitation first, which is what the youthful offender provisions are built around."
+      - id: deterrence
+        label: "General deterrence, because shop theft in Klang is rising"
+        rating: poor
+        feedback: "Deterrence matters, but a rising local trend says little about this offender, and the law gives special options for young first offenders."
+      - id: mother
+        label: "His mother's presence shows he has support at home"
+        rating: good
+        feedback: "Family support is a fair factor, and it makes a release to his mother realistic, though rehabilitation is the governing aim."
+  - { type: sentencing, id: sentence }
+  - { type: end, id: end }
+
+reasoning:
+  slots: {}
+  links: []
+
+sentencing:
+  intro: "The charge under section 379 of the Penal Code is proved on the OKT's own plea. He is 19, a first offender, and has repaid RM 340 in full."
+  range: "PC s.379: imprisonment of up to 7 years, or a fine, or both (a Magistrate may pass at most 5 years and RM10,000, SCA s.87). As he is aged 18 to under 21, he is a youthful offender (CPC s.293). The court may also use a bond after conviction (s.294), or, without recording a conviction, an admonition or a bond of up to 3 years (s.173A)."
+  claims: [L-023, L-003, L-012, L-010]
+  factors:
+    aggravating: ["Shop theft in the area is rising (TPR)."]
+    mitigating: ["Aged 19, first offender.", "Early guilty plea.", "Full restitution of RM 340.", "Family hardship; his mother is in court.", "A diploma student whose college will keep him."]
+  options:
+    - id: prison
+      outcome: adverse
+      label: "Imprisonment"
+      detail: "A term of imprisonment."
+      claims: [L-023, L-003]
+      params:
+        - { id: months, label: "Months of imprisonment", unit: months, min: 1, max: 84, step: 1, default: 3 }
+      rules:
+        - { if: { months: { gte: 61 } }, rating: wrong, fatal: true, feedback: "The term is beyond a Magistrate's power of 5 years (SCA s.87(1))." }
+        - { rating: poor, feedback: "Imprisonment is lawful, but a prison term for a 19-year-old first offender who repaid in full ignores the youthful offender options and risks his studies." }
+    - id: fine
+      outcome: adverse
+      label: "A fine"
+      detail: "A fine, with a default term if unpaid."
+      claims: [L-023, L-003]
+      params:
+        - { id: fine, label: "Fine", unit: RM, min: 100, max: 15000, step: 100, default: 1000 }
+      rules:
+        - { if: { fine: { gte: 10001 } }, rating: wrong, fatal: true, feedback: "The fine is beyond a Magistrate's power of RM10,000 (SCA s.87(1))." }
+        - { if: { fine: { lte: 1500 } }, rating: good, feedback: "A modest fine is lawful, though it records a conviction against a 19-year-old and burdens a family already in hardship." }
+        - { rating: poor, feedback: "A large fine punishes a family that has just lost its income, for goods already repaid." }
+    - id: s294
+      outcome: favourable
+      label: "Good-behaviour bond after conviction (s.294)"
+      detail: "Convict, then release on a bond instead of sentencing now."
+      claims: [L-010]
+      rules:
+        - { rating: good, feedback: "A bond is a sound, lenient choice, though it still records a conviction." }
+    - id: s173a_bond
+      outcome: favourable
+      label: "Bond without recording a conviction (s.173A)"
+      detail: "Discharge him on a bond to be of good behaviour, with no conviction recorded."
+      claims: [L-010]
+      params:
+        - { id: years, label: "Length of the bond", unit: years, min: 1, max: 5, step: 1, default: 2 }
+      rules:
+        - { if: { years: { gte: 4 } }, rating: wrong, fatal: true, feedback: "A s.173A bond can last at most 3 years." }
+        - { rating: best, feedback: "A bond without a conviction protects his future while holding him to account, which suits a repaid first offence." }
+    - id: s293_parent
+      outcome: favourable
+      label: "Release to his mother on a bond (s.293(1)(b))"
+      detail: "Youthful offender: released to his mother's care on a bond."
+      claims: [L-012]
+      params:
+        - { id: months, label: "Length of the bond", unit: months, min: 3, max: 24, step: 3, default: 12 }
+      rules:
+        - { if: { months: { gte: 13 } }, rating: wrong, fatal: true, feedback: "A bond under s.293(1)(b) can last at most 12 months." }
+        - { rating: best, feedback: "Releasing him to his mother, who is in court, uses the youthful offender provisions as intended." }
+    - id: s293_cso
+      outcome: favourable
+      label: "Community service (s.293(1)(e))"
+      detail: "Youthful offender: unpaid community work."
+      claims: [L-012]
+      params:
+        - { id: hours, label: "Hours of community service", unit: hours, min: 20, max: 400, step: 20, default: 120 }
+      rules:
+        - { if: { hours: { gte: 241 } }, rating: wrong, fatal: true, feedback: "Community service under s.293 is capped at 240 hours." }
+        - { rating: best, feedback: "Community service lets him make amends without prison or a lost diploma." }
+
+appeal:
+  kind: appeal
+  adverse: "The appellant, Kevin Raj a/l Selvam, appeals against sentence."
+  favourable: "The Public Prosecutor appeals against sentence as manifestly inadequate."
+
+truth:
+  - { time: "Sep 2026", text: "Puan Lakshmi loses her cleaning job. The rent is late.", court: proved }
+  - { time: "2 Oct 2026", text: "Kevin takes groceries for the house and is stopped at the exit.", court: proved }
+  - { time: "9 Oct 2026", text: "His mother borrows from her sister to repay the store in full.", court: proved }
+  - { time: "After court", text: "Kevin finishes his diploma. He was always going to stop: he was caught the first time.", court: not_before_court }
+
+debriefNotes:
+  - "Sentencing has a range, not one right answer. Several options here are equally sound."
+  - "Whipping with a light cane under s.293(1)(c) is left out of this game."
+
+benchbook: [bb_youthful, bb_bonds, bb_theft_sentences, bb_plea, bb_magistrate_powers]

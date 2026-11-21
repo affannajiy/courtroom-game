@@ -1,0 +1,458 @@
+# C02 · The Borrowed Kancil. Card: CASE_BANK.md. Fictional.
+id: C02
+title: The Borrowed Kancil
+kind: criminal
+status: shipped
+week: 2
+order: 1
+minutes: 25
+summary: "A cousin reports his Kancil stolen, eleven days after it ‘went missing’. The car turns up outside the accused's workplace. Was this theft, or a family quarrel brought to court?"
+
+file:
+  heading: "PP lwn Hafiz bin Kamarul"
+  charge: "That you, on or about 3 August 2026, at Jalan Kenari 5, Taman Sri Muda, Shah Alam, Selangor, did commit theft of a motorcar, Perodua Kancil, registration number BCD 2217, belonging to Rosli bin Ahmad, and thereby committed an offence punishable under section 379A of the Penal Code."
+  claims: [L-001, L-003, L-022]
+  parties:
+    - { label: "Prosecution", who: "Puan Siti Mariam binti Hamzah (TPR)" }
+    - { label: "Defence", who: "Encik Gerald Tan Wei Ming" }
+    - { label: "Accused (OKT)", who: "Hafiz bin Kamarul, 31, factory technician, no previous convictions" }
+  notes:
+    - "Court: Magistrates' Court, Shah Alam. You are the First Class Magistrate."
+    - "The OKT and the complainant are cousins: their mothers are sisters."
+    - "The complainant's police report is dated 14 August 2026."
+
+cast:
+  - use: clerk
+  - use: tpr_siti
+  - use: dc_gerald
+  - id: okt
+    name: Hafiz bin Kamarul
+    role: OKT (the accused)
+    station: dock
+    portrait: { skin: 4, hair: short, hairColor: "#16100c", facial: moustache, outfit: shirt, outfitColor: "#8fa3b8", age: young }
+  - id: pw1
+    name: Encik Rosli bin Ahmad
+    role: PW1, the complainant
+    station: gallery
+    portrait: { skin: 4, hair: none, head: songkok, outfit: bajuMelayu, outfitColor: "#6c4f8a", age: mid }
+  - id: pw2
+    name: Koperal Lim Boon Huat
+    role: PW2, arresting officer
+    station: gallery
+    portrait: { skin: 1, hair: short, hairColor: "#1a1410", outfit: police, age: mid }
+  - id: dw2
+    name: Puan Kamala a/p Suppiah
+    role: DW2, neighbour
+    station: gallery
+    portrait: { skin: 6, hair: long, hairColor: "#3a3a3a", glasses: true, outfit: bajuKurung, outfitColor: "#b0465a", age: old }
+
+exhibits:
+  - id: P1
+    title: "Police report Shah Alam/07720/26, made by Rosli bin Ahmad"
+    kind: report
+    body:
+      - "Date and time of report: 14/08/2026, 10:25. Balai Polis Seksyen 11, Shah Alam."
+      - "On 3/08/2026 I found that my motorcar Perodua Kancil BCD 2217 was no longer parked outside my house at Jalan Kenari 5, Taman Sri Muda."
+      - "I did not give anyone permission to take my car. I suspect my cousin Hafiz bin Kamarul took it."
+      - "I make this report for police action."
+  - id: D1
+    title: "Screenshot of WhatsApp messages between Rosli and Hafiz"
+    kind: chat
+    body:
+      - "Rosli (12/12/2025, 21:14): Kereta tu kau guna je la. Aku dah ada Bezza."
+      - "(Translation: Just use the car. I have the Bezza now.)"
+      - "Hafiz (12/12/2025, 21:16): Ok bang, terima kasih. Roadtax aku bayar."
+      - "(Translation: OK brother, thank you. I'll pay the road tax.)"
+
+slots:
+  - id: property
+    label: "Movable property: a motor vehicle"
+    kind: ingredient
+    claims: [L-022, L-001]
+    questions:
+      - id: q_property
+        text: "Was the Kancil movable property, and a motor vehicle?"
+        options:
+          - { id: s1, kind: sound, label: "Yes. The Kancil was recovered and identified.", feedback: "Right. Nobody disputes the car." }
+          - { id: t1, kind: trap, label: "No. A car used by the family for years is shared property.", feedback: "Whose car it is goes to possession and consent, not to whether it is movable property." }
+  - id: possession
+    label: "In another person's possession"
+    kind: ingredient
+    claims: [L-022]
+    questions:
+      - id: q_possession
+        text: "Was the Kancil in Rosli's possession?"
+        options:
+          - { id: s1, kind: sound, label: "Yes. It is registered to Rosli, and he says it was parked at his house.", feedback: "Reasonable. Ownership and the car being kept at his house support possession, though Hafiz's long use complicates it." }
+          - { id: t1, kind: trap, label: "No. Rosli is lying about everything, so nothing he says counts.", feedback: "An interested witness is not wholly unbelievable. Weigh each part of his evidence against the rest of the record." }
+  - id: consent
+    label: "Taken without consent"
+    kind: ingredient
+    claims: [L-022]
+    questions:
+      - id: q_consent
+        text: "Did Hafiz have Rosli's consent on 3 August?"
+        options:
+          - { id: s1, kind: sound, label: "In real doubt. “Guna je la kereta tu”, two years of open use, and no message withdrawing it.", feedback: "Right. Rosli's own message gave consent, and nothing in writing ever withdrew it." }
+          - { id: s2, kind: sound, label: "In real doubt. Rosli's report came 11 days later, the day after a quarrel over RM 3,000.", feedback: "Right. The timing gives Rosli a motive, which weakens his denial of consent." }
+          - { id: t1, kind: trap, label: "No consent. Rosli is the owner, and he says so.", feedback: "Rosli's word is the evidence being tested. His own message and his motive put it in doubt." }
+          - { id: t2, kind: trap, label: "No consent. A police report is official, so its account must be true.", feedback: "A police report is only the maker's own account. A late report made after a quarrel deserves caution." }
+  - id: dishonest
+    label: "Dishonest intention"
+    kind: ingredient
+    claims: [L-022]
+    questions:
+      - id: q_dishonest
+        text: "Did Hafiz take the car dishonestly?"
+        options:
+          - { id: s1, kind: sound, label: "In doubt. He used it openly, at his own workplace, with the key, as he had for two years.", feedback: "Right. Open, long use is consistent with an honest belief that he was allowed to use the car." }
+          - { id: s2, kind: sound, label: "In doubt. He paid the road tax, which fits an arrangement rather than a theft.", feedback: "Right. Paying the car's costs supports his account of permission." }
+          - { id: t1, kind: trap, label: "Yes. He owed Rosli money, so he must have kept the car out of spite.", feedback: "The debt explains Rosli's anger, not Hafiz's intention. Nothing shows Hafiz kept the car to cause loss." }
+          - { id: t2, kind: trap, challengeOnly: true, label: "Yes. He did not hand the car back the moment Rosli was angry.", feedback: "Rosli asked for money, not the car. Not volunteering the car back is not dishonesty." }
+  - id: by_accused
+    label: "Moved by the OKT"
+    kind: ingredient
+    claims: [L-022]
+    questions:
+      - id: q_by
+        text: "Was it the OKT who moved the car?"
+        options:
+          - { id: s1, kind: sound, label: "Yes. He was found using it, with the key, and does not deny it.", feedback: "Right. The dispute is about permission, not who drove the car." }
+          - { id: t1, kind: trap, label: "Not proved. Nobody saw him drive it away on 3 August.", feedback: "Hafiz accepts he had and used the car. Identity is not in dispute here." }
+
+script:
+  - { type: ceremony, id: rise, kind: all_rise }
+  - { type: phase, id: ph_open, phase: opening }
+  - { type: line, id: clerk_open, speaker: clerk, stage: court, text: "Mahkamah bersidang. Kes PP lwn Hafiz bin Kamarul.", translation: "The court is in session. The case of PP versus Hafiz bin Kamarul." }
+  - { type: phase, id: ph_plea, phase: plea }
+  - { type: line, id: clerk_charge, speaker: clerk, stage: plea, text: "Hafiz bin Kamarul, you are charged with the theft of a Perodua Kancil, BCD 2217, belonging to Rosli bin Ahmad, on or about 3 August 2026, under section 379A of the Penal Code. Do you understand the charge, and how do you plead?" }
+  - { type: line, id: okt_plea, speaker: okt, stage: plea, evidence: false, text: "Faham. Saya minta bicara.", translation: "I understand. I claim trial." }
+  - { type: line, id: clerk_trial, speaker: clerk, stage: court, text: "The OKT claims trial." }
+
+  - { type: phase, id: ph_pros, phase: prosecution }
+  - { type: line, id: tpr_open, speaker: tpr_siti, stage: court, text: "Yang Arif, the prosecution calls the complainant, then the arresting officer. I call PW1." }
+  - { type: call, id: call_pw1, witness: pw1, label: PW1 }
+  - type: line
+    id: pw1_own
+    speaker: pw1
+    stage: chief
+    key: true
+    q: "Encik Rosli, whose car is the Kancil BCD 2217?"
+    text: "It is my car, registered in my name. I keep it at my house in Taman Sri Muda."
+  - type: line
+    id: pw1_no_consent
+    speaker: pw1
+    stage: chief
+    key: true
+    q: "On 3 August, did you allow anyone to take it?"
+    text: "No. On 3 August I saw it was gone. I never gave Hafiz permission to take it this time."
+  - type: line
+    id: pw1_late
+    speaker: pw1
+    stage: chief
+    key: true
+    exhibit: P1
+    q: "When did you make a police report?"
+    text: "On 14 August. Before that I was looking for it myself."
+  - { type: exhibit, id: ex_p1, exhibit: P1, status: admitted }
+  - type: line
+    id: pw1_used_before
+    speaker: pw1
+    stage: cross
+    key: true
+    q: "Encik Rosli, Hafiz has driven this Kancil for about two years, hasn't he?"
+    text: "Sometimes, last time. Not this time."
+  - type: line
+    id: pw1_whatsapp
+    speaker: pw1
+    stage: cross
+    key: true
+    exhibit: D1
+    q: "I show you D1. Did you send Hafiz the message “Kereta tu kau guna je la”?"
+    text: "Yes, I sent that. But that was last year, December."
+  - { type: exhibit, id: ex_d1, exhibit: D1, status: admitted }
+  - type: line
+    id: pw1_no_withdraw
+    speaker: pw1
+    stage: cross
+    key: true
+    q: "Did you ever send him any message taking that permission back?"
+    text: "No message. I told him by mouth. I think so."
+  - type: line
+    id: pw1_debt
+    speaker: pw1
+    stage: cross
+    key: true
+    q: "Hafiz owes you RM 3,000, doesn't he?"
+    text: "Yes. He borrowed for his wedding and never paid back one sen."
+  - type: line
+    id: pw1_quarrel
+    speaker: pw1
+    stage: cross
+    key: true
+    q: "You quarrelled about that money on 13 August, and you made your report the next morning?"
+    text: "We argued on the 13th, yes. Then I made the report. It is not because of the money."
+  - type: line
+    id: pw1_knew
+    speaker: pw1
+    stage: cross
+    key: true
+    q: "From 3 August to 14 August, you knew the car was with Hafiz, didn't you?"
+    text: "I thought maybe he had it. Where else?"
+  - type: line
+    id: pw1_noise_bezza
+    speaker: pw1
+    stage: cross
+    noise: true
+    q: "What car do you drive yourself?"
+    text: "A Bezza. My wife uses a Myvi."
+  - type: line
+    id: pw1_reexam
+    speaker: pw1
+    stage: reexam
+    key: true
+    q: "Encik Rosli, did Hafiz have your permission on 3 August?"
+    text: "No. Not this time."
+
+  - { type: call, id: call_pw2, witness: pw2, label: PW2 }
+  - type: line
+    id: pw2_found
+    speaker: pw2
+    stage: chief
+    key: true
+    q: "Koperal, where did you find the Kancil?"
+    text: "On 15 August I found it parked in the staff car park of the factory in Section 26 where the OKT works. Not hidden. In the open."
+  - type: line
+    id: pw2_key
+    speaker: pw2
+    stage: chief
+    key: true
+    q: "What happened when you found it?"
+    text: "The guard called the OKT out. He came straight away and handed me the key."
+  - type: line
+    id: pw2_roadtax
+    speaker: pw2
+    stage: cross
+    key: true
+    q: "When you checked the car, was the road tax current?"
+    text: "Yes. Renewed in January 2026. The payment slip in the glovebox had the OKT's name."
+  - type: line
+    id: pw2_no_tamper
+    speaker: pw2
+    stage: cross
+    key: true
+    q: "Any sign of tampering? Changed plates, forced locks?"
+    text: "No. Nothing like that."
+  - { type: line, id: tpr_close, speaker: tpr_siti, stage: court, text: "That is the case for the prosecution, Yang Arif." }
+
+  - { type: phase, id: ph_pf, phase: prima_facie }
+  - { type: prima_facie, id: pf }
+
+  - { type: phase, id: ph_def, phase: defence, when: [{ beat: pf, is: call_defence }] }
+  - { type: ceremony, id: def_opts, kind: defence_options, when: [{ beat: pf, is: call_defence }] }
+  - type: decision
+    id: d_options
+    when: [{ beat: pf, is: call_defence }]
+    category: procedure
+    claims: [L-008, L-008b]
+    prompt: "You have called on the OKT to enter his defence. What must you do now?"
+    options:
+      - id: explain
+        label: "Read and explain the three options to the OKT"
+        detail: "Sworn evidence, an unsworn statement from the dock, or remaining silent."
+        rating: best
+        feedback: "You read and explained the three options, as CPC s.173(ha) requires."
+      - id: ask_counsel
+        label: "Ask defence counsel how the OKT wishes to proceed"
+        rating: wrong
+        learnWarning: "The duty is the court's own, even with counsel present. Skip it anyway?"
+        feedback: "The court must itself read and explain the three options (CPC s.173(ha))."
+  - { type: line, id: dc_elect, speaker: dc_gerald, stage: court, when: [{ beat: pf, is: call_defence }], text: "Yang Arif, the OKT elects to give sworn evidence, and we will call one more witness." }
+  - { type: call, id: call_dw1, witness: okt, label: DW1, when: [{ beat: pf, is: call_defence }] }
+  - type: line
+    id: dw1_given
+    speaker: okt
+    stage: chief
+    key: true
+    when: [{ beat: pf, is: call_defence }]
+    q: "Hafiz, how did you come to have the Kancil?"
+    text: "When I started work in Shah Alam in 2024, Abang Rosli gave me the key. Last December he told me just use it, he has the Bezza. I paid the road tax."
+  - type: line
+    id: dw1_threat
+    speaker: okt
+    stage: chief
+    key: true
+    when: [{ beat: pf, is: call_defence }]
+    q: "What happened on 13 August?"
+    text: "He called me about the RM 3,000. He said if I don't pay by the end of the month, he will make me suffer. The next day the police were looking for me."
+  - type: line
+    id: dw1_never_asked
+    speaker: okt
+    stage: cross
+    key: true
+    when: [{ beat: pf, is: call_defence }]
+    q: "You knew Rosli wanted his car back."
+    text: "He never asked for the car. Never. He asked for the money."
+  - type: line
+    id: dw1_debt_admit
+    speaker: okt
+    stage: cross
+    when: [{ beat: pf, is: call_defence }]
+    q: "You do owe him RM 3,000?"
+    text: "Yes, I owe him. I will pay. But that is a different matter."
+  - { type: call, id: call_dw2, witness: dw2, label: DW2, when: [{ beat: pf, is: call_defence }] }
+  - type: line
+    id: dw2_all_time
+    speaker: dw2
+    stage: chief
+    key: true
+    when: [{ beat: pf, is: call_defence }]
+    q: "Puan Kamala, how often did you see Hafiz with the Kancil?"
+    text: "All the time. Two years, every morning he drives that Kancil to work. Everybody on our road knows it is the car he uses."
+  - type: line
+    id: dw2_partial
+    speaker: dw2
+    stage: cross
+    key: true
+    when: [{ beat: pf, is: call_defence }]
+    q: "You don't know what arrangement the cousins had, do you?"
+    text: "No. I only see him driving it."
+  - { type: line, id: dc_close, speaker: dc_gerald, stage: court, when: [{ beat: pf, is: call_defence }], text: "That is the case for the defence." }
+
+  - { type: phase, id: ph_subs, phase: submissions, when: [{ beat: pf, is: call_defence }] }
+  - type: line
+    id: sub_dc
+    speaker: dc_gerald
+    stage: submission
+    when: [{ beat: pf, is: call_defence }]
+    refs: [pw1_whatsapp, pw1_no_withdraw, pw1_quarrel, pw1_late, pw2_found, pw2_key, dw2_all_time]
+    text: "Yang Arif, this is a family quarrel about money dressed up as theft. The complainant's own message told my client to use the car. He used it openly for two years, paid its road tax, and handed over the key at once. The report came eleven days late, the morning after a quarrel. There is, at the very least, a reasonable doubt on consent and on dishonest intention."
+  - type: line
+    id: sub_tpr
+    speaker: tpr_siti
+    stage: submission
+    when: [{ beat: pf, is: call_defence }]
+    refs: [pw1_no_consent, pw1_reexam, dw1_debt_admit]
+    text: "Yang Arif, PW1 is the owner and was clear that there was no permission this time. Old permission is not permanent permission. The OKT kept a car that was not his while refusing to pay his debt."
+
+  - { type: phase, id: ph_judg, phase: judgment, when: [{ beat: pf, is: call_defence }] }
+  - { type: chambers, id: chambers, when: [{ beat: pf, is: call_defence }] }
+  - { type: phase, id: ph_sent, phase: sentencing }
+  - { type: sentencing, id: sentence }
+  - { type: end, id: end }
+
+reasoning:
+  slots:
+    property:
+      key: [pw1_own, pw2_found]
+      findings: { proved: best, doubt: poor, not_proved: wrong }
+      findingFeedback:
+        proved: "The car was proved and never disputed."
+        doubt: "Nobody disputed the car itself."
+        not_proved: "The car was recovered and identified; it was plainly proved."
+      pf: yes
+    possession:
+      key: [pw1_own]
+      findings: { proved: best, doubt: good, not_proved: poor }
+      findingFeedback:
+        proved: "Rosli's ownership and keeping of the car supports possession."
+        doubt: "Some hesitation on possession is understandable given Hafiz's long use, though the car was registered to and kept by Rosli."
+        not_proved: "Ownership and registration were enough to show possession; the real dispute was consent."
+      pf: yes
+    consent:
+      key: [pw1_no_consent, pw1_whatsapp, pw1_no_withdraw, pw1_used_before, pw1_quarrel, pw1_knew, pw1_late, dw1_given, dw2_all_time]
+      findings: { doubt: best, not_proved: best, proved: poor }
+      findingFeedback:
+        doubt: "Rightly, the lack of consent was left in doubt: Rosli's own message gave consent, and nothing in writing withdrew it."
+        not_proved: "Rightly, the lack of consent was not proved: Rosli's own message gave consent, and nothing in writing withdrew it."
+        proved: "Lack of consent should not have been found proved on the word of an interested witness whose own message said “just use the car”."
+      pf: either
+    dishonest:
+      key: [pw2_found, pw2_key, pw2_roadtax, pw2_no_tamper, dw1_given, dw1_never_asked, dw2_all_time]
+      traps: [dw1_debt_admit]
+      findings: { doubt: best, not_proved: best, proved: poor }
+      findingFeedback:
+        doubt: "A dishonest intention was rightly left in doubt. Open use, at his workplace, with the key and the road tax paid, fits an honest belief in permission."
+        not_proved: "A dishonest intention was rightly found not proved. Open use with the key and the road tax paid fits an honest belief in permission."
+        proved: "Dishonesty should not have been inferred: everything about Hafiz's use of the car was open and consistent with permission."
+      pf: either
+    by_accused:
+      key: [pw2_found, pw2_key]
+      findings: { proved: best, doubt: poor, not_proved: wrong }
+      findingFeedback:
+        proved: "It was never disputed that Hafiz had and used the car."
+        doubt: "Hafiz never denied having the car."
+        not_proved: "Hafiz accepted he had and used the car."
+      pf: yes
+  links:
+    - a: [pw1_no_consent, pw1_reexam]
+      b: [pw1_whatsapp]
+      type: contradiction
+      note: "Rosli denies permission, but his own message (D1) told Hafiz to use the car, and he never withdrew it in writing."
+    - a: [pw1_used_before, pw2_found]
+      b: [dw2_all_time]
+      type: corroboration
+      note: "The neighbour confirms what Rosli half-admitted: Hafiz used the car openly for two years."
+    - a: [pw1_quarrel]
+      b: [dw1_threat]
+      type: corroboration
+      note: "Both cousins place the money quarrel the day before the police report."
+  primaFacie:
+    call_defence: best
+    acquit: good
+    feedback:
+      call_defence: "Calling for the defence was sound. Rosli's denial of consent, though shaken, was evidence on each ingredient."
+      acquit: "An acquittal at this stage was defensible on maximum evaluation, since Rosli's own message undermined his denial, though many courts would have called for the defence."
+  verdicts:
+    guilty: poor
+    not_guilty: best
+    feedback:
+      guilty: "The conviction overlooked a real doubt on consent and dishonest intention, raised by the complainant's own message and motive."
+      not_guilty: "The acquittal is sound: the prosecution did not exclude an honest belief that Hafiz was allowed to use the car."
+
+sentencing:
+  intro: "The OKT has been convicted under section 379A of the Penal Code. He is 31, a factory technician, with no previous convictions."
+  range: "PC s.379A: imprisonment of not less than 1 year and not more than 7 years, and liable to a fine. A Magistrate may pass at most 5 years' imprisonment and a RM10,000 fine (SCA s.87)."
+  claims: [L-001, L-003]
+  factors:
+    aggravating: ["The car was kept for almost two weeks after the complainant wanted it."]
+    mitigating: ["First offender.", "The car was returned undamaged.", "A family dispute lies behind the charge."]
+  options:
+    - id: prison
+      label: "Imprisonment"
+      detail: "A term of imprisonment."
+      claims: [L-001, L-003]
+      params:
+        - { id: years, label: "Years of imprisonment", unit: years, min: 0.5, max: 7, step: 0.5, default: 1 }
+      rules:
+        - { if: { years: { lte: 0.99 } }, rating: wrong, fatal: true, feedback: "The sentence is below the one-year minimum for s.379A." }
+        - { if: { years: { gte: 5.01 } }, rating: wrong, fatal: true, feedback: "The sentence is beyond a Magistrate's power of 5 years (SCA s.87(1))." }
+        - { if: { years: { lte: 1.5 } }, rating: best, feedback: "The minimum, or close to it, fits a first offender who returned the car undamaged." }
+        - { rating: good, feedback: "Lawful, though heavy for these facts." }
+    - id: fine_only
+      label: "A fine only"
+      detail: "No imprisonment."
+      claims: [L-001]
+      params:
+        - { id: fine, label: "Fine", unit: RM, min: 500, max: 20000, step: 500, default: 3000 }
+      rules:
+        - { rating: wrong, fatal: true, feedback: "Section 379A requires imprisonment of at least one year. A fine on its own is unlawful." }
+
+appeal:
+  kind: appeal
+  adverse: "The appellant, Hafiz bin Kamarul, appeals against his conviction and sentence."
+  favourable: "The Public Prosecutor appeals against the acquittal of the respondent, Hafiz bin Kamarul."
+
+truth:
+  - { time: "Mar 2024", text: "Rosli gives Hafiz the spare key so he can get to his new job in Shah Alam.", court: proved }
+  - { time: "12 Dec 2025", text: "Rosli messages: “Kereta tu kau guna je la.” Hafiz pays the road tax in January.", court: proved }
+  - { time: "3 Aug 2026", text: "Hafiz drives the Kancil to work, as he does every day.", court: proved }
+  - { time: "13 Aug 2026", text: "The cousins quarrel over the RM 3,000 wedding loan. Rosli says he will “make him suffer”.", court: proved }
+  - { time: "14 Aug 2026", text: "Rosli reports the car stolen, to put pressure on Hafiz.", court: not_proved }
+  - { time: "Throughout", text: "Hafiz honestly believes he is allowed to use the car. He is innocent.", court: not_before_court }
+
+debriefNotes:
+  - "Hafiz was innocent. The real dispute was a debt, which belongs in a civil claim, not a theft charge."
+  - "An interested witness is not automatically lying. Rosli was truthful that he owned the car; he shaded the truth about permission."
+
+benchbook: [bb_theft, bb_prima_facie, bb_defence_options, bb_magistrate_powers]

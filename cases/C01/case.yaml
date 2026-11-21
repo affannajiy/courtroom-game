@@ -1,0 +1,710 @@
+# C01 · The Missing Motorbike (tutorial). Card: CASE_BANK.md.
+# Fictional. Every legal point cites a register ID from LEGAL_SOURCES.md.
+id: C01
+title: The Missing Motorbike
+kind: criminal
+status: shipped
+week: 1
+order: 1
+fixedMode: learning
+minutes: 25
+summary: "A Honda EX5 vanished from a flat's car park at night. The only witness is the guard who saw a man ride out. Your first trial: take the plea, rule on an objection, and decide whether identity is proved."
+
+file:
+  heading: "PP lwn Faizal bin Azmi"
+  charge: "That you, on 14 March 2026 at about 11.40 pm, at the car park of Block C, Pangsapuri Seri Melur, Jalan Melur 3, Kuala Lumpur, did commit theft of a motorcycle, Honda EX5, registration number WXY 4821, belonging to Tan Kok Wai, and thereby committed an offence punishable under section 379A of the Penal Code."
+  claims: [L-001, L-003, L-022]
+  parties:
+    - { label: "Prosecution", who: "Puan Siti Mariam binti Hamzah (TPR)" }
+    - { label: "Defence", who: "Cik Priya Devi a/p Raman" }
+    - { label: "Accused (OKT)", who: "Faizal bin Azmi, 24, delivery rider, no previous convictions" }
+  notes:
+    - "Court: Magistrates' Court, Kuala Lumpur. You are the First Class Magistrate."
+    - "Witnesses listed by the prosecution: PW1 Ramasamy a/l Muniandy (security guard), PW2 Tan Kok Wai (owner), PW3 Inspektor Nurul Ain binti Zakaria (IO)."
+    - "No notice of alibi has been served on the prosecution."
+
+cast:
+  - use: clerk
+  - use: tpr_siti
+  - use: dc_priya
+  - id: okt
+    name: Faizal bin Azmi
+    role: OKT (the accused)
+    station: dock
+    portrait: { skin: 3, hair: short, hairColor: "#18110d", outfit: shirt, outfitColor: "#7d8a6a", age: young }
+  - id: pw1
+    name: Encik Ramasamy a/l Muniandy
+    role: PW1, security guard
+    station: gallery
+    portrait: { skin: 5, hair: side, hairColor: "#d9d4cc", facial: moustache, outfit: guard, age: old }
+  - id: pw2
+    name: Encik Tan Kok Wai
+    role: PW2, the owner
+    station: gallery
+    portrait: { skin: 1, hair: short, hairColor: "#231a14", glasses: true, outfit: shirt, outfitColor: "#c8d3dd", age: mid }
+  - id: pw3
+    name: Inspektor Nurul Ain binti Zakaria
+    role: PW3, investigating officer
+    station: gallery
+    portrait: { skin: 3, hair: none, head: tudung, headColor: "#1f2f55", outfit: police, age: mid }
+
+exhibits:
+  - id: P1
+    title: "Police report Sentul/01893/26, made by Tan Kok Wai"
+    kind: report
+    body:
+      - "Date and time of report: 15/03/2026, 08:10. Balai Polis Sentul."
+      - "I parked my motorcycle Honda EX5, WXY 4821, at Block C car park, Pangsapuri Seri Melur, at about 9.00 pm on 14/03/2026. I locked the handle."
+      - "At about 7.00 am on 15/03/2026 I found the motorcycle missing. I did not see who took it."
+      - "According to the security guard on duty, a man wearing a dark jacket rode a motorcycle out of the car park at about 11.40 pm."
+      - "I did not give anyone permission to take my motorcycle. I make this report for further action."
+  - id: P2
+    title: "Rough sketch plan of the scene, drawn by the IO"
+    kind: plan
+    body:
+      - "Not to scale. Guardhouse at the main entrance. Exit lane on the far side of the compound, about 20 m from the guardhouse window."
+      - "Streetlight at the exit lane marked “X: not working (per management)”."
+      - "Block C car park behind the exit lane. CCTV camera on Block C wall marked “system down since February”."
+
+slots:
+  - id: property
+    label: "Movable property: a motor vehicle"
+    kind: ingredient
+    claims: [L-022, L-001]
+    questions:
+      - id: q_property
+        text: "Was the thing taken movable property, and a motor vehicle?"
+        options:
+          - { id: s1, kind: sound, label: "Yes. PW2 describes the Honda EX5 he owned and parked.", feedback: "Right. The owner's evidence of the motorcycle is direct and unchallenged." }
+          - { id: t1, kind: trap, label: "Not proved. The bike was never recovered, so it was never produced in court.", feedback: "Recovery is not an ingredient. The owner's direct evidence proves the motorcycle existed and was his." }
+  - id: possession
+    label: "In another person's possession"
+    kind: ingredient
+    claims: [L-022]
+    questions:
+      - id: q_possession
+        text: "Was the motorcycle in someone else's possession when it was taken?"
+        options:
+          - { id: s1, kind: sound, label: "Yes. PW2 parked and locked it at Block C at 9 pm.", feedback: "Right. A locked bike in the owner's usual car park is still in his possession." }
+          - { id: t1, kind: trap, label: "No. A bike left in an open car park is in nobody's possession.", feedback: "Possession does not need the owner to be standing beside it. He parked and locked it there." }
+  - id: consent
+    label: "Taken without consent"
+    kind: ingredient
+    claims: [L-022]
+    questions:
+      - id: q_consent
+        text: "Was it taken without the owner's consent?"
+        options:
+          - { id: s1, kind: sound, label: "Yes. PW2 says he gave no one permission, and he does not know the OKT.", feedback: "Right. The owner can speak directly to his own consent." }
+          - { id: t1, kind: trap, label: "Cannot tell. PW2 was asleep and did not see the taking.", feedback: "Consent is about what the owner allowed, not what he saw. He gave no one permission." }
+  - id: dishonest
+    label: "Dishonest intention"
+    kind: ingredient
+    claims: [L-022]
+    questions:
+      - id: q_dishonest
+        text: "Whoever took it: was the intention dishonest?"
+        options:
+          - { id: s1, kind: sound, label: "Yes. Taking it at night, without consent, and never returning it shows an intention to cause wrongful loss.", feedback: "Right. Dishonesty is usually inferred from the circumstances. Wrongful loss to the owner is enough (PC s.24)." }
+          - { id: t1, kind: trap, label: "Yes. The OKT admitted taking it at the plea stage.", feedback: "That remark was not a plea and was never evidence at the trial. A judgment cannot rest on it." }
+          - { id: t2, kind: trap, label: "No. The bike was never found, so nobody gained anything.", feedback: "“Dishonestly” covers wrongful loss to the owner as well as wrongful gain (PC s.24). Recovery does not matter." }
+  - id: identity
+    label: "Taken by the OKT (identity)"
+    kind: ingredient
+    claims: [L-022, L-009]
+    questions:
+      - id: q_id_reliable
+        text: "Is PW1's identification of the OKT reliable? Pick your reasons."
+        options:
+          - { id: s1, kind: sound, label: "No. A 2–3 second glimpse of a stranger, from about 20 m, with the streetlight broken.", feedback: "Right. Duration, distance, lighting and no prior knowledge are the core Turnbull factors, and all four are weak here." }
+          - { id: s2, kind: sound, label: "No. He first picked out the OKT in the dock, eight months later, with no identification parade.", feedback: "Right. An identification first made in the dock, where only one person can be the accused, carries little weight." }
+          - { id: s3, kind: sound, label: "No. His first account gave no face at all, and he now remembers it “very clearly”.", feedback: "Right. Growing certainty over time is a known sign of honest but mistaken memory." }
+          - { id: t1, kind: trap, label: "Yes. PW1 was confident and unshaken in court.", feedback: "Confidence is not accuracy. Turnbull warns that a convincing witness can be honestly mistaken." }
+          - { id: t2, kind: trap, label: "Yes. A security guard is trained to remember faces.", feedback: "Nothing in the record shows any such training, and it cannot fix a three-second glimpse in poor light." }
+          - { id: t3, kind: trap, challengeOnly: true, label: "Yes. The OKT lives in Block A, so he had the opportunity.", feedback: "Living nearby gives opportunity to hundreds of people. It is not identification." }
+      - id: q_id_support
+        text: "Does anything else in the record support identity?"
+        options:
+          - { id: s1, kind: sound, label: "No. No CCTV, no recovery, no identification parade, no forensic evidence.", feedback: "Right. PW1's glimpse stands alone, so its weakness decides the issue." }
+          - { id: t1, kind: trap, label: "Yes. The neighbour Puan Lee told the IO the OKT was a known motorbike thief.", feedback: "That was hearsay, and bad character besides. It should have been struck out, and it can never prove identity." }
+          - { id: t2, kind: trap, label: "Yes. The OKT seemed nervous and avoided the TPR's eyes.", feedback: "Demeanour is a poor guide to truth. Nervousness in a witness box proves nothing about who took a bike." }
+
+script:
+  - { type: ceremony, id: rise, kind: all_rise }
+  - { type: phase, id: ph_open, phase: opening }
+  - type: line
+    id: clerk_open
+    speaker: clerk
+    stage: court
+    text: "Mahkamah bersidang. Kes PP lwn Faizal bin Azmi. Pihak-pihak hadir."
+    translation: "The court is in session. The case of PP versus Faizal bin Azmi. The parties are present."
+    evidence: false
+    tip: "Everything said in court appears in the Court Record (CRT) on the right. You can search it and pin lines from it at any time."
+  - type: line
+    id: tpr_intro
+    speaker: tpr_siti
+    stage: court
+    text: "Yang Arif, I appear for the Public Prosecutor. The prosecution is ready to proceed."
+    evidence: false
+  - type: line
+    id: dc_intro
+    speaker: dc_priya
+    stage: court
+    text: "Yang Arif, I appear for the OKT, Faizal bin Azmi. The defence is ready."
+    evidence: false
+
+  - { type: phase, id: ph_plea, phase: plea }
+  - type: line
+    id: clerk_charge
+    speaker: clerk
+    stage: plea
+    evidence: false
+    text: "Faizal bin Azmi, you are charged that on 14 March 2026 at about 11.40 pm, at the Block C car park, Pangsapuri Seri Melur, you committed theft of a Honda EX5 motorcycle, WXY 4821, belonging to Tan Kok Wai, an offence under section 379A of the Penal Code. Do you understand the charge?"
+  - type: line
+    id: okt_understand
+    speaker: okt
+    stage: plea
+    evidence: false
+    text: "Faham."
+    translation: "I understand."
+  - type: line
+    id: clerk_plead
+    speaker: clerk
+    stage: plea
+    evidence: false
+    text: "Do you plead guilty, or do you claim trial?"
+  - type: line
+    id: okt_plea
+    speaker: okt
+    stage: plea
+    evidence: false
+    text: "Saya mengaku… tapi saya pinjam je. Saya nak pulangkan balik."
+    translation: "I admit it… but I only borrowed it. I meant to give it back."
+    tip: "Listen to the second half of the sentence. Does it admit every ingredient of theft?"
+  - type: decision
+    id: d_plea
+    category: procedure
+    claims: [L-011]
+    prompt: "The OKT says he admits it, but that he only borrowed the bike and meant to return it. How do you record the plea?"
+    help: "Before recording a guilty plea, the court must be sure the accused admits the offence without qualification."
+    final: true
+    options:
+      - id: reject
+        label: "Reject the plea as qualified"
+        detail: "Record a plea of not guilty. The case goes to trial."
+        rating: best
+        feedback: "The plea was rightly rejected. “I only borrowed it” denies a dishonest intention, an ingredient of theft, so the plea was qualified (CPC s.173(b))."
+      - id: accept
+        label: "Record the guilty plea and convict"
+        detail: "The OKT is convicted on his own plea and you move to sentence."
+        rating: wrong
+        fatal: true
+        verdict: guilty
+        goto: sentencing
+        learnWarning: "Think about what “I only borrowed it” means for the ingredient of dishonest intention. Do you still want to record this plea?"
+        feedback: "The plea was qualified. Saying he only borrowed it denies a dishonest intention, so the court could not record it (CPC s.173(b)). A conviction on that plea cannot stand."
+  - type: line
+    id: clerk_trial
+    speaker: clerk
+    stage: court
+    evidence: false
+    when: [{ beat: d_plea, is: reject }]
+    text: "Plea of not guilty recorded. The OKT claims trial."
+    tip: "What the OKT said at the plea stage is not evidence. The trial is decided only on the evidence the witnesses now give."
+
+  - { type: phase, id: ph_pros, phase: prosecution }
+  - type: line
+    id: tpr_open
+    speaker: tpr_siti
+    stage: court
+    evidence: false
+    text: "Yang Arif, the prosecution will call three witnesses: the security guard who saw the motorcycle ridden away, the owner, and the IO. I call PW1."
+  - { type: call, id: call_pw1, witness: pw1, label: PW1 }
+  - type: line
+    id: pw1_job
+    q: "Encik Ramasamy, what is your work?"
+    speaker: pw1
+    stage: chief
+    text: "I am a security guard at Pangsapuri Seri Melur for eight years. Night shift, seven at night to seven in the morning."
+  - type: line
+    id: pw1_where
+    q: "Where were you on the night of 14 March, at about 11.40 pm?"
+    speaker: pw1
+    stage: chief
+    text: "On 14 March at about 11.40 at night I was inside the guardhouse at the main entrance."
+  - type: line
+    id: pw1_saw
+    q: "What did you see?"
+    speaker: pw1
+    stage: chief
+    key: true
+    text: "I heard a motorbike start in the Block C car park. Then one bike came out fast through the exit lane. One man on it, dark jacket, no helmet."
+    tip: "This is the only evidence of who took the bike. Pin the lines that describe the conditions of the sighting."
+  - type: line
+    id: pw1_distance
+    q: "How far were you from the man?"
+    speaker: pw1
+    stage: chief
+    key: true
+    text: "The exit lane is on the other side of the compound. About twenty metres from my window."
+    tip: "Distance is one of the Turnbull factors."
+  - type: line
+    id: pw1_glimpse
+    q: "How long did you see him for?"
+    speaker: pw1
+    stage: chief
+    key: true
+    text: "Not long. Two, three seconds. He was going fast."
+    tip: "How long did the witness have the man in view?"
+  - type: line
+    id: pw1_light
+    q: "What was the lighting like?"
+    speaker: pw1
+    stage: chief
+    key: true
+    text: "There is a streetlight at the exit lane. That week it was spoilt. Only some light from the guardhouse."
+    tip: "Lighting is another Turnbull factor."
+  - type: line
+    id: pw1_noise_cars
+    q: "Were there many vehicles in the car park?"
+    speaker: pw1
+    stage: chief
+    noise: true
+    text: "The car park was full. Friday night, everybody is home."
+  - type: line
+    id: pw1_dock_id
+    q: "Do you see that man in court today?"
+    speaker: pw1
+    stage: chief
+    key: true
+    text: "Yes, I can see him in court. That one, in the dock. The OKT."
+    tip: "Where is the OKT sitting when PW1 points him out? Who else could PW1 have pointed to?"
+  - type: line
+    id: pw1_stranger
+    q: "Had you seen him before that night?"
+    speaker: pw1
+    stage: chief
+    key: true
+    text: "No, I never saw him before that night. He is not a resident of Block C."
+    tip: "Recognising someone you know is very different from identifying a stranger."
+
+  - type: line
+    id: pw1_face_statement
+    q: "You gave a statement to the police on 15 March. Did you describe the man's face?"
+    speaker: pw1
+    stage: cross
+    key: true
+    text: "When the police took my statement on 15 March, I said dark jacket. The face… I did not say much about the face."
+    tip: "Compare this with how certain PW1 is now. Try linking the two lines as a contradiction."
+  - type: line
+    id: pw1_no_parade
+    q: "Were you ever asked to attend an identification parade?"
+    speaker: pw1
+    stage: cross
+    key: true
+    text: "No. Nobody asked me to come for an identification parade."
+  - type: line
+    id: pw1_first_time
+    speaker: dc_priya
+    stage: cross
+    mood: firm
+    text: "So the first time you ever pointed at my client was today, in this courtroom, with him sitting in the dock?"
+  - type: line
+    id: pw1_sure_now
+    speaker: pw1
+    stage: cross
+    mood: nervous
+    key: true
+    text: "Yes. But I am sure it is him. I remember now very clearly."
+  - type: line
+    id: pw1_cap
+    q: "Was his head covered at all? A cap?"
+    speaker: pw1
+    stage: cross
+    mood: nervous
+    key: true
+    text: "A cap? Maybe he had a cap. I am not sure."
+    tip: "A cap can hide much of a face. Notice that PW1 is unsure about this detail."
+  - type: line
+    id: dc_pw1_done
+    speaker: dc_priya
+    stage: cross
+    evidence: false
+    text: "No further questions, Yang Arif."
+  - type: line
+    id: pw1_reexam_sure
+    q: "Encik Ramasamy, why are you sure it is the OKT?"
+    speaker: pw1
+    stage: reexam
+    key: true
+    text: "I am sure because of the face, the way he sat on the bike. Every night I see many people. I know faces."
+
+  - { type: call, id: call_pw2, witness: pw2, label: PW2 }
+  - type: line
+    id: pw2_parked
+    q: "Encik Tan, tell the court what happened to your motorcycle."
+    speaker: pw2
+    stage: chief
+    key: true
+    text: "I parked my Honda EX5, WXY 4821, at the Block C car park at about nine at night and locked the handle. At seven the next morning it was gone."
+  - type: line
+    id: pw2_consent
+    q: "Did you give anyone permission to take it?"
+    speaker: pw2
+    stage: chief
+    key: true
+    text: "No. I did not give anyone permission to take it. Not my family, nobody."
+  - type: line
+    id: pw2_value
+    q: "What was it worth? Was it recovered?"
+    speaker: pw2
+    stage: chief
+    key: true
+    text: "I bought it second-hand two years ago for RM 4,500. It was never found."
+  - type: line
+    id: pw2_report
+    q: "Did you make a police report?"
+    speaker: pw2
+    stage: chief
+    exhibit: P1
+    text: "I made a police report at Balai Polis Sentul the same morning. This is my report."
+  - { type: exhibit, id: ex_p1, exhibit: P1, status: admitted }
+  - type: line
+    id: pw2_not_seen
+    q: "You did not see who took your motorcycle, did you?"
+    speaker: pw2
+    stage: cross
+    key: true
+    text: "No, I did not see who took it. I was sleeping."
+  - type: line
+    id: pw2_report_guard
+    q: "Your report describes a man in a dark jacket. Where did that come from?"
+    speaker: pw2
+    stage: cross
+    key: true
+    exhibit: P1
+    text: "What I wrote about the man, the dark jacket, that is what the guard told me that morning. There is nothing about his face."
+    tip: "The earliest written account of the man has no face in it. Compare it with PW1's evidence today."
+  - type: line
+    id: pw2_dont_know
+    q: "Do you know the OKT?"
+    speaker: pw2
+    stage: cross
+    key: true
+    text: "I don't know the OKT. First time I see him is in this case."
+
+  - { type: call, id: call_pw3, witness: pw3, label: PW3 }
+  - type: line
+    id: pw3_received
+    q: "Inspektor, please describe your investigation."
+    speaker: pw3
+    stage: chief
+    text: "I received the complainant's report on 15 March. I visited the scene the same day, recorded statements from the guard and the owner, and drew a sketch plan."
+    exhibit: P2
+  - { type: exhibit, id: ex_p2, exhibit: P2, status: admitted }
+  - type: line
+    id: pw3_hearsay
+    q: "How did the OKT come to be a suspect?"
+    speaker: pw3
+    stage: chief
+    text: "A neighbour in Block C, Puan Lee, told me she saw Faizal hanging around the motorbikes that week, and that he is known as a motorbike thief—"
+    tip: "Puan Lee is not a witness in this trial. The IO is repeating what she said, to prove it is true."
+  - type: objection
+    id: o_hearsay
+    by: dc_priya
+    text: "Objection, Yang Arif. That is hearsay. Puan Lee is not being called, and the IO is repeating her words to prove them true."
+    strikes: pw3_hearsay
+    correct: sustain
+    claims: [L-017]
+    hint: "Oral evidence must be direct: something the witness saw or heard themselves. Is Puan Lee in court?"
+    feedback:
+      sustain: "You rightly sustained the hearsay objection. The IO was repeating what an absent neighbour said, to prove it true (Evidence Act s.60)."
+      overrule: "The hearsay objection should have been sustained. The IO repeated an absent neighbour's words to prove them true, which Evidence Act s.60 does not allow, and it smuggled in bad character too."
+  - type: line
+    id: bench_struck
+    speaker: clerk
+    stage: court
+    evidence: false
+    when: [{ beat: o_hearsay, is: sustain }]
+    text: "Objection sustained. The answer is struck out of the record."
+  - type: line
+    id: tpr_moveon
+    speaker: tpr_siti
+    stage: chief
+    evidence: false
+    when: [{ beat: o_hearsay, is: sustain }]
+    text: "I will move on, Yang Arif. Inspektor, when was the OKT arrested?"
+  - type: line
+    id: pw3_arrest
+    speaker: pw3
+    stage: chief
+    text: "I arrested the OKT on 2 April 2026 at his flat in Block A, Pangsapuri Seri Melur."
+  - type: line
+    id: pw3_no_cctv
+    q: "Was there CCTV footage of the car park?"
+    speaker: pw3
+    stage: cross
+    key: true
+    text: "The management told me the CCTV system had not worked since February. I checked the recorder myself. There is no recording for that night."
+  - type: line
+    id: pw3_no_parade
+    q: "Did you hold an identification parade?"
+    speaker: pw3
+    stage: cross
+    key: true
+    text: "No, I did not hold an identification parade. I thought the guard could identify him in court."
+  - type: line
+    id: pw3_no_recovery
+    q: "Was the motorcycle, or any part of it, recovered?"
+    speaker: pw3
+    stage: cross
+    key: true
+    text: "No. The motorcycle, or any part of it, was not found with the OKT or anywhere else. No fingerprints were taken."
+  - type: line
+    id: tpr_close
+    speaker: tpr_siti
+    stage: court
+    evidence: false
+    text: "Yang Arif, that is the case for the prosecution."
+
+  - { type: phase, id: ph_pf, phase: prima_facie }
+  - { type: prima_facie, id: pf }
+
+  - { type: phase, id: ph_def, phase: defence, when: [{ beat: pf, is: call_defence }] }
+  - { type: ceremony, id: def_opts, kind: defence_options, when: [{ beat: pf, is: call_defence }] }
+  - type: decision
+    id: d_options
+    when: [{ beat: pf, is: call_defence }]
+    category: procedure
+    claims: [L-008, L-008b]
+    prompt: "You have called on the OKT to enter his defence. What must you do now?"
+    help: "The Criminal Procedure Code says what the court shall do when it calls for the defence."
+    options:
+      - id: explain
+        label: "Read and explain the three options to the OKT"
+        detail: "Sworn evidence from the witness box, an unsworn statement from the dock, or remaining silent."
+        rating: best
+        feedback: "You read and explained the three options, as CPC s.173(ha) requires."
+      - id: ask_counsel
+        label: "Ask defence counsel how the OKT wishes to proceed"
+        detail: "Counsel is present and can answer for him."
+        rating: wrong
+        learnWarning: "The duty here is the court's own, even when the OKT has a lawyer. Do you want to skip it?"
+        feedback: "The court must itself read and explain the three options (CPC s.173(ha)). Leaving it to counsel is a procedural irregularity."
+  - type: line
+    id: dc_elect
+    speaker: dc_priya
+    stage: court
+    evidence: false
+    when: [{ beat: pf, is: call_defence }]
+    text: "Yang Arif, the OKT understands and elects to give sworn evidence from the witness box."
+  - { type: call, id: call_dw1, witness: okt, label: DW1, when: [{ beat: pf, is: call_defence }] }
+  - type: line
+    id: okt_alibi
+    q: "Faizal, where were you on 14 March at about 11.40 pm?"
+    speaker: okt
+    stage: chief
+    when: [{ beat: pf, is: call_defence }]
+    text: "That night I was at home in Block A. I was watching football with my brother—"
+  - type: objection
+    id: o_alibi
+    when: [{ beat: pf, is: call_defence }]
+    by: tpr_siti
+    text: "Objection, Yang Arif. This is alibi evidence. No notice of alibi was ever served on the prosecution."
+    strikes: okt_alibi
+    correct: sustain
+    claims: [L-019]
+    hint: "Check the case file notes. Was written notice of the alibi given to the prosecution?"
+    feedback:
+      sustain: "You rightly excluded the alibi. No written notice was given, so the prosecution had no chance to investigate it (CPC s.402A(3))."
+      overrule: "The alibi should have been excluded. CPC s.402A(3) allows alibi evidence only after written notice and time for the prosecution to investigate, and none was given."
+  - type: line
+    id: dc_alibi_moveon
+    speaker: dc_priya
+    stage: chief
+    evidence: false
+    when: [{ beat: o_alibi, is: sustain }]
+    text: "I will not pursue that, Yang Arif. Faizal, did you take Encik Tan's motorcycle?"
+  - type: line
+    id: okt_denial
+    speaker: okt
+    stage: chief
+    when: [{ beat: pf, is: call_defence }]
+    text: "No. I did not take any motorbike from Block C."
+  - type: line
+    id: okt_nearby
+    q: "You live in Block A, very close to Block C, don't you?"
+    speaker: okt
+    stage: cross
+    when: [{ beat: pf, is: call_defence }]
+    text: "Yes, I live in Block A. Two minutes' walk from Block C. Everybody there knows where the bikes are parked."
+  - type: line
+    id: okt_nervous
+    speaker: narrator
+    stage: narration
+    when: [{ beat: pf, is: call_defence }]
+    text: "The OKT shifts in the box and keeps his eyes on the floor while the TPR questions him."
+  - type: line
+    id: okt_put
+    q: "I put it to you that you took Encik Tan's motorcycle that night."
+    speaker: okt
+    stage: cross
+    when: [{ beat: pf, is: call_defence }]
+    text: "It is not true. I did not take it."
+  - type: line
+    id: dc_close
+    speaker: dc_priya
+    stage: court
+    evidence: false
+    when: [{ beat: pf, is: call_defence }]
+    text: "That is the case for the defence, Yang Arif."
+
+  - { type: phase, id: ph_subs, phase: submissions, when: [{ beat: pf, is: call_defence }] }
+  - type: line
+    id: sub_dc
+    speaker: dc_priya
+    stage: submission
+    evidence: false
+    when: [{ beat: pf, is: call_defence }]
+    refs: [pw1_glimpse, pw1_distance, pw1_light, pw1_stranger, pw1_dock_id, pw1_no_parade, pw1_face_statement]
+    text: "Yang Arif will note that the whole case rests on PW1: a glimpse of two or three seconds, at twenty metres, under a broken streetlight, of a stranger, and a first identification from the dock eight months later, with no parade. Under the Turnbull guidelines that cannot safely prove identity."
+  - type: line
+    id: sub_tpr
+    speaker: tpr_siti
+    stage: submission
+    evidence: false
+    when: [{ beat: pf, is: call_defence }]
+    refs: [pw1_sure_now, pw1_reexam_sure, okt_nearby]
+    text: "Yang Arif, PW1 was firm and unshaken. He sees faces every night. The OKT lives two minutes away. The defence is a bare denial."
+
+  - { type: phase, id: ph_judg, phase: judgment, when: [{ beat: pf, is: call_defence }] }
+  - { type: chambers, id: chambers, when: [{ beat: pf, is: call_defence }] }
+  - { type: phase, id: ph_sent, phase: sentencing }
+  - { type: sentencing, id: sentence }
+  - { type: end, id: end }
+
+reasoning:
+  slots:
+    property:
+      key: [pw2_parked, pw2_value]
+      findings: { proved: best, doubt: poor, not_proved: wrong }
+      findingFeedback:
+        proved: "The motorcycle was proved by the owner's direct evidence."
+        doubt: "There was no real doubt that a motorcycle was taken: the owner's evidence was unchallenged."
+        not_proved: "Finding the motorcycle not proved ignored the owner's direct, unchallenged evidence."
+      pf: yes
+    possession:
+      key: [pw2_parked]
+      findings: { proved: best, doubt: poor, not_proved: wrong }
+      findingFeedback:
+        proved: "Possession was proved: the owner parked and locked the motorcycle in his car park."
+        doubt: "Possession was not really in doubt: the owner parked and locked the motorcycle there."
+        not_proved: "Possession was plainly proved by the owner's evidence that he parked and locked the motorcycle."
+      pf: yes
+    consent:
+      key: [pw2_consent, pw2_dont_know]
+      findings: { proved: best, doubt: poor, not_proved: wrong }
+      findingFeedback:
+        proved: "Lack of consent was proved: the owner gave nobody permission."
+        doubt: "The owner's evidence that he gave nobody permission was unchallenged."
+        not_proved: "The owner's direct evidence proved that nobody had his consent."
+      pf: yes
+    dishonest:
+      key: [pw2_consent, pw2_value, pw3_no_recovery]
+      traps: [okt_plea]
+      findings: { proved: best, doubt: good, not_proved: poor }
+      findingFeedback:
+        proved: "Whoever took the motorcycle at night without consent and kept it intended wrongful loss: the dishonest intention was proved."
+        doubt: "Some caution on dishonest intention is understandable, though taking a bike at night and never returning it points strongly to it."
+        not_proved: "Taking a bike at night without consent and never returning it is strong circumstantial evidence of a dishonest intention."
+      pf: either
+    identity:
+      key: [pw1_saw, pw1_glimpse, pw1_distance, pw1_light, pw1_stranger, pw1_dock_id, pw1_face_statement, pw1_no_parade, pw1_cap, pw2_report_guard, pw3_no_cctv, pw3_no_parade, pw3_no_recovery]
+      traps: [pw3_hearsay, okt_nervous, okt_plea, okt_alibi]
+      findings: { doubt: best, not_proved: best, proved: poor }
+      findingFeedback:
+        doubt: "Identity was rightly left in doubt. A fleeting glimpse of a stranger in poor light, first confirmed in the dock, is the classic unsafe identification."
+        not_proved: "Identity was rightly found not proved. A fleeting glimpse of a stranger in poor light, first confirmed in the dock, is the classic unsafe identification."
+        proved: "Identity should not have been found proved. Every Turnbull factor was against the identification, and nothing else supported it."
+      pf: either
+  links:
+    - a: [pw1_face_statement, pw2_report_guard]
+      b: [pw1_sure_now, pw1_reexam_sure]
+      type: contradiction
+      note: "PW1 gave no face at all the morning after, yet eight months later remembers the face “very clearly”."
+    - a: [pw1_no_parade]
+      b: [pw3_no_parade]
+      type: corroboration
+      note: "PW1 and the IO both confirm there was never an identification parade."
+  primaFacie:
+    call_defence: good
+    acquit: best
+    feedback:
+      call_defence: "Calling for the defence was open to you, though on maximum evaluation the identification was already very weak."
+      acquit: "On maximum evaluation, PW1's identification was not credible enough to prove identity, so there was no prima facie case on that ingredient. The acquittal at the close of the prosecution case was right (CPC s.173(f))."
+  verdicts:
+    guilty: poor
+    not_guilty: best
+    feedback:
+      guilty: "The conviction rested on an identification that every Turnbull factor told against. It is unsafe."
+      not_guilty: "The acquittal follows from a reasonable doubt on identity. The prosecution did not prove that the OKT was the man on the bike."
+
+sentencing:
+  intro: "The OKT has been convicted under section 379A of the Penal Code. He is 24, a delivery rider, with no previous convictions."
+  range: "PC s.379A: imprisonment of not less than 1 year and not more than 7 years, and liable to a fine. A Magistrate may pass at most 5 years' imprisonment and a RM10,000 fine, since the OKT has no previous convictions (SCA s.87)."
+  claims: [L-001, L-003]
+  factors:
+    aggravating: ["The motorcycle, worth about RM 4,500, was never recovered.", "Motorcycle theft is common and causes real hardship."]
+    mitigating: ["First offender, 24 years old.", "In regular work as a delivery rider."]
+  options:
+    - id: prison
+      label: "Imprisonment"
+      detail: "A term of imprisonment, counted from the date of sentence."
+      claims: [L-001, L-003]
+      params:
+        - { id: years, label: "Years of imprisonment", unit: years, min: 0.5, max: 7, step: 0.5, default: 1 }
+      rules:
+        - { if: { years: { lte: 0.99 } }, rating: wrong, fatal: true, feedback: "The sentence is below the statutory minimum of one year for s.379A, so it is unlawful." }
+        - { if: { years: { gte: 5.01 } }, rating: wrong, fatal: true, feedback: "The sentence is beyond a Magistrate's power of 5 years (SCA s.87(1)). With no previous convictions, s.87(2) does not apply." }
+        - { if: { years: { lte: 2 } }, rating: best, feedback: "A term near the minimum fits a first offender, while respecting the one-year minimum." }
+        - { rating: good, feedback: "The term is lawful, though on the higher side for a first offender." }
+    - id: prison_fine
+      label: "Imprisonment and a fine"
+      detail: "A term of imprisonment and a fine."
+      claims: [L-001, L-003]
+      params:
+        - { id: years, label: "Years of imprisonment", unit: years, min: 0.5, max: 7, step: 0.5, default: 1 }
+        - { id: fine, label: "Fine", unit: RM, min: 500, max: 20000, step: 500, default: 2000 }
+      rules:
+        - { if: { years: { lte: 0.99 } }, rating: wrong, fatal: true, feedback: "The prison term is below the statutory minimum of one year for s.379A, so it is unlawful." }
+        - { if: { years: { gte: 5.01 } }, rating: wrong, fatal: true, feedback: "The prison term is beyond a Magistrate's power of 5 years (SCA s.87(1))." }
+        - { if: { fine: { gte: 10001 } }, rating: wrong, fatal: true, feedback: "The fine is beyond a Magistrate's power of RM10,000 (SCA s.87(1))." }
+        - { if: { years: { lte: 2 } }, rating: best, feedback: "A term near the minimum plus a fine is lawful and proportionate for a first offender." }
+        - { rating: good, feedback: "The sentence is lawful, though on the higher side for a first offender." }
+    - id: fine_only
+      label: "A fine only"
+      detail: "No imprisonment."
+      claims: [L-001]
+      params:
+        - { id: fine, label: "Fine", unit: RM, min: 500, max: 20000, step: 500, default: 3000 }
+      rules:
+        - { rating: wrong, fatal: true, feedback: "Section 379A requires imprisonment of at least one year. A fine on its own is unlawful." }
+
+appeal:
+  kind: appeal
+  adverse: "The appellant, Faizal bin Azmi, appeals against his conviction and sentence."
+  favourable: "The Public Prosecutor appeals against the acquittal of the respondent, Faizal bin Azmi."
+
+truth:
+  - { time: "14 Mar, 9.00 pm", text: "Tan Kok Wai parks and locks his Honda EX5 at the Block C car park.", court: proved }
+  - { time: "14 Mar, 11.35 pm", text: "Faizal, who lives in Block A, breaks the handle lock with a screwdriver. Nobody sees it.", court: not_before_court }
+  - { time: "14 Mar, 11.40 pm", text: "Faizal rides out through the exit lane, a cap pulled low. Ramasamy glimpses him for about three seconds.", court: not_proved }
+  - { time: "15 Mar", text: "Faizal sells the bike for parts to a dealer in Sentul for RM 900. The police never trace the dealer.", court: not_before_court }
+  - { time: "2 Apr", text: "Faizal is arrested at his flat in Block A. There is no identification parade.", court: proved }
+  - { time: "Nov 2026", text: "Ramasamy, now certain, points to the man in the dock.", court: proved }
+
+debriefNotes:
+  - "Faizal did take the motorcycle. A well-reasoned acquittal is still the right judgment: the court decides on the evidence, and here the evidence of identity was not safe."
+  - "The remark at the plea stage (“saya pinjam je”) was not a plea and was never led as evidence at trial, so the judgment could not rely on it."
+
+benchbook: [bb_plea, bb_theft, bb_identification, bb_hearsay, bb_prima_facie, bb_defence_options, bb_alibi, bb_magistrate_powers]
