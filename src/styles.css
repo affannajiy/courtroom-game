@@ -1364,6 +1364,46 @@ label.choice {
 .rec-text {
   margin: 4px 0 0;
 }
+.rec-a {
+  font-weight: 700;
+  color: var(--muted);
+}
+/* Notes-of-evidence headings: a stage of the hearing, a witness, an examination. */
+.rec-head {
+  padding: 12px 8px 4px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.rec-head h3,
+.rec-head h4 {
+  margin: 0;
+}
+.rec-head-phase {
+  font-size: var(--text-s);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.rec-head-witness {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-m, 1rem);
+}
+.rec-head-oath {
+  margin: 2px 0 0;
+  font-size: var(--text-s);
+  font-style: italic;
+  color: var(--muted);
+}
+.rec-head-exam {
+  margin-top: 6px !important;
+  font-size: var(--text-s);
+  font-weight: 700;
+}
+.rec-head-by {
+  font-weight: 400;
+  color: var(--muted);
+}
 .rec-translation {
   margin: 2px 0 0;
   font-size: var(--text-s);

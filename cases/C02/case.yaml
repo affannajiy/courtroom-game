@@ -5,8 +5,9 @@ kind: criminal
 status: shipped
 week: 2
 order: 1
-minutes: 25
-summary: "A cousin reports his Kancil stolen, eleven days after it ‘went missing’. The car turns up outside the accused's workplace. Was this theft, or a family quarrel brought to court?"
+minutes: 30
+benchQuestions: 2
+summary: "A cousin reports his Kancil stolen, eleven days after it ‘went missing’. The car turns up outside the accused's workplace, and both men's mothers are in the gallery. Was this theft, or a family quarrel brought to court?"
 
 file:
   heading: "PP lwn Hafiz bin Kamarul"
@@ -123,29 +124,82 @@ slots:
 script:
   - { type: ceremony, id: rise, kind: all_rise }
   - { type: phase, id: ph_open, phase: opening }
-  - { type: line, id: clerk_open, speaker: clerk, stage: court, text: "Mahkamah bersidang. Kes PP lwn Hafiz bin Kamarul.", translation: "The court is in session. The case of PP versus Hafiz bin Kamarul." }
+  - type: line
+    id: clerk_open
+    cue: paper
+    speaker: clerk
+    stage: court
+    evidence: false
+    text: "Mahkamah bersidang. Kes PP lwn Hafiz bin Kamarul. Pihak-pihak hadir."
+    translation: "The court is in session. The case of PP versus Hafiz bin Kamarul. The parties are present."
+  - type: line
+    id: tpr_intro
+    speaker: tpr_siti
+    stage: court
+    evidence: false
+    text: "Siti Mariam for the Public Prosecutor, Yang Arif. Ready."
+  - type: line
+    id: dc_intro
+    speaker: dc_gerald
+    stage: court
+    evidence: false
+    text: "Gerald Tan for the OKT, Yang Arif. Ready. | Thirty-one years at the Bar, and this is my first car theft where nobody disputes who had the car."
+  - type: line
+    id: gallery_sisters
+    speaker: narrator
+    stage: narration
+    evidence: false
+    text: "Two women in the same batik print sit at opposite ends of the front bench. They are sisters. One is the complainant's mother, the other is the OKT's. They have not looked at each other all morning."
+
   - { type: phase, id: ph_plea, phase: plea }
-  - { type: line, id: clerk_charge, speaker: clerk, stage: plea, text: "Hafiz bin Kamarul, you are charged with the theft of a Perodua Kancil, BCD 2217, belonging to Rosli bin Ahmad, on or about 3 August 2026, under section 379A of the Penal Code. Do you understand the charge, and how do you plead?" }
-  - { type: line, id: okt_plea, speaker: okt, stage: plea, evidence: false, text: "Faham. Saya minta bicara.", translation: "I understand. I claim trial." }
-  - { type: line, id: clerk_trial, speaker: clerk, stage: court, text: "The OKT claims trial." }
+  - type: line
+    id: clerk_charge
+    speaker: clerk
+    stage: plea
+    evidence: false
+    text: "Hafiz bin Kamarul, you are charged with the theft of a Perodua Kancil, BCD 2217, belonging to Rosli bin Ahmad, on or about 3 August 2026, under section 379A of the Penal Code. | Do you understand the charge, and how do you plead?"
+  - type: line
+    id: okt_plea
+    speaker: okt
+    stage: plea
+    evidence: false
+    text: "Faham. | Saya minta bicara."
+    translation: "I understand. I claim trial."
+  - type: line
+    id: clerk_trial
+    speaker: clerk
+    stage: court
+    evidence: false
+    text: "Plea of not guilty recorded. The OKT claims trial."
 
   - { type: phase, id: ph_pros, phase: prosecution }
-  - { type: line, id: tpr_open, speaker: tpr_siti, stage: court, text: "Yang Arif, the prosecution calls the complainant, then the arresting officer. I call PW1." }
-  - { type: call, id: call_pw1, witness: pw1, label: PW1 }
+  - type: line
+    id: tpr_open
+    speaker: tpr_siti
+    stage: court
+    evidence: false
+    text: "Two witnesses, Yang Arif. The owner, and the officer who found the car. I call PW1."
+  - { type: call, id: call_pw1, witness: pw1, label: PW1, oath: "The complainant, owner of the Kancil. Cousin of the accused. Sworn." }
+  - type: line
+    id: pw1_sworn
+    speaker: narrator
+    stage: narration
+    evidence: false
+    text: "Rosli takes the oath loudly, every word clear, like a man who practised it in the car. He does not look at the front bench."
   - type: line
     id: pw1_own
     speaker: pw1
     stage: chief
     key: true
     q: "Encik Rosli, whose car is the Kancil BCD 2217?"
-    text: "It is my car, registered in my name. I keep it at my house in Taman Sri Muda."
+    text: "My car. Registered in my name since 2015. Blue colour, the left tail light got a crack. | I keep it in front of my house, Taman Sri Muda."
   - type: line
     id: pw1_no_consent
     speaker: pw1
     stage: chief
     key: true
     q: "On 3 August, did you allow anyone to take it?"
-    text: "No. On 3 August I saw it was gone. I never gave Hafiz permission to take it this time."
+    text: "No. On the third I came out, and the place was empty. | I never gave Hafiz permission. Not this time."
   - type: line
     id: pw1_late
     speaker: pw1
@@ -153,15 +207,198 @@ script:
     key: true
     exhibit: P1
     q: "When did you make a police report?"
-    text: "On 14 August. Before that I was looking for it myself."
-  - { type: exhibit, id: ex_p1, exhibit: P1, status: admitted }
+    text: "On the fourteenth. Before that I was looking for it myself. Asking around."
+    tip: "Note the dates. The car went on 3 August. The report was made on 14 August."
+  - type: line
+    id: tpr_tender_p1
+    speaker: tpr_siti
+    stage: chief
+    evidence: false
+    text: "Yang Arif, I tender the police report, made and identified by the witness."
+  - type: decision
+    id: d_tender_p1
+    kind: tender
+    about: tpr_siti
+    category: evidence
+    claims: [L-018]
+    prompt: "The TPR tenders PW1's police report. He made it and has identified it. How do you mark it?"
+    options:
+      - id: admit
+        label: "Admit it as exhibit P1"
+        detail: "Both sides can use it, including its date."
+        rating: best
+        feedback: "Right. Its maker was in the box. His own earlier statement can be proved to corroborate him, and the defence can use it to test him (Evidence Act s.145, s.157). Here its date will matter to both sides."
+      - id: for_id
+        label: "Mark it for identification only (P1-ID)"
+        rating: poor
+        feedback: "Nothing was left to prove. The maker was in the box and had identified it, so it should have been admitted."
+      - id: refuse
+        label: "Refuse it. A police report is only hearsay"
+        rating: wrong
+        learnWarning: "The man who made the report is in the witness box. Does that change things?"
+        feedback: "A witness's own earlier statement to the police may be proved to corroborate him (Evidence Act s.157), and the other side may use it to test him (s.145). With the maker in the box, refusing it was wrong."
+  - { type: exhibit, id: ex_p1, exhibit: P1, status: admitted, when: [{ beat: d_tender_p1, is: admit }] }
+  - { type: exhibit, id: ex_p1_id, exhibit: P1, status: id, when: [{ beat: d_tender_p1, is: for_id }] }
+  - { type: exhibit, id: ex_p1_out, exhibit: P1, status: excluded, when: [{ beat: d_tender_p1, is: refuse }] }
+
+  - type: line
+    id: pw1_to_dock
+    cue: murmur
+    speaker: pw1
+    stage: chief
+    evidence: false
+    mood: tense
+    text: "(He turns to the dock.) Kau tahu apa kau buat, Hafiz. | Mak kau pun tahu."
+    translation: "You know what you did, Hafiz. Your mother knows too."
+  - type: line
+    id: sister_head
+    speaker: narrator
+    stage: narration
+    evidence: false
+    text: "At one end of the front bench, a woman lowers her head. At the other end, her sister looks straight at the ceiling fan."
+  - type: decision
+    id: d_address
+    kind: room
+    about: pw1
+    category: procedure
+    prompt: "PW1 has turned away from the TPR and is speaking straight to the OKT in the dock. The OKT is staring at the floor."
+    options:
+      - id: face_court
+        label: "Tell him calmly to direct his answers to the court, not to the OKT"
+        rating: best
+        feedback: "Good court craft. A witness speaks to the court. You kept a family quarrel out of the witness box, without scolding a man who was plainly hurt."
+      - id: let_be
+        label: "Let it pass. He is upset, and it is his cousin"
+        rating: poor
+        feedback: "The OKT cannot answer back from the dock, and the room grew tense. A short word would have kept the evidence on track."
+      - id: stand_down
+        label: "Stand the witness down and adjourn for the day"
+        rating: poor
+        feedback: "Adjourning the trial over one remark was far heavier than needed. A firm word would have done it."
+  - type: line
+    id: pw1_bicycle
+    speaker: pw1
+    stage: chief
+    evidence: false
+    mood: nervous
+    when: [{ beat: d_address, is: face_court }]
+    text: "Maaf, Yang Arif. | He is my cousin. I carried him to school on my bicycle. That's all."
+    translation: "“Maaf” means “sorry”."
+  - type: line
+    id: dc_whatsapp_group
+    speaker: dc_gerald
+    stage: chief
+    evidence: false
+    when: [{ beat: d_address, is: let_be }]
+    text: "Yang Arif, my client is not in the box yet. Perhaps the witness could save that for the family WhatsApp group."
+  - type: line
+    id: tpr_steady
+    speaker: tpr_siti
+    stage: chief
+    evidence: false
+    when: [{ beat: d_address, is: [let_be, stand_down] }]
+    text: "Encik Rosli, please answer only my questions, and look at the court."
+  - type: line
+    id: tpr_continue
+    speaker: tpr_siti
+    stage: court
+    evidence: false
+    when: [{ beat: d_address, is: stand_down }]
+    text: "Yang Arif, with respect, the witness has taken unpaid leave to be here. I ask that we finish him today."
+
+  - type: decision
+    id: bq_pw1
+    kind: bench
+    about: pw1
+    category: evidence
+    claims: [L-029, L-031]
+    prompt: "Before cross-examination, is there anything you want to ask PW1 yourself?"
+    options:
+      - id: asked_back
+        label: "“Between 3 and 14 August, did you ever ask Hafiz to give the car back?”"
+        rating: best
+        feedback: "A good bench question. Whether the owner ever asked for his car back goes straight to consent, and nobody had asked it (Evidence Act s.165)."
+      - id: why_lend
+        label: "“Why did you lend your cousin RM 3,000?”"
+        rating: poor
+        feedback: "Why he lent the money has nothing to do with whether the car was taken without consent (Evidence Act s.5). A bench question was spent for nothing."
+      - id: grudge
+        label: "“Are you only here because he owes you money?”"
+        rating: poor
+        feedback: "That is the defence's case, put by the court. It is for counsel to put it in cross-examination. From the bench, it made the court look as if it had already taken a side."
+      - id: none
+        pass: true
+        label: "No question. Let the defence cross-examine"
+        rating: good
+        feedback: "No question asked."
+  - type: line
+    id: pw1_asked_back
+    speaker: pw1
+    stage: bench
+    key: true
+    mood: nervous
+    when: [{ beat: bq_pw1, is: asked_back }]
+    q: "Between 3 and 14 August, did you ever ask Hafiz to give the car back?"
+    text: "(A long pause.) | …I asked for the money, Yang Arif. The car… no. I did not ask."
+    tip: "The owner never asked for the car back. Think about what that means for consent."
+  - type: line
+    id: pw1_why_lend
+    speaker: pw1
+    stage: bench
+    evidence: false
+    when: [{ beat: bq_pw1, is: why_lend }]
+    q: "Why did you lend your cousin RM 3,000?"
+    text: "For his wedding, Yang Arif. His father passed already. Who else will help him? Me."
+  - type: line
+    id: pw1_grudge
+    speaker: pw1
+    stage: bench
+    evidence: false
+    mood: tense
+    when: [{ beat: bq_pw1, is: grudge }]
+    q: "Are you only here because he owes you money?"
+    text: "No, Yang Arif! It is my car!"
+
   - type: line
     id: pw1_used_before
     speaker: pw1
     stage: cross
     key: true
     q: "Encik Rosli, Hafiz has driven this Kancil for about two years, hasn't he?"
-    text: "Sometimes, last time. Not this time."
+    text: "Sometimes. Last time. | Not this time."
+  - type: objection
+    id: o_cross_lead
+    kind: leading
+    by: tpr_siti
+    text: "Objection, Yang Arif. My learned friend is leading the witness."
+    strikes: pw1_used_before
+    correct: overrule
+    claims: [L-030]
+    hint: "Whose witness is PW1? Which part of his evidence are we in now?"
+    feedback:
+      overrule: "Right. Leading questions may be asked in cross-examination (Evidence Act s.143(1)), and the defence was cross-examining the prosecution's witness."
+      sustain: "The objection should have been overruled. Leading questions may be asked in cross-examination (Evidence Act s.143(1)). Only the side that calls a witness is barred from leading him on disputed points."
+  - type: line
+    id: dc_obliged
+    speaker: dc_gerald
+    stage: cross
+    evidence: false
+    when: [{ beat: o_cross_lead, is: overrule }]
+    text: "I am obliged, Yang Arif. I was beginning to worry I had forgotten how."
+  - type: line
+    id: dc_reask
+    speaker: dc_gerald
+    stage: cross
+    evidence: false
+    when: [{ beat: o_cross_lead, is: sustain }]
+    text: "As Yang Arif pleases. Encik Rosli, in the last two years, who drove the Kancil?"
+  - type: line
+    id: pw1_used_open
+    speaker: pw1
+    stage: cross
+    key: true
+    when: [{ beat: o_cross_lead, is: sustain }]
+    text: "Mostly Hafiz. | I have my Bezza."
   - type: line
     id: pw1_whatsapp
     speaker: pw1
@@ -169,81 +406,123 @@ script:
     key: true
     exhibit: D1
     q: "I show you D1. Did you send Hafiz the message “Kereta tu kau guna je la”?"
-    text: "Yes, I sent that. But that was last year, December."
+    text: "(He holds the printout at arm's length.) Yes. I sent that. | But that was December. Last year December."
   - { type: exhibit, id: ex_d1, exhibit: D1, status: admitted }
   - type: line
     id: pw1_no_withdraw
     speaker: pw1
     stage: cross
     key: true
+    mood: nervous
     q: "Did you ever send him any message taking that permission back?"
-    text: "No message. I told him by mouth. I think so."
+    text: "No message. I told him by mouth. | …I think so. Hari Raya, maybe."
+    tip: "“I think so” and “maybe”. How sure is he that permission was ever withdrawn?"
   - type: line
     id: pw1_debt
     speaker: pw1
     stage: cross
     key: true
     q: "Hafiz owes you RM 3,000, doesn't he?"
-    text: "Yes. He borrowed for his wedding and never paid back one sen."
+    text: "Yes. RM 3,000, for his wedding. | Two years. Not one sen he paid back. Not one sen."
   - type: line
     id: pw1_quarrel
     speaker: pw1
     stage: cross
     key: true
     q: "You quarrelled about that money on 13 August, and you made your report the next morning?"
-    text: "We argued on the 13th, yes. Then I made the report. It is not because of the money."
+    text: "We argued on the thirteenth, yes. Then I made the report. | It is not because of the money."
   - type: line
     id: pw1_knew
     speaker: pw1
     stage: cross
     key: true
+    conflicts: [pw1_late]
     q: "From 3 August to 14 August, you knew the car was with Hafiz, didn't you?"
-    text: "I thought maybe he had it. Where else?"
+    text: "I thought maybe he had it. | Where else? Who else drives a Kancil with that tail light?"
+    tip: "He knew where the car was. Compare this with what he said in chief about the eleven days."
   - type: line
     id: pw1_noise_bezza
     speaker: pw1
     stage: cross
     noise: true
     q: "What car do you drive yourself?"
-    text: "A Bezza. My wife uses a Myvi."
+    text: "A Bezza. White. My wife uses a Myvi."
+  - type: line
+    id: dc_pw1_done
+    speaker: dc_gerald
+    stage: cross
+    evidence: false
+    text: "Nothing further, Yang Arif."
   - type: line
     id: pw1_reexam
     speaker: pw1
     stage: reexam
     key: true
     q: "Encik Rosli, did Hafiz have your permission on 3 August?"
-    text: "No. Not this time."
+    text: "No. Not this time. | Last time is last time."
+  - type: line
+    id: lunch_break
+    cue: stand
+    speaker: clerk
+    stage: court
+    evidence: false
+    text: "Mahkamah berehat. Bersambung jam 2.30 petang."
+    translation: "The court will adjourn. It resumes at 2.30 pm."
+  - type: line
+    id: after_lunch
+    speaker: narrator
+    stage: narration
+    evidence: false
+    text: "After lunch the two sisters are back on the front bench. They are still not together. | But this morning there were six people between them, and now there are three."
 
-  - { type: call, id: call_pw2, witness: pw2, label: PW2 }
+  - { type: call, id: call_pw2, witness: pw2, label: PW2, oath: "Arresting officer, IPD Shah Alam. Affirmed." }
+  - type: line
+    id: pw2_affirms
+    speaker: narrator
+    stage: narration
+    evidence: false
+    text: "Koperal Lim affirms, then asks to refer to his notebook. Encik Gerald waves a hand: no objection. The page is marked with a folded parking receipt."
   - type: line
     id: pw2_found
     speaker: pw2
     stage: chief
     key: true
     q: "Koperal, where did you find the Kancil?"
-    text: "On 15 August I found it parked in the staff car park of the factory in Section 26 where the OKT works. Not hidden. In the open."
+    text: "(Reading from his notebook.) 15 August, 1410 hours. Staff car park of the electronics factory in Seksyen 26, where the OKT works. | Parked in the open, lot 47. Not hidden."
   - type: line
     id: pw2_key
     speaker: pw2
     stage: chief
     key: true
     q: "What happened when you found it?"
-    text: "The guard called the OKT out. He came straight away and handed me the key."
+    text: "The factory guard called the OKT out. He came straight away, still in his blue uniform, and handed me the key. | He did not run, Yang Arif."
+  - type: line
+    id: pw2_noise_tree
+    speaker: pw2
+    stage: chief
+    noise: true
+    q: "What condition was the car in?"
+    text: "Good condition. The lot is under a tree, so a lot of bird droppings on the roof. That is all."
   - type: line
     id: pw2_roadtax
     speaker: pw2
     stage: cross
     key: true
     q: "When you checked the car, was the road tax current?"
-    text: "Yes. Renewed in January 2026. The payment slip in the glovebox had the OKT's name."
+    text: "(He turns a page.) Yes. Renewed January 2026. | The payment slip in the glovebox has the OKT's name on it."
   - type: line
     id: pw2_no_tamper
     speaker: pw2
     stage: cross
     key: true
-    q: "Any sign of tampering? Changed plates, forced locks?"
-    text: "No. Nothing like that."
-  - { type: line, id: tpr_close, speaker: tpr_siti, stage: court, text: "That is the case for the prosecution, Yang Arif." }
+    q: "Any sign of tampering? Changed plates, a forced lock?"
+    text: "No. Nothing like that. Original key, original plates."
+  - type: line
+    id: tpr_close
+    speaker: tpr_siti
+    stage: court
+    evidence: false
+    text: "That is the case for the prosecution, Yang Arif."
 
   - { type: phase, id: ph_pf, phase: prima_facie }
   - { type: prima_facie, id: pf }
@@ -267,8 +546,22 @@ script:
         rating: wrong
         learnWarning: "The duty is the court's own, even with counsel present. Skip it anyway?"
         feedback: "The court must itself read and explain the three options (CPC s.173(ha))."
-  - { type: line, id: dc_elect, speaker: dc_gerald, stage: court, when: [{ beat: pf, is: call_defence }], text: "Yang Arif, the OKT elects to give sworn evidence, and we will call one more witness." }
-  - { type: call, id: call_dw1, witness: okt, label: DW1, when: [{ beat: pf, is: call_defence }] }
+  - type: line
+    id: dc_elect
+    speaker: dc_gerald
+    stage: court
+    evidence: false
+    when: [{ beat: pf, is: call_defence }]
+    text: "Yang Arif, the OKT understands, and will give sworn evidence. We will call one more witness."
+  - { type: call, id: call_dw1, witness: okt, label: DW1, when: [{ beat: pf, is: call_defence }], oath: "The accused. Elects to give sworn evidence from the witness box. Sworn." }
+  - type: line
+    id: dw1_uniform
+    cue: footsteps
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: pf, is: call_defence }]
+    text: "Hafiz crosses from the dock to the box in his blue factory uniform. His name is stitched over the pocket. He swears the oath quietly, and asks for water before he starts."
   - type: line
     id: dw1_given
     speaker: okt
@@ -276,7 +569,7 @@ script:
     key: true
     when: [{ beat: pf, is: call_defence }]
     q: "Hafiz, how did you come to have the Kancil?"
-    text: "When I started work in Shah Alam in 2024, Abang Rosli gave me the key. Last December he told me just use it, he has the Bezza. I paid the road tax."
+    text: "When I started work in Shah Alam in 2024, Abang Rosli gave me the spare key. | Last December he told me, just use it, he has the Bezza now. So I paid the road tax. Twenty ringgit."
   - type: line
     id: dw1_threat
     speaker: okt
@@ -284,7 +577,15 @@ script:
     key: true
     when: [{ beat: pf, is: call_defence }]
     q: "What happened on 13 August?"
-    text: "He called me about the RM 3,000. He said if I don't pay by the end of the month, he will make me suffer. The next day the police were looking for me."
+    text: "He called me about the RM 3,000. He said if I don't pay by the end of the month, he will make me suffer. | Two days later, the police came to my factory."
+  - type: line
+    id: dw1_ashamed
+    speaker: okt
+    stage: chief
+    evidence: false
+    mood: nervous
+    when: [{ beat: pf, is: call_defence }]
+    text: "I am not proud about the money, Yang Arif. | My wife is working now. We will pay him."
   - type: line
     id: dw1_never_asked
     speaker: okt
@@ -292,15 +593,30 @@ script:
     key: true
     when: [{ beat: pf, is: call_defence }]
     q: "You knew Rosli wanted his car back."
-    text: "He never asked for the car. Never. He asked for the money."
+    text: "He never asked for the car. Never. | He asked for the money. Every week, the money."
   - type: line
     id: dw1_debt_admit
     speaker: okt
     stage: cross
     when: [{ beat: pf, is: call_defence }]
     q: "You do owe him RM 3,000?"
-    text: "Yes, I owe him. I will pay. But that is a different matter."
-  - { type: call, id: call_dw2, witness: dw2, label: DW2, when: [{ beat: pf, is: call_defence }] }
+    text: "Yes, I owe him. I will pay. | But that is a different thing."
+  - type: line
+    id: dw1_just_ask
+    speaker: okt
+    stage: cross
+    key: true
+    when: [{ beat: pf, is: call_defence }]
+    q: "A man who is that angry with you does not want you driving his car. You knew that."
+    text: "If he wants the car, he can just ask. I will give it back the same day. | He knows where I work. He knows where I live. Our mothers are sisters."
+  - { type: call, id: call_dw2, witness: dw2, label: DW2, when: [{ beat: pf, is: call_defence }], oath: "Neighbour of the accused. Affirmed." }
+  - type: line
+    id: dw2_affirms
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: pf, is: call_defence }]
+    text: "Puan Kamala needs the court police officer's arm for the two steps up into the box. She affirms, then adds, “Truly, Yang Arif,” in case the first time did not count."
   - type: line
     id: dw2_all_time
     speaker: dw2
@@ -308,37 +624,172 @@ script:
     key: true
     when: [{ beat: pf, is: call_defence }]
     q: "Puan Kamala, how often did you see Hafiz with the Kancil?"
-    text: "All the time. Two years, every morning he drives that Kancil to work. Everybody on our road knows it is the car he uses."
+    text: "All the time. Two years, every morning seven-fifteen, he drives that Kancil to work. | So noisy, that engine. I don't need a clock."
+  - type: line
+    id: dw2_hearsay
+    speaker: dw2
+    stage: chief
+    when: [{ beat: pf, is: call_defence }]
+    q: "Do you know why he had the car?"
+    text: "His mother told me, Rosli said the car is for Hafiz now, for good, because Rosli got the new one—"
+    tip: "The OKT's mother is not a witness. Puan Kamala is repeating what she was told, to prove it true."
+  - type: objection
+    id: o_hearsay
+    kind: hearsay
+    when: [{ beat: pf, is: call_defence }]
+    by: tpr_siti
+    text: "Objection, Yang Arif. Hearsay. The OKT's mother is not on the defence list, and the witness is repeating what she said."
+    strikes: dw2_hearsay
+    correct: sustain
+    claims: [L-017]
+    hint: "Did Puan Kamala hear Rosli say this herself?"
+    feedback:
+      sustain: "You rightly sustained it. Puan Kamala was repeating what the OKT's mother told her about what Rosli said, to prove it true. Oral evidence must be direct (Evidence Act s.60)."
+      overrule: "The objection should have been sustained. Puan Kamala did not hear Rosli say it. She repeated what someone else told her, to prove it true, which Evidence Act s.60 does not allow."
+  - type: line
+    id: dc_hearsay_moveon
+    speaker: dc_gerald
+    stage: chief
+    evidence: false
+    when: [{ beat: o_hearsay, is: sustain }]
+    text: "I will not pursue it, Yang Arif. Puan Kamala, only what you saw yourself, please."
+  - type: line
+    id: dw2_sorry
+    speaker: dw2
+    stage: chief
+    evidence: false
+    when: [{ beat: o_hearsay, is: sustain }]
+    text: "Sorry, sorry. At my age, everything I know, somebody told me."
+  - type: decision
+    id: bq_dw2
+    kind: bench
+    about: dw2
+    category: evidence
+    claims: [L-029, L-031]
+    when: [{ beat: pf, is: call_defence }]
+    prompt: "Is there anything you want to ask DW2 yourself?"
+    options:
+      - id: rosli_drove
+        label: "“After December last year, did you ever see Encik Rosli drive the Kancil himself?”"
+        rating: best
+        feedback: "A good bench question. It tested, from something she saw herself, whether the owner went on treating the car as his own (Evidence Act s.165)."
+      - id: good_boy
+        label: "“Is Hafiz a good boy?”"
+        rating: poor
+        feedback: "A neighbour's view of his character had nothing to do with whether he had permission to use the car (Evidence Act s.5)."
+      - id: none
+        pass: true
+        label: "No question"
+        rating: good
+        feedback: "No question asked."
+  - type: line
+    id: dw2_rosli_drove
+    speaker: dw2
+    stage: bench
+    key: true
+    when: [{ beat: bq_dw2, is: rosli_drove }]
+    q: "After December last year, did you ever see Encik Rosli drive the Kancil himself?"
+    text: "Rosli? No. Rosli only comes on Hari Raya, in the white Bezza. | The Kancil, only Hafiz."
+  - type: line
+    id: dw2_good_boy
+    speaker: dw2
+    stage: bench
+    evidence: false
+    when: [{ beat: bq_dw2, is: good_boy }]
+    q: "Is Hafiz a good boy?"
+    text: "Very good boy, Yang Arif. Every month he carries my gas tong up three floors."
   - type: line
     id: dw2_partial
+    cue: cough
     speaker: dw2
     stage: cross
     key: true
     when: [{ beat: pf, is: call_defence }]
     q: "You don't know what arrangement the cousins had, do you?"
-    text: "No. I only see him driving it."
-  - { type: line, id: dc_close, speaker: dc_gerald, stage: court, when: [{ beat: pf, is: call_defence }], text: "That is the case for the defence." }
+    text: "No. I only see him driving it. | I don't go into other people's business."
+  - type: line
+    id: dc_close
+    speaker: dc_gerald
+    stage: court
+    evidence: false
+    when: [{ beat: pf, is: call_defence }]
+    text: "That is the case for the defence, Yang Arif."
 
   - { type: phase, id: ph_subs, phase: submissions, when: [{ beat: pf, is: call_defence }] }
   - type: line
     id: sub_dc
     speaker: dc_gerald
     stage: submission
+    evidence: false
     when: [{ beat: pf, is: call_defence }]
     refs: [pw1_whatsapp, pw1_no_withdraw, pw1_quarrel, pw1_late, pw2_found, pw2_key, dw2_all_time]
-    text: "Yang Arif, this is a family quarrel about money dressed up as theft. The complainant's own message told my client to use the car. He used it openly for two years, paid its road tax, and handed over the key at once. The report came eleven days late, the morning after a quarrel. There is, at the very least, a reasonable doubt on consent and on dishonest intention."
+    text: "Yang Arif, this is a family quarrel about money, dressed up as theft. | The complainant's own message told my client to use the car. He used it openly for two years, paid its road tax, and handed over the key the moment he was asked. | The report came eleven days late, the morning after a quarrel. At the very least there is a reasonable doubt on consent and on dishonest intention."
+  - type: line
+    id: sub_dc_asked
+    speaker: dc_gerald
+    stage: submission
+    evidence: false
+    when: [{ beat: pf, is: call_defence }, { beat: bq_pw1, is: asked_back }]
+    refs: [pw1_asked_back]
+    text: "And when Yang Arif asked him, the complainant admitted he never once asked for the car back. Only for the money."
+  - type: line
+    id: sub_dc_mother
+    speaker: dc_gerald
+    stage: submission
+    evidence: false
+    when: [{ beat: pf, is: call_defence }, { beat: o_hearsay, is: overrule }]
+    refs: [dw2_hearsay]
+    text: "Further, Puan Kamala told the court that Rosli had said the car was Hafiz's for good."
   - type: line
     id: sub_tpr
     speaker: tpr_siti
     stage: submission
+    evidence: false
     when: [{ beat: pf, is: call_defence }]
     refs: [pw1_no_consent, pw1_reexam, dw1_debt_admit]
-    text: "Yang Arif, PW1 is the owner and was clear that there was no permission this time. Old permission is not permanent permission. The OKT kept a car that was not his while refusing to pay his debt."
+    text: "Yang Arif, PW1 is the owner, and he was clear: no permission this time. | Old permission is not permanent permission. The OKT kept a car that was not his while refusing to pay his debt."
 
   - { type: phase, id: ph_judg, phase: judgment, when: [{ beat: pf, is: call_defence }] }
   - { type: chambers, id: chambers, when: [{ beat: pf, is: call_defence }] }
+  - type: line
+    id: after_acquit
+    speaker: clerk
+    stage: court
+    evidence: false
+    when: [{ beat: verdict, is: not_guilty }]
+    text: "OKT dilepaskan dan dibebaskan."
+    translation: "The accused is discharged and acquitted."
+  - type: line
+    id: after_sisters
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: verdict, is: not_guilty }]
+    text: "For a moment nobody in the gallery moves. Then Hafiz's mother gets up, walks the length of the front bench, and sits down next to her sister. | Neither of them says anything. From the back of the room, Rosli watches them."
+  - type: line
+    id: after_debt
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: verdict, is: not_guilty }]
+    text: "The RM 3,000 is still owed. That was never this court's question, and it walks out of the door with both of them."
   - { type: phase, id: ph_sent, phase: sentencing }
   - { type: sentencing, id: sentence }
+  - type: line
+    id: after_led_down
+    cue: footsteps
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: verdict, is: guilty }]
+    text: "Hafiz is led out still in his factory uniform. Rosli keeps his eyes on his own hands. | At one end of the front bench, a woman stands to watch her son go. At the other end, her sister has already left."
+  - type: line
+    id: after_gerald
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: verdict, is: guilty }]
+    text: "Encik Gerald closes his file slowly and sits for a moment with both hands on it."
   - { type: end, id: end }
 
 reasoning:
@@ -360,7 +811,8 @@ reasoning:
         not_proved: "Ownership and registration were enough to show possession; the real dispute was consent."
       pf: yes
     consent:
-      key: [pw1_no_consent, pw1_whatsapp, pw1_no_withdraw, pw1_used_before, pw1_quarrel, pw1_knew, pw1_late, dw1_given, dw2_all_time]
+      key: [pw1_no_consent, pw1_whatsapp, pw1_no_withdraw, pw1_used_before, pw1_used_open, pw1_asked_back, pw1_quarrel, pw1_knew, pw1_late, dw1_given, dw1_never_asked, dw2_all_time, dw2_rosli_drove]
+      traps: [dw2_hearsay]
       findings: { doubt: best, not_proved: best, proved: poor }
       findingFeedback:
         doubt: "Rightly, the lack of consent was left in doubt: Rosli's own message gave consent, and nothing in writing withdrew it."
@@ -368,7 +820,7 @@ reasoning:
         proved: "Lack of consent should not have been found proved on the word of an interested witness whose own message said “just use the car”."
       pf: either
     dishonest:
-      key: [pw2_found, pw2_key, pw2_roadtax, pw2_no_tamper, dw1_given, dw1_never_asked, dw2_all_time]
+      key: [pw2_found, pw2_key, pw2_roadtax, pw2_no_tamper, dw1_given, dw1_never_asked, dw1_just_ask, dw2_all_time]
       traps: [dw1_debt_admit]
       findings: { doubt: best, not_proved: best, proved: poor }
       findingFeedback:
@@ -389,14 +841,18 @@ reasoning:
       b: [pw1_whatsapp]
       type: contradiction
       note: "Rosli denies permission, but his own message (D1) told Hafiz to use the car, and he never withdrew it in writing."
-    - a: [pw1_used_before, pw2_found]
-      b: [dw2_all_time]
+    - a: [pw1_used_before, pw1_used_open, pw2_found]
+      b: [dw2_all_time, dw2_rosli_drove]
       type: corroboration
       note: "The neighbour confirms what Rosli half-admitted: Hafiz used the car openly for two years."
     - a: [pw1_quarrel]
       b: [dw1_threat]
       type: corroboration
       note: "Both cousins place the money quarrel the day before the police report."
+    - a: [pw1_late]
+      b: [pw1_knew, pw1_asked_back]
+      type: contradiction
+      note: "Rosli says he spent eleven days looking for the car, yet he knew Hafiz had it and never asked for it back."
   primaFacie:
     call_defence: best
     acquit: good
@@ -455,4 +911,4 @@ debriefNotes:
   - "Hafiz was innocent. The real dispute was a debt, which belongs in a civil claim, not a theft charge."
   - "An interested witness is not automatically lying. Rosli was truthful that he owned the car; he shaded the truth about permission."
 
-benchbook: [bb_theft, bb_prima_facie, bb_defence_options, bb_magistrate_powers]
+benchbook: [bb_theft, bb_prior_statement, bb_leading, bb_bench_questions, bb_hearsay, bb_prima_facie, bb_defence_options, bb_magistrate_powers]

@@ -21,6 +21,7 @@ import {
   benchLeft,
   completeTask,
   isVisible,
+  isRoomOnly,
   linkForTask,
   noteConflict,
   taskDone,
@@ -332,6 +333,45 @@ describe('other v1 cases', () => {
       const g = gradeRun(c, play(c, 'standard', { sentence }));
       expect({ id: c.id, upheld: g.upheld }).toEqual({ id: c.id, upheld: true });
     }
+  });
+});
+
+describe('aftermath and the notes of evidence', () => {
+  const shown = (c: CaseFile, run: Run) => new Set(courtRecord(c, run).map((e) => e.line.id));
+
+  it('the verdict condition picks the aftermath, however the verdict was reached', () => {
+    const acquitted = shown(C01, play(C01, 'learning', { pf: 'acquit', pfMarks: { identity: 'no' } }));
+    expect(acquitted.has('after_gate')).toBe(true);
+    expect(acquitted.has('after_led_down')).toBe(false);
+    const onPlea = shown(C01, play(C01, 'learning', { decision: (id) => (id === 'd_plea' ? 'accept' : undefined) }));
+    expect(onPlea.has('after_led_down')).toBe(true);
+    expect(onPlea.has('after_gate')).toBe(false);
+  });
+
+  it('a line after sentence can depend on the sentence passed', () => {
+    const c = getCase('P05')!;
+    const bond = shown(c, play(c, 'standard', { sentence: { optionId: 's294' } }));
+    expect(bond.has('after_bond')).toBe(true);
+    expect(bond.has('after_prison')).toBe(false);
+    const prison = shown(c, play(c, 'standard', { sentence: { optionId: 'prison', params: { months: 3 } } }));
+    expect(prison.has('after_prison')).toBe(true);
+  });
+
+  it('records each witness with the oath and the examination under way', () => {
+    const rec = courtRecord(C01, play(C01, 'learning', { pf: 'call_defence' }));
+    const job = rec.find((e) => e.line.id === 'pw1_job')!;
+    expect(job.section).toMatchObject({ kind: 'witness', label: 'PW1', oath: expect.stringContaining('Affirmed') });
+    expect(job.exam).toBe('chief');
+    expect(rec.find((e) => e.line.id === 'pw1_face_statement')!.exam).toBe('cross');
+    expect(rec.find((e) => e.line.id === 'pw1_lookup')!.exam).toBe('bench');
+    expect(rec.find((e) => e.line.id === 'clerk_charge')!.section).toMatchObject({ kind: 'phase', phase: 'plea' });
+  });
+
+  it('keeps scene-setting narration out of the record but keeps observed demeanour', () => {
+    const rec = courtRecord(C01, play(C01, 'learning', { pf: 'call_defence' }));
+    const room = rec.filter((e) => isRoomOnly(C01, e.line)).map((e) => e.line.id);
+    expect(room).toContain('room_bench');
+    expect(room).not.toContain('okt_nervous');
   });
 });
 

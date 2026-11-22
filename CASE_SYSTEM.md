@@ -335,3 +335,13 @@ The hearing waits until the task is done. Use tasks to teach the notebook by doi
 ### `conflicts` on a line
 
 `conflicts: [earlier_line_id]` marks a line as contradicting an earlier one. Every evidence line has a **Note a conflict** button. Picking a listed line pins both and links them as a contradiction. In Learning mode a wrong pick is explained and nothing is linked. In other modes any pick is linked, and grading uses `reasoning.links` as before.
+
+## The room and the record (story pass, 2026-11-22)
+
+A real court's notes of evidence are flat: each witness gets a heading and the oath, then question and answer, examination by examination. The game keeps two layers, and the gap between them is where the player feels the people in the room.
+
+- **The Court Record is the notes of evidence.** It groups lines under the stage of the hearing, then under each witness (`PW1 · name`, with the `oath` heading from the `call` beat), then under the examination: in chief, cross, re-examination, or questions from the court. Answers show as `Q:` / `A:`.
+- **The courtroom is everything the record leaves out.** A `narrator` line with `evidence: false` plays in the dialogue under "In the courtroom", but it stays out of the record and cannot be pinned. Write it from the bench: only what the judge can see or hear. A narrator line that is evidence (observed demeanour, for example) stays in the record.
+- **Swearing in.** Give every `call` an `oath`, e.g. `"Security guard. Affirmed."`. Add one short beat as the witness takes the box: the oath itself, or one detail about them.
+- **Aftermath.** End every outcome with one to three lines. Use the built-in condition `{ beat: verdict, is: guilty | not_guilty }`, which works however the verdict was reached (plea, prima facie or chambers). Put not-guilty lines before the sentencing `phase` beat, and guilty lines after the `sentencing` beat. A line after sentence can also depend on the sentence passed: `{ beat: sentence, is: <option id> }`.
+- **Keep it short.** One thread per case that pays off at the end, such as the bag of kuih in C01 or the rubber band in C03.

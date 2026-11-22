@@ -5,7 +5,8 @@ kind: remand
 status: shipped
 week: 2
 order: 2
-minutes: 10
+minutes: 12
+benchQuestions: 1
 summary: "An IO asks you to remand a theft suspect for seven days. Read the investigation diary before you decide what the law allows, and what the investigation actually needs."
 
 file:
@@ -33,6 +34,11 @@ cast:
     role: The suspect
     station: dock
     portrait: { skin: 3, hair: short, hairColor: "#130e0a", outfit: tshirt, outfitColor: "#8a2f2f", age: young }
+  - id: boss
+    name: Puan Hasnah binti Yusof
+    role: The suspect's employer, in the gallery
+    station: gallery
+    portrait: { skin: 3, hair: none, head: tudung, headColor: "#a0522d", outfit: bajuKurung, outfitColor: "#d9a441", age: old }
 
 exhibits:
   - id: P1
@@ -51,26 +57,39 @@ slots: []
 
 script:
   - { type: phase, id: ph_app, phase: application }
-  - { type: line, id: clerk_open, speaker: clerk, stage: court, text: "Permohonan reman di bawah seksyen 117 Kanun Tatacara Jenayah. Suspek, Muhammad Amirul bin Hassan.", translation: "A remand application under section 117 of the Criminal Procedure Code. The suspect is Muhammad Amirul bin Hassan." }
+  - type: line
+    id: clerk_open
+    cue: paper
+    speaker: clerk
+    stage: court
+    evidence: false
+    text: "Permohonan reman di bawah seksyen 117 Kanun Tatacara Jenayah. Suspek, Muhammad Amirul bin Hassan."
+    translation: "A remand application under section 117 of the Criminal Procedure Code. The suspect is Muhammad Amirul bin Hassan."
+  - type: line
+    id: okt_clogs
+    speaker: narrator
+    stage: narration
+    evidence: false
+    text: "8.30 in the morning. The suspect comes up from the lock-up in the white kitchen clogs he was wearing when they arrested him. He looks around the room as if someone might explain what is about to happen."
   - type: line
     id: io_apply
     speaker: io
     stage: application
     key: true
-    text: "Yang Arif, I apply for a remand order of seven days for investigation under section 380 of the Penal Code. The suspect was arrested last night."
+    text: "Yang Arif, Inspektor Zulkifli, IPD Ampang. I apply for a remand order of seven days, for investigation under section 380 of the Penal Code. | Suspect was arrested last night, 10.40 pm."
   - type: line
     id: io_reasons
     speaker: io
     stage: application
     key: true
-    text: "We need time to trace the laptop and to find his accomplices. Seven days, please. He is the one on the CCTV, I am sure of it."
+    text: "We need time to trace the laptop and to find his accomplices. | Seven days, please. He is the one on the CCTV, I am sure of it. I have seen a hundred of these."
     tip: "Does the diary mention any accomplice? Check P1 in the evidence binder."
   - type: line
     id: io_diary
     speaker: io
     stage: application
     exhibit: P1
-    text: "I hand up the investigation diary entries."
+    text: "(He stifles a yawn.) Sorry, Yang Arif. Night shift. | I hand up the investigation diary entries."
   - { type: exhibit, id: ex_p1, exhibit: P1, status: admitted }
   - type: decision
     id: d_diary
@@ -91,10 +110,73 @@ script:
         learnWarning: "A magistrate who does not read the diary is rubber-stamping the application. Are you sure?"
         feedback: "The magistrate must actually examine the diary entries, not rubber-stamp the IO's request (CPC s.117; PP v Audrey Keong Mei Cheng)."
   - type: line
+    id: io_waits
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: d_diary, is: read }]
+    text: "You read all seven entries. The IO shifts his weight from one boot to the other while you do."
+
+  - type: decision
+    id: bq_io
+    kind: bench
+    about: io
+    category: procedure
+    claims: [L-006b]
+    prompt: "Before you hear counsel, is there anything you want to ask the IO?"
+    options:
+      - id: accomplice
+        label: "“Your diary does not mention any accomplice. Why do you say there are accomplices?”"
+        rating: best
+        feedback: "A sharp question. Remand must rest on what the investigation actually needs, and the diary said nothing about accomplices."
+      - id: need
+        label: "“To trace the laptop, what do you need him in custody for?”"
+        rating: best
+        feedback: "The right question. Remand must be necessary for the investigation, and the answer showed the lead was in the seized phone, not in the suspect."
+      - id: sure
+        label: "“Are you sure he is the man on the CCTV?”"
+        rating: poor
+        feedback: "Whether he is the man on the CCTV is for a trial. A remand turns on what the investigation still needs, not on how sure the IO is of guilt."
+      - id: none
+        pass: true
+        label: "No question. Hear counsel"
+        rating: good
+        feedback: "No question asked."
+  - type: line
+    id: io_accomplice
+    speaker: io
+    stage: bench
+    key: true
+    mood: nervous
+    when: [{ beat: bq_io, is: accomplice }]
+    q: "Your diary does not mention any accomplice. Why do you say there are accomplices?"
+    text: "(He looks down at the diary, then back up.) | …Not in the diary yet, Yang Arif. From my experience. Usually there is a buyer, a runner. We will find out."
+    tip: "“From my experience” is not an entry in the diary."
+  - type: line
+    id: io_need
+    speaker: io
+    stage: bench
+    key: true
+    mood: nervous
+    when: [{ beat: bq_io, is: need }]
+    q: "To trace the laptop, what do you need him in custody for?"
+    text: "To find out who he sold it to, Yang Arif. | …We have his phone. The forensic request went in this morning."
+    tip: "The lead to the laptop is in the seized phone, not in the suspect."
+  - type: line
+    id: io_sure
+    speaker: io
+    stage: bench
+    evidence: false
+    when: [{ beat: bq_io, is: sure }]
+    q: "Are you sure he is the man on the CCTV?"
+    text: "One hundred percent, Yang Arif. Same shirt, same walk."
+
+  - type: line
     id: dc_rise
     speaker: dc_haziq
     stage: application
-    text: "Yang Arif, I appear for the suspect. May I be heard in reply?"
+    evidence: false
+    text: "Yang Arif, Haziq Rahman. I appear for the suspect. May I be heard in reply?"
   - type: decision
     id: d_reps
     category: procedure
@@ -116,15 +198,67 @@ script:
     stage: application
     key: true
     when: [{ beat: d_reps, is: hear }]
-    text: "Yang Arif, the phone has been recovered and the CCTV seized. His statement has been recorded. He has lived at the same address for two years and works as a cook. Nothing in the diary needs him in a cell to trace a laptop. And seven days is more than the law allows on a first application for this offence."
+    text: "Yang Arif, the phone has been recovered and the CCTV seized. His statement was recorded at eight this morning. | He has lived at the same address for two years and works as a cook. Nothing in the diary needs him in a cell to trace a laptop. | And seven days is more than the law allows on a first application for this offence."
   - type: line
     id: okt_reps
     speaker: okt
     stage: application
     key: true
+    mood: nervous
     when: [{ beat: d_reps, is: hear }]
-    text: "Yang Arif, saya ada kerja. Kalau saya tak datang, saya kena buang."
+    text: "Yang Arif, saya ada kerja. | Kalau saya tak datang, saya kena buang."
     translation: "Your Honour, I have a job. If I don't turn up, I will be sacked."
+  - type: line
+    id: boss_stand
+    cue: stand
+    speaker: boss
+    stage: court
+    evidence: false
+    mood: tense
+    when: [{ beat: d_reps, is: hear }]
+    text: "Tak, Yang Arif! Saya bos dia. Dia takkan kena buang! | Two years, he never miss one shift—"
+    translation: "No, Your Honour! I'm his boss. He won't be sacked!"
+  - type: decision
+    id: d_boss
+    kind: room
+    about: boss
+    category: procedure
+    when: [{ beat: d_reps, is: hear }]
+    prompt: "The suspect's employer has stood up in the gallery, still holding her handbag, to speak for him."
+    options:
+      - id: thank_sit
+        label: "Thank her, and ask her kindly to sit. Anything she knows can come through counsel"
+        rating: best
+        feedback: "Kind and firm. She sat at once, and nothing was lost: counsel had already told you about the job."
+      - id: let_speak
+        label: "Let her say her piece from the gallery"
+        rating: poor
+        feedback: "Letting someone in the gallery address the court mid-hearing invites everyone else to do the same. Whatever she knew could have come through counsel."
+      - id: remove
+        label: "Have her taken out of the courtroom"
+        rating: poor
+        feedback: "Removing her was heavier than needed. She was respectful, and she would have sat as soon as she was asked."
+  - type: line
+    id: boss_apron
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: d_boss, is: thank_sit }]
+    text: "She sits. From her handbag she takes out a folded restaurant apron and holds it on her lap, as if it were a document she had come to file."
+  - type: line
+    id: boss_speech
+    speaker: boss
+    stage: court
+    evidence: false
+    when: [{ beat: d_boss, is: let_speak }]
+    text: "Thank you, Yang Arif. He comes six o'clock every morning to start the rice. | Without him, the lunch crowd will riot. That's all."
+  - type: line
+    id: boss_out
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: d_boss, is: remove }]
+    text: "The court police officer walks her to the door. She goes without a word. The suspect watches her leave, and his shoulders drop."
 
   - { type: phase, id: ph_order, phase: order }
   - type: decision
@@ -185,7 +319,43 @@ script:
     id: clerk_recorded
     speaker: clerk
     stage: court
+    evidence: false
     text: "The order and the reasons are recorded."
+  - type: line
+    id: io_forensic
+    speaker: io
+    stage: court
+    evidence: false
+    when: [{ beat: d_order, is: refuse }]
+    text: "As Yang Arif pleases. | (Quietly, to his notebook.) Forensic it is, then."
+  - type: line
+    id: okt_released
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: d_order, is: refuse }]
+    text: "The suspect is let out of the dock. He stops to fix the strap of one clog, then walks out as if he is not sure he is allowed to."
+  - type: line
+    id: boss_phone
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: d_order, is: refuse }, { beat: d_boss, is: [thank_sit, let_speak, remove] }]
+    text: "Through the glass panel in the door, you can see his boss already on the phone to the restaurant. Start the rice without him. He will be there by eleven."
+  - type: line
+    id: okt_led_down
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: d_order, is: [grant7, grant4, grant2] }]
+    text: "The suspect is led back down to the lock-up. At the door, the clogs squeak once on the tiles, and he looks back at the gallery."
+  - type: line
+    id: boss_apron_back
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: d_order, is: [grant7, grant4, grant2] }, { beat: d_boss, is: [thank_sit, let_speak] }]
+    text: "In the gallery, his boss folds the restaurant apron, very small, and puts it back in her handbag."
   - { type: end, id: end }
 
 reasoning:

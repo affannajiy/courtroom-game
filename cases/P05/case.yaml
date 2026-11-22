@@ -5,7 +5,7 @@ kind: plea_sentence
 status: shipped
 week: 3
 order: 2
-minutes: 12
+minutes: 15
 summary: "A 19-year-old first offender pleads guilty to shoplifting RM 340 of groceries, and has paid it all back. His mother is in the gallery. The TPR says theft in the area is rising. What sentence fits?"
 
 file:
@@ -30,6 +30,11 @@ cast:
     role: OKT (the accused)
     station: dock
     portrait: { skin: 5, hair: short, hairColor: "#110c09", outfit: shirt, outfitColor: "#d9d2c2", age: young }
+  - id: mother
+    name: Puan Lakshmi a/p Muthu
+    role: The OKT's mother, in the gallery
+    station: gallery
+    portrait: { skin: 5, hair: bun, hairColor: "#4a4440", outfit: bajuKurung, outfitColor: "#7a3b5c", age: old }
 
 exhibits:
   - id: P1
@@ -51,11 +56,37 @@ slots: []
 script:
   - { type: ceremony, id: rise, kind: all_rise }
   - { type: phase, id: ph_plea, phase: plea }
-  - { type: line, id: clerk_charge, speaker: clerk, stage: plea, text: "Kevin Raj a/l Selvam, you are charged with the theft of groceries worth RM 340 from Pasaraya Hemat Jaya on 2 October 2026, under section 379 of the Penal Code. Do you understand the charge?" }
-  - { type: line, id: okt_understand, speaker: okt, stage: plea, evidence: false, text: "Faham, Yang Arif.", translation: "I understand, Your Honour." }
-  - { type: line, id: okt_plead, speaker: okt, stage: plea, evidence: false, text: "Saya mengaku salah.", translation: "I plead guilty." }
+  - type: line
+    id: okt_shirt
+    speaker: narrator
+    stage: narration
+    evidence: false
+    text: "The OKT wears a white shirt a size too big for him. It still has the fold lines from the packet. In the third row of the gallery, his mother holds her handbag on her knees with both hands."
+  - type: line
+    id: clerk_charge
+    cue: paper
+    speaker: clerk
+    stage: plea
+    evidence: false
+    text: "Kevin Raj a/l Selvam, you are charged with the theft of groceries worth RM 340 from Pasaraya Hemat Jaya on 2 October 2026, under section 379 of the Penal Code. | Do you understand the charge?"
+  - type: line
+    id: okt_understand
+    speaker: okt
+    stage: plea
+    evidence: false
+    mood: nervous
+    text: "Faham, Yang Arif."
+    translation: "I understand, Your Honour."
+  - type: line
+    id: okt_plead
+    speaker: okt
+    stage: plea
+    evidence: false
+    text: "Saya mengaku salah."
+    translation: "I plead guilty."
   - type: decision
     id: d_plea
+    about: okt
     category: procedure
     claims: [L-011]
     prompt: "The OKT pleads guilty, with no qualification. What do you do before recording the plea?"
@@ -65,13 +96,11 @@ script:
         label: "Explain the consequences and confirm he still pleads guilty"
         detail: "Make sure he understands the charge, that he could go to prison, and that he admits it without qualification."
         rating: best
-        verdict: guilty
         feedback: "You ascertained that the OKT understood the nature and consequences of his plea before recording it (CPC s.173(b))."
       - id: record
         label: "Record the plea at once"
         detail: "He has said he understands and pleads guilty."
         rating: poor
-        verdict: guilty
         learnWarning: "He is 19 and this is his first time in court. Has the court done everything s.173(b) asks before recording a plea?"
         feedback: "The plea was unequivocal, but the court should have first made sure he understood its nature and consequences (CPC s.173(b)). With a young first offender, that step matters."
       - id: reject
@@ -80,39 +109,174 @@ script:
         goto: end
         learnWarning: "Is anything in his plea qualified? Reject it anyway?"
         feedback: "Nothing in the plea was qualified. There was no reason to reject it."
-  - { type: line, id: clerk_explain, speaker: clerk, stage: plea, when: [{ beat: d_plea, is: ascertain }], text: "Kevin, the court explains: if you plead guilty, you may be sentenced to prison, a fine, or both. Do you understand, and do you still plead guilty?" }
-  - { type: line, id: okt_confirm, speaker: okt, stage: plea, evidence: false, when: [{ beat: d_plea, is: ascertain }], text: "Ya. Saya faham. Saya mengaku salah.", translation: "Yes. I understand. I plead guilty." }
-  - { type: line, id: tpr_facts, speaker: tpr_siti, stage: court, exhibit: P1, when: [{ beat: d_plea, is: [ascertain, record] }], text: "Yang Arif, I tender the facts of the case." }
+  - type: line
+    id: clerk_explain
+    speaker: clerk
+    stage: plea
+    evidence: false
+    when: [{ beat: d_plea, is: ascertain }]
+    text: "Kevin, the court explains: if you plead guilty, you may be sentenced to prison, a fine, or both. | Do you understand, and do you still plead guilty?"
+  - type: line
+    id: okt_confirm
+    speaker: okt
+    stage: plea
+    evidence: false
+    mood: nervous
+    when: [{ beat: d_plea, is: ascertain }]
+    text: "{{Penjara}}…? | (He looks at the gallery, then back at the bench.) Ya. Saya faham. Saya mengaku salah."
+    translation: "Prison…? Yes. I understand. I plead guilty."
+  - type: line
+    id: tpr_facts
+    speaker: tpr_siti
+    stage: court
+    evidence: false
+    exhibit: P1
+    when: [{ beat: d_plea, is: [ascertain, record] }]
+    text: "Yang Arif, I tender the facts of the case."
   - { type: exhibit, id: ex_p1, exhibit: P1, status: admitted, when: [{ beat: d_plea, is: [ascertain, record] }] }
-  - { type: line, id: okt_facts, speaker: okt, stage: plea, when: [{ beat: d_plea, is: [ascertain, record] }], text: "Ya, saya setuju dengan fakta itu.", translation: "Yes, I agree with those facts." }
-  - { type: line, id: clerk_proved, speaker: clerk, stage: court, when: [{ beat: d_plea, is: [ascertain, record] }], text: "The court is satisfied that the charge is proved on the OKT's own plea." }
+  - type: line
+    id: okt_facts
+    speaker: okt
+    stage: plea
+    evidence: false
+    mood: nervous
+    when: [{ beat: d_plea, is: [ascertain, record] }]
+    text: "Setuju, Yang Arif. | Tapi saya tak ambil untuk jual. Untuk rumah. Untuk Amma."
+    translation: "I agree, Your Honour. But I didn't take it to sell. It was for the house. For Amma (“Amma” is Tamil for “mother”)."
+    tip: "Does his reason deny any ingredient of theft, or only explain why he did it?"
+  - type: decision
+    id: d_facts
+    about: okt
+    category: procedure
+    claims: [L-011, L-022]
+    when: [{ beat: d_plea, is: [ascertain, record] }]
+    prompt: "Kevin agrees with the facts, but adds that he took the groceries for the house, not to sell. Is his plea still unqualified?"
+    options:
+      - id: stands
+        label: "The plea stands. He explains why, but admits every ingredient"
+        rating: best
+        verdict: guilty
+        feedback: "Right. Taking goods past the cashier without paying, to keep them, causes the store wrongful loss, which is dishonest whatever the reason (PC s.24, s.378). His reason goes to sentence, not to guilt."
+      - id: clarify
+        label: "Ask him first: did he mean to pay for them?"
+        rating: good
+        verdict: guilty
+        feedback: "Careful. His answer confirmed what the facts already showed, and the plea was unqualified (CPC s.173(b)). His reason goes to sentence."
+      - id: qualified
+        label: "Reject the plea as qualified, and fix a trial date"
+        rating: wrong
+        goto: end
+        learnWarning: "Does “for the house” deny that he took them dishonestly, or explain why he did?"
+        feedback: "Nothing he said denied an ingredient. Taking goods to keep without paying causes wrongful loss to the owner (PC s.24), whatever the reason. Rejecting the plea sent a repaid first offence to a trial with nothing to try."
+  - type: line
+    id: okt_no_money
+    speaker: okt
+    stage: plea
+    evidence: false
+    mood: nervous
+    when: [{ beat: d_facts, is: clarify }]
+    text: "Tak, Yang Arif. | Saya tak ada duit."
+    translation: "No, Your Honour. I had no money."
+  - type: line
+    id: clerk_proved
+    speaker: clerk
+    stage: court
+    evidence: false
+    when: [{ beat: d_facts, is: [stands, clarify] }]
+    text: "The court is satisfied that the charge is proved on the OKT's own plea."
 
-  - { type: phase, id: ph_sent, phase: sentencing, when: [{ beat: d_plea, is: [ascertain, record] }] }
+  - { type: phase, id: ph_sent, phase: sentencing, when: [{ beat: d_facts, is: [stands, clarify] }] }
   - type: line
     id: tpr_record
     speaker: tpr_siti
     stage: court
     key: true
-    when: [{ beat: d_plea, is: [ascertain, record] }]
-    text: "Yang Arif, the OKT has no previous record. However, thefts from shops in Klang have risen sharply this year. The prosecution asks for a sentence that deters others."
+    mood: firm
+    when: [{ beat: d_facts, is: [stands, clarify] }]
+    text: "Yang Arif, the OKT has no previous record. | However, thefts from shops in Klang have risen sharply this year. The store manager tells me it is every week now. The prosecution asks for a sentence that deters others."
+  - type: line
+    id: manager_nods
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: d_facts, is: [stands, clarify] }]
+    text: "In the back row, a man in a Pasaraya Hemat Jaya polo shirt nods along. He has a name badge on: Assistant Manager."
   - type: line
     id: dc_mitigation
     speaker: dc_gerald
     stage: court
     key: true
     exhibit: D1
-    when: [{ beat: d_plea, is: [ascertain, record] }]
-    text: "Yang Arif, in mitigation: Kevin is 19, a first offender, a second-year diploma student. His mother, a single parent, lost her job in September; he took food for the house. Every sen has been repaid. He pleaded guilty at the first opportunity. His mother is in court today. I ask the court to consider the options for a youthful offender, or a bond without recording a conviction."
-  - { type: exhibit, id: ex_d1, exhibit: D1, status: admitted, when: [{ beat: d_plea, is: [ascertain, record] }] }
+    when: [{ beat: d_facts, is: [stands, clarify] }]
+    text: "Yang Arif, in mitigation. Kevin is nineteen, a first offender, in the second year of a hospitality diploma. | His mother is a single parent. She lost her cleaning job in September, and the rent was late. He took rice, cooking oil and milk powder. Not a phone. Not a watch. | Every sen has been repaid, and he pleaded guilty at the first chance. I ask the court to consider the youthful offender options, or a bond without recording a conviction."
+  - { type: exhibit, id: ex_d1, exhibit: D1, status: admitted, when: [{ beat: d_facts, is: [stands, clarify] }] }
   - type: line
-    id: mother
+    id: mother_ask
+    cue: stand
+    speaker: mother
+    stage: court
+    evidence: false
+    mood: nervous
+    when: [{ beat: d_facts, is: [stands, clarify] }]
+    text: "Yang Arif… | …boleh saya cakap sikit?"
+    translation: "Your Honour… may I say something?"
+  - type: decision
+    id: d_mother
+    kind: room
+    about: mother
+    category: sentence
+    claims: [L-012]
+    when: [{ beat: d_facts, is: [stands, clarify] }]
+    prompt: "The OKT's mother has stood up in the gallery and asked, quietly, if she may say something."
+    options:
+      - id: responsible
+        label: "Ask her whether she will take responsibility for Kevin if he is released to her care"
+        rating: best
+        feedback: "Good. Releasing a youthful offender to a parent on a bond is one of the s.293 options, and it only works if the parent is willing and able. You asked the one person who could answer."
+      - id: letter
+        label: "Thank her, tell her that her letter is before the court, and ask her to sit"
+        rating: good
+        feedback: "Kind and orderly. Her letter (D1) was already before you, though she could also have told you whether she would take him in hand."
+      - id: quiet
+        label: "Tell her that the gallery may not speak"
+        rating: poor
+        feedback: "Order matters, but this was cold. She asked politely, and she was the one person who could answer for his home."
+  - type: line
+    id: mother_answer
+    speaker: mother
+    stage: court
+    evidence: false
+    mood: nervous
+    when: [{ beat: d_mother, is: responsible }]
+    text: "Ya, Yang Arif. Saya jaga dia. | Every day I will send him to college and bring him back myself, if I must. He is all I have."
+    translation: "Yes, Your Honour. I will look after him."
+  - type: line
+    id: mother_sits
     speaker: narrator
     stage: narration
-    when: [{ beat: d_plea, is: [ascertain, record] }]
-    text: "In the gallery, Puan Lakshmi stands when her son's name is mentioned, and sits again when the clerk gestures to her."
+    evidence: false
+    when: [{ beat: d_mother, is: [letter, quiet] }]
+    text: "She sits down. Her son does not turn around, but his shoulders drop."
+  - type: line
+    id: clerk_allocutus
+    speaker: clerk
+    stage: court
+    evidence: false
+    when: [{ beat: d_facts, is: [stands, clarify] }]
+    text: "Kevin, do you have anything to say before the court passes sentence?"
+  - type: line
+    id: okt_sorry
+    cue: sob
+    speaker: okt
+    stage: court
+    evidence: false
+    mood: nervous
+    when: [{ beat: d_facts, is: [stands, clarify] }]
+    text: "Saya minta maaf, Yang Arif. | (He turns, just a little, towards the gallery.) …Amma, sorry."
+    translation: "I'm sorry, Your Honour. …Mother, I'm sorry."
   - type: decision
     id: d_weight
-    when: [{ beat: d_plea, is: [ascertain, record] }]
+    when: [{ beat: d_facts, is: [stands, clarify] }]
     category: sentence
     claims: [L-012, L-010]
     prompt: "Before you choose a sentence: which consideration should carry the most weight here?"
@@ -125,11 +289,41 @@ script:
         label: "General deterrence, because shop theft in Klang is rising"
         rating: poor
         feedback: "Deterrence matters, but a rising local trend says little about this offender, and the law gives special options for young first offenders."
-      - id: mother
+      - id: family
         label: "His mother's presence shows he has support at home"
         rating: good
         feedback: "Family support is a fair factor, and it makes a release to his mother realistic, though rehabilitation is the governing aim."
   - { type: sentencing, id: sentence }
+  - type: line
+    id: after_prison
+    cue: footsteps
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: sentence, is: prison }]
+    text: "Kevin is led down in the white shirt, the fold lines still in it. | His mother stays exactly where she is, both hands on her handbag, long after the door has closed."
+  - type: line
+    id: after_fine
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: sentence, is: fine }]
+    text: "His mother has her handbag open before you finish speaking. She counts the notes in her purse, then counts them again."
+  - type: line
+    id: after_bond
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: sentence, is: [s294, s173a_bond] }]
+    text: "Kevin does not understand at first. Encik Gerald leans over and says one sentence to him, and he puts both hands over his face. | In the third row, his mother is crying for the first time today, now that it is over."
+  - type: line
+    id: after_manager
+    cue: door
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: verdict, is: guilty }]
+    text: "The man in the supermarket polo shirt is the first to leave. At the door he stops and holds it open for Kevin's mother."
   - { type: end, id: end }
 
 reasoning:

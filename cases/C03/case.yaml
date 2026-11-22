@@ -7,8 +7,9 @@ kind: criminal
 status: shipped
 week: 3
 order: 1
-minutes: 30
-summary: "Two night-market vendors fight over a stall spot. One punch breaks a nose, and a customer's phone video shows the punch. What it doesn't show is what came before."
+minutes: 35
+benchQuestions: 2
+summary: "Two night-market vendors fight over a stall spot. One punch breaks a nose, and a customer's phone video shows the punch. What it doesn't show is what came before, unless somebody thinks to ask."
 
 file:
   heading: "PP lwn Lim Ah Seng"
@@ -143,35 +144,96 @@ slots:
 script:
   - { type: ceremony, id: rise, kind: all_rise }
   - { type: phase, id: ph_open, phase: opening }
-  - { type: line, id: clerk_open, speaker: clerk, stage: court, text: "Mahkamah bersidang. Kes PP lwn Lim Ah Seng.", translation: "The court is in session. The case of PP versus Lim Ah Seng." }
+  - type: line
+    id: clerk_open
+    cue: paper
+    speaker: clerk
+    stage: court
+    evidence: false
+    text: "Mahkamah bersidang. Kes PP lwn Lim Ah Seng. Pihak-pihak hadir."
+    translation: "The court is in session. The case of PP versus Lim Ah Seng. The parties are present."
+  - type: line
+    id: tpr_intro
+    speaker: tpr_siti
+    stage: court
+    evidence: false
+    text: "Siti Mariam for the Public Prosecutor, Yang Arif. Ready to proceed."
+  - type: line
+    id: dc_intro
+    speaker: dc_haziq
+    stage: court
+    evidence: false
+    text: "Haziq Rahman for the OKT, Yang Arif. Ready. | As indicated, the defence relies on private defence."
+  - type: line
+    id: dock_rubber_band
+    speaker: narrator
+    stage: narration
+    evidence: false
+    text: "It is a Thursday. Tonight, for the first time in twelve years, the fruit stall at the corner of the Taman Megah pasar malam will stay shut. Its owner sits in the dock, turning a red rubber band around his fingers."
+
   - { type: phase, id: ph_plea, phase: plea }
-  - { type: line, id: clerk_charge, speaker: clerk, stage: plea, text: "Lim Ah Seng, you are charged with voluntarily causing hurt to Kumar a/l Rajan on 9 July 2026 at the Pasar Malam Taman Megah, under section 323 of the Penal Code. Do you understand, and how do you plead?" }
-  - { type: line, id: okt_plea, speaker: okt, stage: plea, evidence: false, text: "Saya faham. Saya minta bicara. Dia tolak saya dulu.", translation: "I understand. I claim trial. He pushed me first." }
-  - { type: line, id: clerk_trial, speaker: clerk, stage: court, text: "The OKT claims trial." }
+  - type: line
+    id: clerk_charge
+    speaker: clerk
+    stage: plea
+    evidence: false
+    text: "Lim Ah Seng, you are charged with voluntarily causing hurt to Kumar a/l Rajan on 9 July 2026 at the Pasar Malam Taman Megah, under section 323 of the Penal Code. | Do you understand, and how do you plead?"
+  - type: line
+    id: okt_plea
+    speaker: okt
+    stage: plea
+    evidence: false
+    text: "Saya faham. Saya minta bicara. | Dia tolak saya dulu, Yang Arif."
+    translation: "I understand. I claim trial. He pushed me first, Your Honour."
+  - type: line
+    id: clerk_trial
+    speaker: clerk
+    stage: court
+    evidence: false
+    text: "Plea of not guilty recorded. The OKT claims trial."
+    tip: "What the OKT says at the plea stage is not evidence. Whether Kumar pushed first has to come from the witness box."
 
   - { type: phase, id: ph_pros, phase: prosecution }
-  - { type: line, id: tpr_open, speaker: tpr_siti, stage: court, text: "Yang Arif, the prosecution calls the complainant, the medical officer, and the customer who filmed the incident." }
-  - { type: call, id: call_pw1, witness: pw1, label: PW1 }
+  - type: line
+    id: tpr_open
+    speaker: tpr_siti
+    stage: court
+    evidence: false
+    text: "Three witnesses, Yang Arif. The complainant, the doctor, and the customer who filmed it. I call PW1."
+  - { type: call, id: call_pw1, witness: pw1, label: PW1, oath: "The complainant, kuih seller, Pasar Malam Taman Megah. Affirmed." }
+  - type: line
+    id: pw1_affirms
+    speaker: narrator
+    stage: narration
+    evidence: false
+    text: "Kumar affirms with his chin up. Halfway through, his eyes go to the dock and come straight back."
   - type: line
     id: pw1_argue
     speaker: pw1
     stage: chief
     q: "Encik Kumar, what happened on 9 July?"
-    text: "I was setting up my kuih stall. Ah Seng said I took his spot. We argued, a few words only."
+    text: "I was setting up my kuih stall. Putu mayam, kuih lapis. | Ah Seng come and say I took his spot. We argue a bit. Few words only."
   - type: line
     id: pw1_no_touch
     speaker: pw1
     stage: chief
     key: true
+    mood: tense
     q: "And then?"
-    text: "Suddenly he punched me in the face. I did nothing to him. I did not touch him."
+    text: "Then suddenly, {{pom}}! He punch my face. | I never do anything to him, Yang Arif. I swear lah, I never touch."
+  - type: line
+    id: pw1_nose
+    speaker: narrator
+    stage: narration
+    evidence: false
+    text: "He touches the bridge of his nose as he says it. Four months on, it still sits a little to the left."
   - type: line
     id: pw1_report
     speaker: pw1
     stage: chief
     exhibit: P1
     q: "Did you make a police report?"
-    text: "Yes, the next morning, after I went home and the bleeding stopped."
+    text: "Yes. Next morning, after the bleeding stop. | My wife said, go and report, if not he will say you hit him."
   - { type: exhibit, id: ex_p1, exhibit: P1, status: admitted }
   - type: line
     id: pw1_spot
@@ -179,21 +241,23 @@ script:
     stage: cross
     key: true
     q: "That night you moved your table into the spot Ah Seng has used for twelve years, didn't you?"
-    text: "It is not his spot. Anybody can use. First come, first serve."
+    text: "It's not his spot! Pasar malam got no name on the floor. | First come, first serve."
   - type: line
     id: dc_show_p1
     speaker: dc_haziq
     stage: cross
-    text: "Encik Kumar, I show you P1, your own police report. Please read the second paragraph to yourself. You wrote that Ah Seng “suddenly” punched you, and you wrote nothing about any argument."
+    evidence: false
+    text: "Encik Kumar, I show you P1, your own police report. Please read the second paragraph to yourself. | You wrote that Ah Seng “suddenly” punched you. You wrote nothing about any argument."
   - type: objection
     id: o_p1
+    kind: other
     by: tpr_siti
     text: "Objection, Yang Arif. My learned friend is trying to contradict the witness with his own report."
     correct: overrule
     claims: [L-018]
     hint: "A witness may be cross-examined on an earlier written statement. What must counsel do first? Did he do it?"
     feedback:
-      overrule: "You rightly overruled the objection. Counsel drew the witness's attention to the part of P1 relied on, which is what Evidence Act s.145(1) requires before contradicting him with it."
+      overrule: "You rightly overruled the objection. Counsel drew the witness's attention to the part of P1 he relied on, which is what Evidence Act s.145(1) requires before contradicting him with it."
       sustain: "The objection should have been overruled. A witness may be cross-examined on his earlier written statement, and counsel first drew his attention to the passage, as Evidence Act s.145(1) requires."
   - type: line
     id: pw1_omits
@@ -202,23 +266,145 @@ script:
     key: true
     when: [{ beat: o_p1, is: overrule }]
     q: "Why does your report say nothing about the argument?"
-    text: "I wrote what was important. The punch is important."
+    text: "I wrote what is important. The punch is important. | The arguing is… normal. Every week also we argue."
+    tip: "“Every week also we argue.” His report left that out, and it said the punch came “suddenly”."
   - type: line
     id: pw1_knives
     speaker: pw1
     stage: cross
     key: true
     q: "Ah Seng's table had his fruit knives on it?"
-    text: "Yes, he cuts durian and pineapple there. The knives are always on the table."
+    text: "Yes. He cuts durian, pineapple there. The knives always on the table. Big ones."
   - type: line
     id: pw1_deny_push
     speaker: pw1
     stage: cross
     key: true
-    q: "I put it to you that you pushed Ah Seng hard with both hands, into that table."
-    text: "Not true. I never push him."
+    q: "I put it to you that you pushed Ah Seng hard, with both hands, into that table."
+    text: "Not true! I never push him—"
+  - type: line
+    id: pw1_outburst
+    cue: slam
+    speaker: pw1
+    stage: cross
+    evidence: false
+    mood: tense
+    text: "(He is on his feet, pointing at the dock.) This old man, twelve years he act like he owns the whole road! | Now he come to court and act like the victim!"
+  - type: decision
+    id: d_kumar
+    kind: room
+    about: pw1
+    category: procedure
+    prompt: "PW1 is standing in the box, pointing at the dock and shouting. In the dock, the OKT has dropped his rubber band."
+    options:
+      - id: sit_calm
+        label: "Tell him firmly to sit down, and give him a moment"
+        rating: best
+        feedback: "Firm and fair. He was told to sit, given a breath, and the cross-examination went on. Anger in the box is common. The court's calm is what settles it."
+      - id: adjourn
+        label: "Stand the matter down for fifteen minutes"
+        rating: good
+        feedback: "A short break is a fair way to cool a witness down, though a firm word would probably have been enough."
+      - id: carry_on
+        label: "Let defence counsel carry on. His anger may tell you something"
+        rating: poor
+        feedback: "You can note how a witness behaves, but first the court has to be in control. Letting him carry on shouting left it without control."
+  - type: line
+    id: pw1_sits
+    speaker: pw1
+    stage: cross
+    evidence: false
+    mood: nervous
+    when: [{ beat: d_kumar, is: sit_calm }]
+    text: "Sorry, Yang Arif. Sorry. | When I shout, my nose still pain."
+  - type: line
+    id: pw1_teh_tarik
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: d_kumar, is: adjourn }]
+    text: "Fifteen minutes later PW1 comes back holding a teh tarik in a plastic bag. The court police officer takes it from him at the door. He sits down without a word."
+  - type: line
+    id: dc_angry_too
+    speaker: dc_haziq
+    stage: cross
+    evidence: false
+    when: [{ beat: d_kumar, is: carry_on }]
+    text: "Thank you, Yang Arif. Encik Kumar, you were angry like this that night too, weren't you?"
+  - type: line
+    id: pw1_angry_too
+    speaker: pw1
+    stage: cross
+    mood: tense
+    when: [{ beat: d_kumar, is: carry_on }]
+    text: "Of course angry! He take my spot— | I mean… the spot. The empty spot."
+  - type: line
+    id: dc_pw1_done
+    speaker: dc_haziq
+    stage: cross
+    evidence: false
+    text: "No further questions, Yang Arif."
 
-  - { type: call, id: call_pw2, witness: pw2, label: PW2 }
+  - type: decision
+    id: bq_pw1
+    kind: bench
+    about: pw1
+    category: evidence
+    claims: [L-029, L-031]
+    prompt: "Before PW1 steps down, is there anything you want to ask him yourself?"
+    options:
+      - id: hands
+        label: "“When Ah Seng punched you, where were your own hands?”"
+        rating: best
+        feedback: "A good bench question. Where Kumar's hands were goes straight to whether he was coming forward when the punch landed, and nobody had asked (Evidence Act s.165)."
+      - id: deserve
+        label: "“Do you think you deserved to be punched?”"
+        rating: poor
+        feedback: "His opinion of himself is not a fact in issue (Evidence Act s.5). The question only invited a speech."
+      - id: committee
+        label: "“Who decides which trader gets which spot?”"
+        rating: poor
+        feedback: "It might explain the quarrel, but nobody disputed that there was one. It did not help decide whether the punch was private defence (Evidence Act s.5)."
+      - id: none
+        pass: true
+        label: "No question"
+        rating: good
+        feedback: "No question asked."
+  - type: line
+    id: pw1_hands
+    speaker: pw1
+    stage: bench
+    key: true
+    mood: nervous
+    when: [{ beat: bq_pw1, is: hands }]
+    q: "When Ah Seng punched you, where were your own hands?"
+    text: "My hands? | …I don't remember, Yang Arif. Maybe up. When I talk, my hands also talk."
+    tip: "He cannot say his hands were down. Does that sit well with “I never touch”?"
+  - type: line
+    id: pw1_deserve
+    speaker: pw1
+    stage: bench
+    evidence: false
+    mood: tense
+    when: [{ beat: bq_pw1, is: deserve }]
+    q: "Do you think you deserved to be punched?"
+    text: "Nobody deserve, Yang Arif! For a parking spot?"
+  - type: line
+    id: pw1_committee
+    speaker: pw1
+    stage: bench
+    evidence: false
+    when: [{ beat: bq_pw1, is: committee }]
+    q: "Who decides which trader gets which spot?"
+    text: "The committee, supposedly. But the committee is all Ah Seng's kopitiam friends."
+
+  - { type: call, id: call_pw2, witness: pw2, label: PW2, oath: "Medical officer. Sworn." }
+  - type: line
+    id: pw2_oncall
+    speaker: narrator
+    stage: narration
+    evidence: false
+    text: "Dr Farah's phone buzzes twice in her lab-coat pocket. She silences it without looking."
   - type: line
     id: pw2_findings
     speaker: pw2
@@ -226,7 +412,7 @@ script:
     key: true
     exhibit: P2
     q: "Dr Farah, what did you find?"
-    text: "An undisplaced fracture of the nasal bone, with swelling and bruising. It is consistent with a single blunt blow, such as a fist."
+    text: "An undisplaced fracture of the nasal bone, with swelling and bruising over the bridge. | Consistent with a single blunt blow. A fist would do it."
   - { type: exhibit, id: ex_p2, exhibit: P2, status: admitted }
   - type: line
     id: pw2_late
@@ -234,7 +420,7 @@ script:
     stage: cross
     key: true
     q: "When did you examine him?"
-    text: "On 11 July, two days after the incident. I cannot fix the time of the injury precisely."
+    text: "On 11 July, two days after. | I cannot fix the time of the injury precisely. Bones don't come with timestamps."
   - type: line
     id: pw2_one_blow
     speaker: pw2
@@ -242,31 +428,152 @@ script:
     key: true
     q: "One blow, not several?"
     text: "One blow. I found nothing to suggest more than one."
+  - type: line
+    id: pw2_noise_pager
+    speaker: pw2
+    stage: cross
+    noise: true
+    q: "Doctor, are you in a hurry?"
+    text: "I am on call, Encik Haziq. But take your time. The patients will wait. They always do."
 
-  - { type: call, id: call_pw3, witness: pw3, label: PW3 }
+  - { type: call, id: call_pw3, witness: pw3, label: PW3, oath: "Customer at the pasar malam, who filmed the incident. Affirmed, in English." }
+  - type: line
+    id: pw3_first_time
+    speaker: narrator
+    stage: narration
+    evidence: false
+    text: "PW3 holds the edge of the box with both hands. She is twenty-two and has never been inside a courtroom. The screen of the phone in her hand is cracked across one corner."
+  - type: line
+    id: pw3_english
+    speaker: pw3
+    stage: court
+    evidence: false
+    mood: nervous
+    text: "Saya dengan… sorry. Sorry, can I say it in English?"
+  - type: line
+    id: clerk_english
+    speaker: clerk
+    stage: court
+    evidence: false
+    text: "Boleh. Repeat after me."
+    translation: "You may. Repeat after me."
+  - type: line
+    id: pw3_affirm
+    speaker: pw3
+    stage: court
+    evidence: false
+    text: "I solemnly and sincerely affirm that the evidence I shall give is the truth, the whole truth, and nothing but the truth."
   - type: line
     id: pw3_video
     speaker: pw3
     stage: chief
     exhibit: P3
     q: "Cik Wong, what did you record?"
-    text: "I heard shouting, took out my phone and recorded. You can see the uncle punch the other man."
-  - { type: exhibit, id: ex_p3, exhibit: P3, status: admitted }
+    text: "I heard shouting, so I took out my phone and record. On this phone. | You can see the uncle punch the other uncle."
+  - type: line
+    id: tpr_tender_p3
+    speaker: tpr_siti
+    stage: chief
+    evidence: false
+    text: "Yang Arif, the witness recorded the video on her own phone and has identified it. I tender it, with a copy on a pendrive."
+  - type: decision
+    id: d_tender_p3
+    kind: tender
+    about: tpr_siti
+    category: evidence
+    claims: [L-013, L-013b]
+    prompt: "The TPR tenders PW3's phone video. PW3 says she recorded it on her own phone and has identified it. There is no s.90A certificate. How do you mark it?"
+    options:
+      - id: admit
+        label: "Admit it as exhibit P3"
+        detail: "PW3 has told the court how she recorded it."
+        rating: best
+        feedback: "Right. A s.90A certificate is one way to prove a document produced by a computer, not the only way (Evidence Act s.90A(2): it “may” be proved by certificate). Ordinary use can be proved by oral evidence, and the person who recorded it was in the box."
+      - id: for_id
+        label: "Mark it for identification only (P3-ID)"
+        rating: poor
+        feedback: "Marking it for identification kept the only independent record of the punch out of evidence, when the person who recorded it was in the box and could prove it."
+      - id: refuse
+        label: "Refuse it. There is no s.90A certificate"
+        rating: wrong
+        learnWarning: "Is a certificate the only way to prove a computer document? Who is in the box right now?"
+        feedback: "A certificate is not the only route. Without one, ordinary use can be proved by oral evidence, and the person who recorded the video on her own phone was in the box. Refusing it was wrong."
+  - { type: exhibit, id: ex_p3, exhibit: P3, status: admitted, when: [{ beat: d_tender_p3, is: admit }] }
+  - { type: exhibit, id: ex_p3_id, exhibit: P3, status: id, when: [{ beat: d_tender_p3, is: for_id }] }
+  - { type: exhibit, id: ex_p3_out, exhibit: P3, status: excluded, when: [{ beat: d_tender_p3, is: refuse }] }
   - type: line
     id: pw3_started_after
     speaker: pw3
     stage: cross
     key: true
+    mood: nervous
     q: "When did you start recording?"
-    text: "Only after I heard the shouting. Before that I was facing the other side, buying apam balik. I did not see what happened before."
+    text: "Only after I heard the shouting. Before that I was facing the other side, buying apam balik. | So I didn't see what happen before. Sorry."
   - type: line
     id: pw3_help
     speaker: pw3
     stage: cross
     key: true
     q: "What did Ah Seng do after the punch?"
-    text: "He stepped back with his hands up and shouted “tolong, tolong”. You can hear it in the video."
-  - { type: line, id: tpr_close, speaker: tpr_siti, stage: court, text: "That is the case for the prosecution, Yang Arif." }
+    text: "He stepped back, hands up like this, and shouted “tolong, tolong”. | You can hear it in the video. My voice also, going “eh, eh”."
+  - type: decision
+    id: bq_pw3
+    kind: bench
+    about: pw3
+    category: evidence
+    claims: [L-029, L-031]
+    prompt: "Is there anything you want to ask PW3 yourself?"
+    options:
+      - id: turn
+        label: "“Before you started recording, what made you turn around?”"
+        rating: best
+        feedback: "An excellent bench question. She said she did not see what came before, but nobody asked what she heard. That is a relevant fact, and only the court thought to ask (Evidence Act s.165)."
+      - id: opinion
+        label: "“From what you saw, was the uncle defending himself?”"
+        rating: wrong
+        feedback: "Whether it was private defence is for the court to decide, on relevant facts that are duly proved (Evidence Act s.165, proviso (i)). Her opinion on it is not a relevant fact (s.5), and she saw only the end."
+      - id: phone
+        label: "“What phone did you record it on?”"
+        rating: poor
+        feedback: "Nobody disputed the recording. The make of her phone had nothing to do with any fact in issue (Evidence Act s.5)."
+      - id: none
+        pass: true
+        label: "No question"
+        rating: good
+        feedback: "No question asked."
+  - type: line
+    id: pw3_turn
+    speaker: pw3
+    stage: bench
+    key: true
+    mood: nervous
+    when: [{ beat: bq_pw3, is: turn }]
+    q: "Before you started recording, what made you turn around?"
+    text: "A {{bang}}. Like something heavy hit a table. | Then pineapples rolling on the road, one came to my foot. Then the shouting. Then I record."
+    tip: "Nobody asked her this. What could make a table bang and the fruit fall before the punch?"
+  - type: line
+    id: pw3_opinion
+    speaker: pw3
+    stage: bench
+    evidence: false
+    mood: nervous
+    when: [{ beat: bq_pw3, is: opinion }]
+    q: "From what you saw, was the uncle defending himself?"
+    text: "I… don't know, Yang Arif. I only saw the end part."
+  - type: line
+    id: pw3_phone
+    speaker: pw3
+    stage: bench
+    evidence: false
+    when: [{ beat: bq_pw3, is: phone }]
+    q: "What phone did you record it on?"
+    text: "Oppo, Yang Arif. The screen is cracked already, but the camera still OK."
+  - type: line
+    id: tpr_close
+    speaker: tpr_siti
+    stage: court
+    evidence: false
+    text: "That is the case for the prosecution, Yang Arif."
 
   - { type: phase, id: ph_pf, phase: prima_facie }
   - { type: prima_facie, id: pf }
@@ -290,8 +597,22 @@ script:
         rating: wrong
         learnWarning: "The duty is the court's own, even with counsel present. Skip it anyway?"
         feedback: "The court must itself read and explain the three options (CPC s.173(ha))."
-  - { type: line, id: dc_elect, speaker: dc_haziq, stage: court, when: [{ beat: pf, is: call_defence }], text: "Yang Arif, the OKT will give sworn evidence. We will also call DW2." }
-  - { type: call, id: call_dw1, witness: okt, label: DW1, when: [{ beat: pf, is: call_defence }] }
+  - type: line
+    id: dc_elect
+    speaker: dc_haziq
+    stage: court
+    evidence: false
+    when: [{ beat: pf, is: call_defence }]
+    text: "Yang Arif, the OKT will give sworn evidence. We will also call DW2."
+  - { type: call, id: call_dw1, witness: okt, label: DW1, when: [{ beat: pf, is: call_defence }], oath: "The accused. Elects to give sworn evidence from the witness box. Affirmed." }
+  - type: line
+    id: dw1_band
+    cue: footsteps
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: pf, is: call_defence }]
+    text: "Before he leaves the dock, Ah Seng puts the red rubber band in his shirt pocket and buttons it shut."
   - type: line
     id: dw1_push
     speaker: okt
@@ -299,7 +620,7 @@ script:
     key: true
     when: [{ beat: pf, is: call_defence }]
     q: "Encik Lim, tell the court what happened."
-    text: "Kumar put his table in my spot. I asked him to move. He pushed me hard on my chest with both hands. I fell back against my table. My knives were there, behind me."
+    text: "Kumar put his table in my spot. I ask him nicely, move a bit, can? | He push me here, two hands, hard. I fall back on my table. My knives behind me, Yang Arif. The big one, for durian."
   - type: line
     id: dw1_came_again
     speaker: okt
@@ -307,7 +628,7 @@ script:
     key: true
     when: [{ beat: pf, is: call_defence }]
     q: "What happened next?"
-    text: "He came at me again with his fist up. I was afraid. I hit him once, to stop him. Then I stepped back and shouted for help."
+    text: "Then he come again, fist like this. I was afraid. | I hit him once. Only once, to stop him. Then I step back and shout for help."
   - type: line
     id: dw1_report
     speaker: okt
@@ -316,9 +637,10 @@ script:
     exhibit: D1
     when: [{ beat: pf, is: call_defence }]
     q: "Did you make a police report?"
-    text: "Yes, the same night, at eleven. This is my report."
+    text: "Same night, eleven o'clock, after I close the stall. This is my report."
   - type: objection
     id: o_d1
+    kind: other
     when: [{ beat: pf, is: call_defence }]
     by: tpr_siti
     text: "Objection, Yang Arif. The OKT's own police report is self-serving. It should not go in."
@@ -331,13 +653,21 @@ script:
   - { type: exhibit, id: ex_d1, exhibit: D1, status: admitted, when: [{ beat: o_d1, is: overrule }] }
   - { type: exhibit, id: ex_d1x, exhibit: D1, status: excluded, when: [{ beat: o_d1, is: sustain }] }
   - type: line
+    id: dw1_stall_shut
+    speaker: okt
+    stage: chief
+    evidence: false
+    mood: nervous
+    when: [{ beat: pf, is: call_defence }]
+    text: "Twelve years I sell there, Yang Arif. Never once I fight. | Tonight my stall is closed. First time."
+  - type: line
     id: dw1_no_time
     speaker: okt
     stage: cross
     key: true
     when: [{ beat: pf, is: call_defence }]
     q: "You could have walked away, or called the police."
-    text: "There was no time. It was two seconds. My back was against the table."
+    text: "No time! Two seconds only. | My back is on the table, where to go?"
   - type: line
     id: dw1_not_mean
     speaker: okt
@@ -345,16 +675,47 @@ script:
     key: true
     when: [{ beat: pf, is: call_defence }]
     q: "You hit him hard enough to break his nose."
-    text: "I did not mean to break anything. I only wanted him to stop."
-  - { type: call, id: call_dw2, witness: dw2, label: DW2, when: [{ beat: pf, is: call_defence }] }
+    text: "I never want to break anything. I only want him to stop."
+  - type: line
+    id: dw1_strong
+    speaker: okt
+    stage: cross
+    when: [{ beat: pf, is: call_defence }]
+    q: "You carry durians all day, Encik Lim. You are a strong man."
+    text: "Fifty-two years old, Yang Arif. My back cannot carry durian anymore. My son carries."
+  - { type: call, id: call_dw2, witness: dw2, label: DW2, when: [{ beat: pf, is: call_defence }], oath: "Neighbouring vendor. Sworn." }
+  - type: line
+    id: dw2_sworn
+    speaker: dw2
+    stage: court
+    evidence: false
+    when: [{ beat: pf, is: call_defence }]
+    text: "Wallahi, wabillahi, watallahi, saya bersumpah bahawa keterangan yang akan saya berikan adalah benar, semuanya benar, dan tiada yang lain melainkan yang benar."
+    translation: "By God, I swear that the evidence I shall give is the truth, the whole truth, and nothing but the truth."
+  - type: line
+    id: dw2_slow
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: pf, is: call_defence }]
+    text: "He says it slowly, and looks straight at you the whole time."
   - type: line
     id: dw2_saw_push
     speaker: dw2
     stage: chief
     key: true
     when: [{ beat: pf, is: call_defence }]
+    conflicts: [pw1_no_touch, pw1_deny_push]
     q: "Encik Mat Isa, what did you see?"
-    text: "Kumar pushed Ah Seng with two hands, hard. Ah Seng hit the table, the pineapples fell. Then Kumar went at him again, and Ah Seng punched once."
+    text: "Kumar pushed Ah Seng with two hands. Hard. Ah Seng hit the table, and the pineapples fell, rolling everywhere. | Then Kumar went at him again, and Ah Seng punched once."
+  - type: line
+    id: dw2_noise_durian
+    speaker: dw2
+    stage: chief
+    noise: true
+    when: [{ beat: pf, is: call_defence }]
+    q: "What were you selling that night?"
+    text: "Durian. Musang King, fifty-eight ringgit a kilo that week. Very expensive this year."
   - type: line
     id: dw2_friend
     speaker: dw2
@@ -362,29 +723,135 @@ script:
     key: true
     when: [{ beat: pf, is: call_defence }]
     q: "You are Ah Seng's friend, aren't you?"
-    text: "Neighbouring stall for twelve years. Friend, yes. But I am telling what I saw."
-  - { type: line, id: dc_close, speaker: dc_haziq, stage: court, when: [{ beat: pf, is: call_defence }], text: "That is the case for the defence." }
+    text: "Neighbouring stall, twelve years. Friend, yes. | But I am sixty-eight years old, Puan. I will not lie under oath for a fruit seller. Not even a good one."
+  - type: line
+    id: dc_close
+    speaker: dc_haziq
+    stage: court
+    evidence: false
+    when: [{ beat: pf, is: call_defence }]
+    text: "That is the case for the defence, Yang Arif."
 
   - { type: phase, id: ph_subs, phase: submissions, when: [{ beat: pf, is: call_defence }] }
   - type: line
     id: sub_dc
     speaker: dc_haziq
     stage: submission
+    evidence: false
     when: [{ beat: pf, is: call_defence }]
     refs: [dw1_push, dw1_came_again, dw2_saw_push, pw3_started_after, pw3_help, pw2_one_blow, pw1_omits]
-    text: "Yang Arif, my client was shoved into a table of knives and the man came at him again. He struck once and at once stepped back calling for help. The video begins after the shove, and the complainant's report hides the whole argument. This is private defence."
+    text: "Yang Arif, my client was shoved into a table of knives, and the man came at him again. He struck once, and at once stepped back calling for help. | The video begins after the shove, and the complainant's report hides the whole argument. This is private defence."
+  - type: line
+    id: sub_dc_bang
+    speaker: dc_haziq
+    stage: submission
+    evidence: false
+    when: [{ beat: pf, is: call_defence }, { beat: bq_pw3, is: turn }]
+    refs: [pw3_turn]
+    text: "And PW3, answering Yang Arif's own question, heard a bang on a table and saw pineapples rolling before she ever turned around. That, Yang Arif, is the shove."
+  - type: line
+    id: sub_dc_hands
+    speaker: dc_haziq
+    stage: submission
+    evidence: false
+    when: [{ beat: pf, is: call_defence }, { beat: bq_pw1, is: hands }]
+    refs: [pw1_hands]
+    text: "The complainant himself could not tell the court his hands were down."
   - type: line
     id: sub_tpr
     speaker: tpr_siti
     stage: submission
+    evidence: false
     when: [{ beat: pf, is: call_defence }]
     refs: [pw1_no_touch, pw2_findings, dw2_friend, dw1_not_mean]
-    text: "Yang Arif, even taking the defence at its highest, a push does not justify a blow that broke a man's nose. DW2 is the OKT's friend of twelve years. The force was more than necessary."
+    text: "Yang Arif, even taking the defence at its highest, a push does not justify a blow that broke a man's nose. | DW2 is the OKT's friend of twelve years. The force was more than necessary."
 
   - { type: phase, id: ph_judg, phase: judgment, when: [{ beat: pf, is: call_defence }] }
   - { type: chambers, id: chambers, when: [{ beat: pf, is: call_defence }] }
+  - type: line
+    id: after_acquit
+    speaker: clerk
+    stage: court
+    evidence: false
+    when: [{ beat: verdict, is: not_guilty }]
+    text: "OKT dilepaskan dan dibebaskan."
+    translation: "The accused is discharged and acquitted."
+  - type: line
+    id: after_band_acquit
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: verdict, is: not_guilty }]
+    text: "Ah Seng does not move at first. Then he takes the red rubber band out of his pocket and slips it back around his wrist."
+  - type: line
+    id: after_kumar_acquit
+    cue: door
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: verdict, is: not_guilty }]
+    text: "Kumar is already at the door. He touches his nose once in the doorway, and goes. | It is Thursday. If Ah Seng hurries, the stall can open by seven."
   - { type: phase, id: ph_sent, phase: sentencing }
+  - type: line
+    id: tpr_vis
+    speaker: tpr_siti
+    stage: court
+    evidence: false
+    when: [{ beat: chambers, is: guilty }]
+    text: "Yang Arif, before sentence, the complainant has asked to make a victim impact statement."
+  - type: decision
+    id: d_vis
+    when: [{ beat: chambers, is: guilty }]
+    about: pw1
+    category: sentence
+    claims: [L-026]
+    prompt: "The complainant asks to make a victim impact statement before you pass sentence. What do you do?"
+    options:
+      - id: hear
+        label: "Call on him to make his statement"
+        rating: best
+        feedback: "Right. When the victim asks, the court shall call on him to make a victim impact statement before sentence (CPC s.173(m)(ii))."
+      - id: written
+        label: "Ask for it in writing instead"
+        rating: good
+        feedback: "A written statement may be admitted (CPC s.173(m)(ii)), though he was in court and ready to speak."
+      - id: refuse
+        label: "Refuse. The court has heard enough from him"
+        rating: wrong
+        learnWarning: "He is the victim, and he has asked. Is this the court's choice to make?"
+        feedback: "On the victim's request, the court shall call on him to make a victim impact statement (CPC s.173(m)(ii)). Refusing it was wrong."
+  - type: line
+    id: pw1_vis
+    speaker: pw1
+    stage: court
+    evidence: false
+    mood: nervous
+    when: [{ beat: d_vis, is: hear }]
+    text: "Yang Arif, I'm not asking for him to go to jail. | Only, every morning I make kuih at four o'clock, and when I bend down, my nose pain. | My daughter asks why Appa's nose is crooked. That's all I want to say."
+    translation: "“Appa” is Tamil for “father”."
+  - type: line
+    id: clerk_vis_written
+    speaker: clerk
+    stage: court
+    evidence: false
+    when: [{ beat: d_vis, is: written }]
+    text: "The written victim impact statement is received and placed on the record."
   - { type: sentencing, id: sentence }
+  - type: line
+    id: after_band_guilty
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: verdict, is: guilty }]
+    text: "Ah Seng winds the red rubber band around two fingers, tighter and tighter, until the tips go white. Then he lets it go."
+  - type: line
+    id: after_kumar_guilty
+    cue: door
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: verdict, is: guilty }]
+    text: "Kumar leaves without looking at the dock. In the doorway he touches the bridge of his nose, once, and goes. | The fruit stall stays shut tonight."
   - { type: end, id: end }
 
 reasoning:
@@ -414,7 +881,7 @@ reasoning:
         not_proved: "The OKT admits the punch."
       pf: yes
     private_defence:
-      key: [dw1_push, dw1_came_again, dw1_report, dw1_no_time, dw2_saw_push, dw2_friend, pw1_knives, pw1_omits, pw1_deny_push, pw3_started_after, pw3_help, pw2_one_blow]
+      key: [dw1_push, dw1_came_again, dw1_report, dw1_no_time, dw2_saw_push, dw2_friend, pw1_spot, pw1_knives, pw1_omits, pw1_deny_push, pw1_hands, pw3_started_after, pw3_turn, pw3_help, pw2_one_blow]
       findings: { applies: best, not_applies: best }
       findingFeedback:
         applies: "Finding that private defence applied was open on the evidence: a shove into a table of knives, a second advance, one blow and an immediate retreat."
@@ -432,6 +899,10 @@ reasoning:
       b: [pw1_no_touch]
       type: contradiction
       note: "The video cannot confirm Kumar's “I did nothing”: it began only after the shouting."
+    - a: [pw3_turn]
+      b: [dw2_saw_push, dw1_push]
+      type: corroboration
+      note: "Before she turned, PW3 heard a bang on a table and saw pineapples rolling. DW2 and the OKT describe Ah Seng being shoved into his fruit table."
   primaFacie:
     call_defence: best
     acquit: wrong
@@ -496,4 +967,4 @@ debriefNotes:
   - "This case has no single right verdict. Real courts disagree on proportionality. The appeal looks at whether your reasons hold up, not which way you went."
   - "True but incomplete evidence is still incomplete. The video was genuine; it simply started too late to show the shove."
 
-benchbook: [bb_hurt, bb_private_defence, bb_prior_statement, bb_prima_facie, bb_defence_options, bb_bonds]
+benchbook: [bb_hurt, bb_private_defence, bb_prior_statement, bb_bench_questions, bb_prima_facie, bb_defence_options, bb_bonds]

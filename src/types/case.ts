@@ -132,6 +132,8 @@ export interface CallBeat extends BeatBase {
   witness: string;
   /** e.g. "PW1" */
   label: string;
+  /** The heading the notes of evidence give this witness, e.g. "Affirmed. Gives evidence in Tamil." */
+  oath?: string;
 }
 
 /** 'bench' = the answer to the judge's own question. */

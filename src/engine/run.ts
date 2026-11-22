@@ -127,6 +127,9 @@ export function benchLeft(c: CaseFile, run: RunCore, before = c.script.length): 
   return Math.max(0, (c.benchQuestions ?? 0) - benchUsed(c, run, before));
 }
 
+/** Condition id that reads the verdict, whichever beat produced it. */
+export const VERDICT_BEAT = 'verdict';
+
 export function isVisible(c: CaseFile, run: RunCore, beat: Beat): boolean {
   if (beat.type === 'line' && beat.noise && run.mode !== 'challenge') return false;
   if (beat.type === 'decision' && beat.kind === 'bench' && run.results[beat.id] === undefined) {
@@ -137,7 +140,8 @@ export function isVisible(c: CaseFile, run: RunCore, beat: Beat): boolean {
   if (beat.type === 'chambers' && run.verdict !== null) return false;
   if (beat.when) {
     for (const cond of beat.when) {
-      const got = run.results[cond.beat];
+      // 'verdict' is a built-in condition: the verdict however it was reached (plea, prima facie or chambers).
+      const got = cond.beat === VERDICT_BEAT ? (run.verdict ?? undefined) : run.results[cond.beat];
       const allowed = Array.isArray(cond.is) ? cond.is : [cond.is];
       if (got === undefined || !allowed.includes(got)) return false;
     }
@@ -204,7 +208,17 @@ export interface RecordEntry {
   evidence: boolean;
   /** Witness label at the time, e.g. PW1. */
   label: string | null;
+  /** The part of the notes of evidence this line sits in: a witness's evidence, or a stage of the hearing. */
+  section: RecordSection;
+  /** Within a witness's evidence: which examination the line belongs to. */
+  exam: 'chief' | 'cross' | 'reexam' | 'bench' | null;
 }
+
+export type RecordSection =
+  | { kind: 'phase'; key: string; phase: Phase | null }
+  | { kind: 'witness'; key: string; witness: string; label: string; oath?: string };
+
+const EXAMS: readonly string[] = ['chief', 'cross', 'reexam', 'bench'];
 
 /** The Court Record: every visible line up to and including the cursor. */
 export function courtRecord(c: CaseFile, run: RunCore): RecordEntry[] {
@@ -212,24 +226,42 @@ export function courtRecord(c: CaseFile, run: RunCore): RecordEntry[] {
   const out: RecordEntry[] = [];
   let label: string | null = null;
   let witness: string | null = null;
+  let phase: Phase | null = null;
+  let section: RecordSection = { kind: 'phase', key: 'phase:none', phase: null };
+  let exam: RecordEntry['exam'] = null;
   for (let i = 0; i <= Math.min(run.cursor, c.script.length - 1); i++) {
     const b = c.script[i]!;
     if (!isVisible(c, run, b)) continue;
+    if (b.type === 'phase' && b.phase !== phase) {
+      phase = b.phase;
+      section = { kind: 'phase', key: `phase:${i}`, phase };
+      exam = null;
+    }
     if (b.type === 'call') {
       label = b.label;
       witness = b.witness;
+      section = { kind: 'witness', key: `call:${i}`, witness: b.witness, label: b.label, oath: b.oath };
+      exam = null;
     }
     if (b.type === 'line') {
+      if (section.kind === 'witness' && b.stage && EXAMS.includes(b.stage)) exam = b.stage as RecordEntry['exam'];
       out.push({
         line: b,
         index: i,
         struck: struck.has(b.id),
         evidence: isEvidenceLine(c, b),
         label: b.speaker === witness ? label : null,
+        section,
+        exam: section.kind === 'witness' ? exam : null,
       });
     }
   }
   return out;
+}
+
+/** Scene-setting narration: shown to the player in the courtroom, but no court would write it down, so it stays out of the record. */
+export function isRoomOnly(c: CaseFile, line: LineBeat): boolean {
+  return line.speaker === 'narrator' && !isEvidenceLine(c, line);
 }
 
 export function lineById(c: CaseFile, id: string): LineBeat | undefined {
@@ -503,7 +535,8 @@ export function passSentence(c: CaseFile, run: Run, choice: SentenceChoice): Run
     params[p.id] = Math.min(p.max, Math.max(p.min, v));
   }
   const outcome = option.outcome ?? 'adverse';
-  return advance(c, { ...run, sentence: { optionId: option.id, params }, outcome });
+  // Also recorded as the beat's result, so later lines can depend on the sentence passed.
+  return advance(c, { ...run, results: { ...run.results, [beat.id]: option.id }, sentence: { optionId: option.id, params }, outcome });
 }
 
 export function beatIndex(c: CaseFile, id: string): number {

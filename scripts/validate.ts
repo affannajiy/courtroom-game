@@ -448,6 +448,8 @@ export function validateCase(
   const beatKinds = new Map<string, { type: string; values: Set<string>; index: number }>();
   const lineInfo = new Map<string, { evidence: boolean; noise: boolean; index: number }>();
   const counts: Record<string, number> = {};
+  // Built-in condition: the verdict, however it was reached.
+  beatKinds.set('verdict', { type: 'verdict', values: new Set(['guilty', 'not_guilty']), index: -1 });
   const usedExhibits = new Set<string>();
   if (!isArr(c.script) || c.script.length === 0) r.error(['script'], 'The case needs a script.');
   else {
@@ -456,6 +458,7 @@ export function validateCase(
       const p: PathKey[] = ['script', i];
       if (!isObj(b)) return r.error(p, 'Each beat needs a type and an id.');
       const bid = str(r, b, 'id', p) ?? `#${i}`;
+      if (bid === 'verdict') r.error([...p, 'id'], '“verdict” is reserved for the built-in verdict condition. Pick another id.');
       const type = oneOf(r, b, 'type', BEAT_TYPES, p);
       if (!type) return;
       counts[type] = (counts[type] ?? 0) + 1;
@@ -491,6 +494,7 @@ export function validateCase(
         case 'call':
           speakerOk('witness');
           str(r, b, 'label', p);
+          str(r, b, 'oath', p, true);
           if (isStr(b.label) && !/^[PD]W\d+$/.test(b.label)) r.error([...p, 'label'], 'A witness label should look like PW1 or DW2.');
           break;
         case 'line': {
@@ -617,6 +621,13 @@ export function validateCase(
         case 'chambers':
           beatKinds.set(bid, { type, values: new Set(['guilty', 'not_guilty']), index: i });
           break;
+        case 'sentencing': {
+          // A line after sentence can depend on which sentence was passed.
+          const opts = isObj(c.sentencing) && isArr(c.sentencing.options) ? c.sentencing.options : [];
+          const ids = opts.flatMap((o) => (isObj(o) && isStr(o.id) ? [o.id] : []));
+          beatKinds.set(bid, { type, values: new Set(ids), index: i });
+          break;
+        }
         default:
           break;
       }

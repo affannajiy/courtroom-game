@@ -14,6 +14,7 @@ import {
   currentWitness,
   decide,
   isExpectedConflict,
+  isRoomOnly,
   lineById,
   linkForTask,
   noteConflict,
@@ -313,17 +314,19 @@ function DialogueBox({ c, run, line, onRun, cardId }: { c: CaseFile; run: Run; l
         </div>
       </div>
       <div className="stage-actions">
-        <button
-          type="button"
-          className={`btn ${pinned ? 'btn--on' : ''}`}
-          aria-pressed={pinned}
-          onClick={() => {
-            sfx.pin();
-            onRun((cc, r) => togglePin(cc, r, line.id));
-          }}
-        >
-          {pinned ? <PinOff size={16} aria-hidden /> : <Pin size={16} aria-hidden />} {pinned ? t('dialogue.pinned') : t('dialogue.pin')}
-        </button>
+        {!isRoomOnly(c, line) && (
+          <button
+            type="button"
+            className={`btn ${pinned ? 'btn--on' : ''}`}
+            aria-pressed={pinned}
+            onClick={() => {
+              sfx.pin();
+              onRun((cc, r) => togglePin(cc, r, line.id));
+            }}
+          >
+            {pinned ? <PinOff size={16} aria-hidden /> : <Pin size={16} aria-hidden />} {pinned ? t('dialogue.pinned') : t('dialogue.pin')}
+          </button>
+        )}
         {canConflict && done && lastPage && (
           <button type="button" className="btn" onClick={() => setConflictOpen(true)}>
             <GitCompareArrows size={16} aria-hidden /> {t('conflict.button')}

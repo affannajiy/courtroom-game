@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Ban, BookOpen, FileText, GitCompareArrows, Link2, Pin, PinOff, Search, ShieldCheck, Unlink, X } from 'lucide-react';
 import type { CaseFile } from '../types/case';
-import { addLink, castMember, courtRecord, exhibitStates, lineById, removeLink, togglePin, type Link, type RecordEntry, type Run } from '../engine/run';
+import { addLink, castMember, courtRecord, exhibitStates, isRoomOnly, lineById, removeLink, togglePin, type Link, type RecordEntry, type Run } from '../engine/run';
 import { t } from '../i18n';
 import { GlossaryText } from './GlossaryText';
 import { Tip } from './Tip';
@@ -42,7 +42,8 @@ interface RecordProps {
 
 export function RecordPanel({ c, run, onRun, highlight, readOnly }: RecordProps) {
   const [q, setQ] = useState('');
-  const entries = courtRecord(c, run);
+  // The record holds what a court writes down. Scene-setting narration stays in the courtroom.
+  const entries = courtRecord(c, run).filter((e) => !isRoomOnly(c, e.line));
   const pinned = new Set(run.pins.map((p) => p.lineId));
   const listRef = useRef<HTMLOListElement>(null);
   const learning = run.mode === 'learning';
@@ -90,7 +91,8 @@ export function RecordPanel({ c, run, onRun, highlight, readOnly }: RecordProps)
         </p>
       ) : (
         <ol className="record-list" ref={listRef}>
-          {shown.map((e) => (
+          {shown.flatMap((e, i) => [
+            <RecordHeads key={`h-${e.line.id}`} c={c} e={e} prev={shown[i - 1]} />,
             <RecordLine
               key={e.line.id}
               c={c}
@@ -106,13 +108,47 @@ export function RecordPanel({ c, run, onRun, highlight, readOnly }: RecordProps)
                       onRun((cc, r) => togglePin(cc, r, e.line.id));
                     }
               }
-            />
-          ))}
+            />,
+          ])}
         </ol>
       )}
       <p className="muted small">{t('record.count', { n: entries.length })}</p>
     </section>
   );
+}
+
+/** Headings in the style of notes of evidence: a stage of the hearing, or a witness and the examination under way. */
+function RecordHeads({ c, e, prev }: { c: CaseFile; e: RecordEntry; prev?: RecordEntry }) {
+  const sec = e.section;
+  const newSection = !prev || prev.section.key !== sec.key;
+  const newExam = sec.kind === 'witness' && e.exam !== null && (newSection || prev?.exam !== e.exam);
+  if (!newSection && !newExam) return null;
+  return (
+    <li className="rec-head">
+      {newSection && sec.kind === 'phase' && sec.phase && <h3 className="rec-head-phase">{t(`phase.${sec.phase}`)}</h3>}
+      {newSection && sec.kind === 'witness' && (
+        <>
+          <h3 className="rec-head-witness">
+            <span className="tag">{sec.label}</span> {speakerName(c, sec.witness)}
+          </h3>
+          {sec.oath && <p className="rec-head-oath">{sec.oath}</p>}
+        </>
+      )}
+      {newExam && e.exam && (
+        <h4 className="rec-head-exam">
+          {t(`record.exam.${e.exam}`)}
+          {e.exam !== 'bench' && <span className="rec-head-by"> · {examBy(c, sec, e.exam)}</span>}
+        </h4>
+      )}
+    </li>
+  );
+}
+
+/** Who conducts an examination: the calling side in chief and re-examination, the other side in cross. */
+function examBy(c: CaseFile, sec: RecordEntry['section'], exam: 'chief' | 'cross' | 'reexam'): string {
+  const calling = sec.kind === 'witness' && sec.label.startsWith('DW') ? 'defence' : 'prosecution';
+  const side = exam === 'cross' ? (calling === 'defence' ? 'prosecution' : 'defence') : calling;
+  return c.cast.find((m) => m.station === side)?.name ?? '';
 }
 
 function RecordLine({
@@ -167,7 +203,14 @@ function RecordLine({
           <GlossaryText text={l.q} />
         </p>
       )}
-      <p className={l.stage === 'narration' ? 'rec-text rec-text--narration' : 'rec-text'}>{e.struck ? <del>{l.text}</del> : <GlossaryText text={l.text} />}</p>
+      <p className={l.stage === 'narration' ? 'rec-text rec-text--narration' : 'rec-text'}>
+        {l.q && (
+          <span className="rec-a" aria-hidden="true">
+            {t('record.a')}:{' '}
+          </span>
+        )}
+        {e.struck ? <del>{l.text}</del> : <GlossaryText text={l.text} />}
+      </p>
       {l.translation && !e.struck && <p className="rec-translation">{l.translation}</p>}
       {onPin && !e.struck && (
         <button

@@ -170,6 +170,12 @@ script:
     stage: narration
     evidence: false
     text: "In the second row of the gallery, a woman in a grey tudung holds a plastic bag of kuih she has not opened. She has not taken her eyes off the dock."
+  - type: line
+    id: room_bench
+    speaker: narrator
+    stage: narration
+    evidence: false
+    text: "From the bench you can see the whole room at once. The TPR's files stacked three high. Cik Priya's robe, still creased from the packet. The guard in the back row, turning his cap in his hands. | Everyone is waiting for you to begin."
 
   - { type: phase, id: ph_plea, phase: plea }
   - type: line
@@ -246,7 +252,30 @@ script:
     stage: court
     evidence: false
     text: "Three witnesses, Yang Arif. The guard who saw the motorcycle go, the owner, and the IO. I call PW1."
-  - { type: call, id: call_pw1, witness: pw1, label: PW1 }
+  - { type: call, id: call_pw1, witness: pw1, label: PW1, oath: "Security guard, Pangsapuri Seri Melur. Affirmed." }
+  - type: line
+    id: pw1_affirm_ask
+    cue: stand
+    speaker: clerk
+    stage: court
+    evidence: false
+    text: "Encik Ramasamy, sila angkat tangan kanan dan ikut saya."
+    translation: "Encik Ramasamy, please raise your right hand and repeat after me."
+  - type: line
+    id: pw1_affirm
+    speaker: pw1
+    stage: court
+    evidence: false
+    mood: nervous
+    text: "Saya, Ramasamy a/l Muniandy, dengan sesungguhnya dan… | …dan sebenarnya berikrar, bahawa keterangan yang akan saya berikan adalah benar, semuanya benar, dan tiada yang lain melainkan yang benar."
+    translation: "I, Ramasamy a/l Muniandy, solemnly and sincerely affirm that the evidence I shall give is the truth, the whole truth, and nothing but the truth."
+  - type: line
+    id: pw1_sits
+    cue: chair
+    speaker: narrator
+    stage: narration
+    evidence: false
+    text: "His raised hand shakes a little. He does not sit until the clerk nods at him, and then only on the front half of the chair."
   - type: line
     id: pw1_job
     q: "Encik Ramasamy, what is your work?"
@@ -530,6 +559,26 @@ script:
     key: true
     text: "No. Never. He is not from Block C. I know all the Block C faces."
     tip: "Recognising someone you know is very different from identifying a stranger."
+  - type: line
+    id: tpr_chief_done
+    speaker: tpr_siti
+    stage: chief
+    evidence: false
+    text: "That is all in chief, Yang Arif."
+  - type: line
+    id: break_pw1
+    cue: stand
+    speaker: narrator
+    stage: narration
+    evidence: false
+    text: "The court rises for ten minutes. | When you come back in, PW1 is already in the box, the first one back. He has taken a pair of reading glasses out of his shirt pocket and keeps turning them over in his hands."
+  - type: line
+    id: pw1_still_affirmed
+    speaker: clerk
+    stage: court
+    evidence: false
+    text: "Mahkamah bersambung. Encik Ramasamy, anda masih terikat dengan ikrar anda."
+    translation: "The court resumes. Encik Ramasamy, you are still bound by your affirmation."
 
   - type: line
     id: pw1_face_statement
@@ -670,7 +719,14 @@ script:
     conflicts: [pw1_face_statement]
     text: "The face. And the way he sat on the bike, a bit bent. | Every night I see so many people. I know faces, Yang Arif."
 
-  - { type: call, id: call_pw2, witness: pw2, label: PW2 }
+  - { type: call, id: call_pw2, witness: pw2, label: PW2, oath: "The owner of the motorcycle. Affirmed." }
+  - type: line
+    id: pw2_affirms
+    cue: chair
+    speaker: narrator
+    stage: narration
+    evidence: false
+    text: "Encik Tan affirms in a quick, flat voice, the way a man signs for a parcel. He has brought a plastic folder: the police report, three letters from his insurer, a bus timetable."
   - type: line
     id: pw2_parked
     q: "Encik Tan, tell the court what happened to your motorcycle."
@@ -829,7 +885,20 @@ script:
     key: true
     text: "No. First time I see him is in this case."
 
-  - { type: call, id: call_pw3, witness: pw3, label: PW3 }
+  - { type: call, id: call_pw3, witness: pw3, label: PW3, oath: "Investigating officer, IPD Sentul. Sworn." }
+  - type: line
+    id: pw3_sworn
+    speaker: pw3
+    stage: court
+    evidence: false
+    text: "(Without looking at the card.) Wallahi, wabillahi, watallahi, saya bersumpah bahawa keterangan yang akan saya berikan adalah benar, semuanya benar, dan tiada yang lain melainkan yang benar."
+    translation: "By God, I swear that the evidence I shall give is the truth, the whole truth, and nothing but the truth."
+  - type: line
+    id: pw3_notebook
+    speaker: narrator
+    stage: narration
+    evidence: false
+    text: "She sets a pocket notebook on the ledge of the box. A coloured tab sticks out of almost every page."
   - type: line
     id: pw3_intro
     q: "You are Inspektor Nurul Ain binti Zakaria, attached to IPD Sentul, and you were the IO in this case, correct?"
@@ -1019,7 +1088,24 @@ script:
     evidence: false
     when: [{ beat: pf, is: call_defence }]
     text: "Yang Arif, the OKT understands, and elects to give sworn evidence from the witness box."
-  - { type: call, id: call_dw1, witness: okt, label: DW1, when: [{ beat: pf, is: call_defence }] }
+  - { type: call, id: call_dw1, witness: okt, label: DW1, when: [{ beat: pf, is: call_defence }], oath: "The accused. Elects to give sworn evidence from the witness box. Sworn." }
+  - type: line
+    id: okt_walk
+    cue: footsteps
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: pf, is: call_defence }]
+    text: "It is six steps from the dock to the witness box. In the second row, his mother's lips move as he takes them."
+  - type: line
+    id: okt_sworn
+    speaker: okt
+    stage: court
+    evidence: false
+    mood: nervous
+    when: [{ beat: pf, is: call_defence }]
+    text: "Wallahi… wabillahi… watallahi. | Saya bersumpah bahawa keterangan yang akan saya berikan adalah benar, semuanya benar, dan tiada yang lain melainkan yang benar."
+    translation: "By God, I swear that the evidence I shall give is the truth, the whole truth, and nothing but the truth."
   - type: line
     id: okt_alibi
     q: "Faizal, where were you on 14 March at about 11.40 pm?"
@@ -1133,8 +1219,53 @@ script:
 
   - { type: phase, id: ph_judg, phase: judgment, when: [{ beat: pf, is: call_defence }] }
   - { type: chambers, id: chambers, when: [{ beat: pf, is: call_defence }] }
+  - type: line
+    id: after_acquit
+    speaker: clerk
+    stage: court
+    evidence: false
+    when: [{ beat: verdict, is: not_guilty }]
+    text: "OKT dilepaskan dan dibebaskan."
+    translation: "The accused is discharged and acquitted."
+  - type: line
+    id: after_gate
+    cue: door
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: verdict, is: not_guilty }]
+    text: "The court police officer unlatches the dock gate. Faizal walks out past his mother's bench, stops, and comes back for her. | She puts the bag of kuih into his hands, as if that is what she came to do."
+  - type: line
+    id: after_tan_acquit
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: verdict, is: not_guilty }]
+    text: "In the back row, Encik Tan folds his copy of the police report in four and puts it in his shirt pocket. He has two buses to catch."
   - { type: phase, id: ph_sent, phase: sentencing }
   - { type: sentencing, id: sentence }
+  - type: line
+    id: after_led_down
+    cue: footsteps
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: verdict, is: guilty }]
+    text: "The court police officer touches Faizal's elbow. He looks back once at the gallery, and then the steps down to the lock-up take him out of sight."
+  - type: line
+    id: after_kuih_guilty
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: verdict, is: guilty }]
+    text: "His mother is still holding the bag of kuih. After a while she sets it down on the bench beside her, carefully, as if it might break."
+  - type: line
+    id: after_tan_guilty
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: verdict, is: guilty }]
+    text: "In the back row, Encik Tan nods once, at nobody. The motorcycle is still gone."
   - { type: end, id: end }
 
 reasoning:
