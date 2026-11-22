@@ -8,6 +8,7 @@ import { t } from '../i18n';
 import { benchCard } from '../data';
 import { RecordPanel } from '../ui/SidePanel';
 import { Dialog } from '../ui/Dialog';
+import { SceneCard } from '../ui/SceneCard';
 import type { CaseFile, Category } from '../types/case';
 import type { Run } from '../engine/run';
 
@@ -36,6 +37,15 @@ export function DebriefScreen() {
 
   return (
     <main id="main" className="screen debrief">
+      <SceneCard
+        id={`${c.id}:appeal`}
+        content={{
+          eyebrow: t('card.appealEyebrow'),
+          title: appeal.kind === 'revision' ? t('debrief.revision') : t('debrief.appeal'),
+          sub: t('debrief.court'),
+          sting: 'verdict',
+        }}
+      />
       <article className="paper judgment" aria-labelledby="appeal-h">
         <p className="muted small">{t('debrief.court')}</p>
         <h1 id="appeal-h">{appeal.kind === 'revision' ? t('debrief.revision') : t('debrief.appeal')}</h1>

@@ -244,3 +244,94 @@ Keep `nervous` and `firm` for the moments that matter. If every line has a mood,
   mood: nervous
   text: "A cap? Maybe he had a cap. I am not sure."
 ```
+
+### Sounds (`cue`)
+
+A line can make the room react with `cue`. The sound plays as the line begins. The mood also changes the character's voice: `nervous` wobbles and rises, `tense` wobbles a little, and `firm` is lower and louder.
+
+Some sounds play without a cue. An objection gets a slam on the table and a gasp. A new witness walks to the box and sits. "All rise" brings the room to its feet. A line with `conflicts` gets a gallery murmur, unless the line has its own `cue`. Any gavel cuts a murmur off.
+
+| cue | Sound | Use it for |
+|---|---|---|
+| `murmur` | The gallery murmurs, then settles | An outburst, a damaging answer, a surprise |
+| `gasp` | A small crowd gasps | A shock that lands in one moment |
+| `slam` | A palm on wood | A witness or counsel losing their temper |
+| `stand` / `sit` | People getting up or sitting down | A witness standing to take the oath, the court rising |
+| `footsteps` | Shoes on a hard floor | Someone walking in or out |
+| `chair` | A chair dragged and sat in | A witness settling into the box |
+| `sob` | Someone trying not to cry | A family member, a frightened witness |
+| `door` | A heavy door | Someone leaving, a late arrival |
+| `cough` | One cough | A pause, an awkward silence |
+| `paper` | A sheaf of paper | The clerk reading the charge, counsel finding a page |
+| `gavel` | The gavel | The court calling for order |
+
+Use few cues. A murmur on every answer stops meaning anything.
+
+```yaml
+- type: line
+  id: mother_outburst
+  speaker: mother
+  mood: tense
+  cue: murmur
+  text: "Bukan dia! Anak saya kerja malam tu, hantar makanan!"
+```
+
+## Interactive beats (added in polish step 6)
+
+The player is the judge, so every beat below is something a real Magistrate does. Aim for a player moment **every 1 to 2 minutes**, and make every choice change what happens next with `when` lines.
+
+### Objections: `kind`, `rephrase` and `accept`
+
+```yaml
+- type: objection
+  id: o_leading
+  kind: leading          # hearsay | leading | relevance | speculation | oppressive | alibi | other (a label only)
+  by: dc_priya
+  text: "Objection, Yang Arif. My learned friend is leading her own witness."
+  strikes: pw1_led       # struck out if sustained or rephrased
+  rephrase: true         # adds a third ruling: "Sustain: rephrase"
+  correct: rephrase      # sustain | rephrase | overrule
+  accept: [sustain]      # other rulings rated "good" instead of "wrong"
+  claims: [L-030]
+  feedback: { sustain: "...", rephrase: "...", overrule: "..." }
+```
+
+Put at least one objection in a case where **overrule** is right (for example, a leading question on introductory matters, Evidence Act s.142(2)), so the player cannot just sustain everything. Follow each ruling with `when` lines: the TPR rephrases, or moves on, or the line stands and comes back later in submissions.
+
+### Decisions: `kind` and `about`
+
+A decision's `kind` sets how it is framed in court. `about` names the person whose face is shown with the prompt.
+
+| kind | Shown as | Use it for |
+|---|---|---|
+| `ruling` (default) | A ruling | The plea, the defence options, any formal ruling. |
+| `room` | Order in court | A gallery outburst, a witness who needs an interpreter, a witness who wanders off topic. May cite no claim when it teaches court craft only, but then its feedback must not state a rule of law. |
+| `tender` | Exhibit tendered | Admit, mark for ID, or refuse. Follow it with one `exhibit` beat per result, each with a `when`. |
+| `bench` | Bench question | The judge's own question to a witness (Evidence Act s.165, L-029). See below. |
+
+### Bench questions
+
+- Set `benchQuestions: N` at the top of the case. Each bench decision the player answers with a question uses one. When none are left, later bench decisions are skipped.
+- Each bench decision needs exactly one `pass: true` option ("No question"). It is not graded and uses nothing.
+- Offer more chances than the budget, so the player has to choose. The best question should uncover a **relevant fact nobody asked about**. Bad questions ask for an opinion on guilt, an argument, or something irrelevant (Evidence Act s.5, L-031).
+- The answer is a line with `stage: bench` and `when: [{ beat: <bench id>, is: <option> }]`. It shows as "Asked by the court".
+- Do not grade a question as "descending into the arena" until L-034 has a confirmed Malaysian authority.
+
+### Tasks (tutorial only)
+
+```yaml
+- type: task
+  id: task_pin
+  by: clerk
+  do: pin                # pin | link
+  lines: [pw1_distance, pw1_glimpse]
+  # for link: a: [...], b: [...], link: contradiction
+  text: "(A note from the clerk.) Pin what goes to identity."
+  done: "Both lines are in your notebook."
+```
+
+The hearing waits until the task is done. Use tasks to teach the notebook by doing, in the tutorial only.
+
+### `conflicts` on a line
+
+`conflicts: [earlier_line_id]` marks a line as contradicting an earlier one. Every evidence line has a **Note a conflict** button. Picking a listed line pins both and links them as a contradiction. In Learning mode a wrong pick is explained and nothing is linked. In other modes any pick is linked, and grading uses `reasoning.links` as before.

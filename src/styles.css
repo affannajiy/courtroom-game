@@ -1145,6 +1145,123 @@ label.choice {
   flex: none;
   margin-top: 4px;
 }
+.decision-prompt .portrait {
+  flex: none;
+}
+
+/* Objection ground, decision kind: a small stamp beside the heading. */
+.objection-kind,
+.decision-kind {
+  font-family: var(--font-pixel);
+  font-size: var(--text-s);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.objection-kind {
+  margin-left: 4px;
+  padding: 2px 8px;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-box);
+  font-size: 0.85rem;
+  transform: rotate(-2deg);
+}
+.decision-kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--accent);
+}
+.decision-kind .tag {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.ruling-choices > .btn--ruling {
+  flex: 1 1 180px;
+}
+
+/* Tutorial task: the clerk asks for a notebook action. */
+.task-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-family: var(--font-pixel);
+  font-size: 1.2rem;
+  color: var(--accent);
+}
+.task-targets {
+  list-style: none;
+  margin: 10px 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.task-targets li {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  padding: 6px 8px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-box);
+  font-size: var(--text-s);
+  overflow-wrap: anywhere;
+}
+.task-targets li {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.task-line {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  flex: 1 1 200px;
+}
+.task-line svg {
+  flex: none;
+  margin-top: 3px;
+}
+.task-targets li.is-pinned {
+  border-style: solid;
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.task-ok {
+  color: var(--ok);
+}
+
+/* Note a conflict */
+.conflict-msg {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 8px 0 0;
+  font-size: var(--text-s);
+}
+.conflict-msg svg {
+  flex: none;
+  margin-top: 2px;
+}
+.conflict-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.btn--choice {
+  display: block;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
 
 /* Side panel */
 .side {
@@ -1632,13 +1749,6 @@ label.choice {
     grid-template-columns: minmax(0, 1fr) 320px;
     align-items: start;
   }
-  .court-grid {
-    grid-template-columns: minmax(0, 1fr) 380px;
-  }
-  .side {
-    position: sticky;
-    top: 12px;
-  }
   .match {
     grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
     align-items: start;
@@ -1684,7 +1794,7 @@ label.choice {
   }
   .court .stage .stage-actions {
     position: sticky;
-    bottom: 0;
+    bottom: var(--dock-h);
     z-index: 5;
     margin: 16px -16px -16px;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
@@ -1699,7 +1809,7 @@ label.choice {
 
 /* ---------- Layout pass (POLISH_PLAN step 5): the court's own objects as the layout */
 
-/* The dialogue box: a framed text box, nameplate on its top edge, portrait standing on it. */
+/* The dialogue box: a framed text box, nameplate on its top edge, portrait beside it. */
 .dialogue--key {
   box-shadow: none;
   padding-left: 0;
@@ -1714,26 +1824,10 @@ label.choice {
     inset 0 0 0 2px var(--frame-trim),
     4px 4px 0 rgba(0, 0, 0, 0.18);
 }
-.textbox--portrait {
-  /* Room above the box for the 112 px portrait and its 4 px frame. */
-  margin-top: 120px;
-}
 .dialogue--key .textbox {
   box-shadow:
     inset 0 0 0 3px var(--gold),
     4px 4px 0 rgba(0, 0, 0, 0.18);
-}
-.textbox .dialogue-portrait {
-  position: absolute;
-  right: 20px;
-  bottom: 100%;
-  line-height: 0;
-}
-.textbox .portrait {
-  display: block;
-  border-radius: 0;
-  border: 4px solid var(--frame);
-  border-bottom: 0;
 }
 .nameplate {
   /* In the flow (not absolute) so a long name that wraps pushes the text down.
@@ -1752,9 +1846,6 @@ label.choice {
   line-height: 1.35;
   letter-spacing: 0.04em;
   overflow-wrap: anywhere;
-}
-.textbox--portrait .nameplate {
-  max-width: calc(100% - 140px);
 }
 .dialogue-name {
   display: flex;
@@ -1933,19 +2024,6 @@ label.choice {
   .textbox {
     padding: 24px 12px 12px;
   }
-  .textbox--portrait {
-    margin-top: 84px;
-  }
-  .textbox .dialogue-portrait {
-    right: 12px;
-  }
-  .textbox .dialogue-portrait .portrait {
-    width: 72px;
-    height: 72px;
-  }
-  .textbox--portrait .nameplate {
-    max-width: calc(100% - 92px);
-  }
   .nameplate {
     margin-top: -43px;
     font-size: 0.9rem;
@@ -1971,5 +2049,481 @@ label.choice {
   .stamp,
   .tag {
     border: 1px solid CanvasText;
+  }
+}
+
+/* ---------- Full-screen scene cards (ui/SceneCard.tsx) ----------
+   Always black with light text, in both themes: it is a cut to black, not a panel.
+   Kept plain, like a TV legal drama's location card: a short block of small capitals in
+   the middle of the screen. Every line is about the same size; the stage name is a touch
+   brighter. The black cuts in at once, on the same frame as the click that moved the stage on;
+   the block appears on the first sting hit, the time on the second. With
+   reduced motion the global rule removes the animations and every line is simply shown. */
+.scene-card {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  padding: 24px 16px;
+  background: #050403;
+  color: #d9d3c8;
+  font-family: var(--font-doc);
+  font-size: clamp(0.95rem, 2.6vw, 1.35rem);
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  cursor: pointer;
+  /* No fade in: a hard cut, so the next line and speaker never show through the black. */
+}
+.scene-card--leaving {
+  animation: card-out 0.38s ease-in both;
+}
+.scene-card-eyebrow,
+.scene-card-title,
+.scene-card-sub,
+.scene-card-stamp {
+  margin: 0;
+  max-width: min(36ch, 100%);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  animation: card-fade 0.35s ease-out 0.15s both;
+}
+.scene-card-title {
+  color: #f4efe6;
+}
+.scene-card-stamp {
+  color: #d9c48f;
+  animation-delay: 0.6s;
+}
+.scene-card-skip {
+  position: absolute;
+  bottom: 20px;
+  left: 16px;
+  right: 16px;
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-s);
+  letter-spacing: normal;
+  text-transform: none;
+  color: #8f8678;
+  animation: card-fade 0.6s ease-out 1.4s both;
+}
+@keyframes card-out {
+  to { opacity: 0; }
+}
+@keyframes card-fade {
+  from { opacity: 0; }
+}
+@media (forced-colors: active) {
+  .scene-card { background: Canvas; color: CanvasText; }
+}
+
+/* ---------- Settings: the sound mixer ---------- */
+.mixer {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.mixer-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 220px) 3.5em 36px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.mixer-row--master {
+  border-top: none;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--line);
+}
+.mixer-label {
+  display: grid;
+  gap: 2px;
+}
+.mixer-row input[type='range'] {
+  width: 100%;
+}
+.mixer-row output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 560px) {
+  .mixer-row {
+    grid-template-columns: minmax(0, 1fr) 3.5em 36px;
+  }
+  .mixer-label {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Fit the court to the window ----------
+   The courtroom strip shrinks with the window height, the speaker's portrait stands beside
+   the text box (not on top of it), and the record, notebook and binder live in a bar along
+   the bottom that opens each one as a sheet. */
+:root {
+  --dock-h: calc(58px + env(safe-area-inset-bottom));
+}
+.court {
+  padding-bottom: calc(var(--dock-h) + 16px);
+}
+.court .court-top {
+  margin-bottom: 8px;
+}
+.court .strip {
+  margin-bottom: 8px;
+}
+.court .strip svg {
+  max-height: clamp(110px, 30vh, 240px);
+}
+
+/* The phase bar: only the current stage shows its name (the others on hover), to keep one row. */
+.phasebar li:not(.now) {
+  padding-right: 4px;
+}
+.phasebar li:not(.now) .phase-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The speaker stands beside their text box, top edges level, on every screen size.
+   The portrait drops by the text box's top margin so it lines up with the frame, not the nameplate. */
+.speaker-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.speaker-row .textbox {
+  flex: 1;
+  min-width: 0;
+}
+.speaker-row .dialogue-portrait {
+  flex: none;
+  line-height: 0;
+  margin-top: 18px;
+}
+.speaker-row .dialogue-portrait .portrait {
+  display: block;
+  border-radius: 0;
+  border: 4px solid var(--frame);
+  box-shadow:
+    inset 0 0 0 2px var(--frame-trim),
+    4px 4px 0 rgba(0, 0, 0, 0.18);
+}
+/* The not-yet-typed part of a page: laid out, not shown, so the box never grows mid-line. */
+.typed-rest {
+  visibility: hidden;
+}
+
+/* The bottom bar. */
+.dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+.dock-bar {
+  pointer-events: auto;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  min-height: var(--dock-h);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: #3b2416;
+  border-top: 3px solid var(--frame-trim);
+}
+.dock-btn {
+  flex: 1 1 0;
+  max-width: 220px;
+  min-width: 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-box);
+  background: transparent;
+  color: #f6ecd9;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dock-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.dock-btn[aria-expanded='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--frame-trim);
+}
+.dock-btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dock-sheet {
+  pointer-events: auto;
+  position: relative;
+  width: min(760px, 100%);
+  max-height: min(62vh, 600px);
+  margin: 0 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px 16px 16px;
+  background: var(--surface);
+  border: 4px solid var(--frame);
+  border-bottom: 0;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+}
+.dock-close {
+  position: sticky;
+  top: 0;
+  float: right;
+  z-index: 1;
+  background: var(--surface);
+}
+
+@media (max-width: 560px) {
+  .speaker-row {
+    gap: 8px;
+  }
+  .speaker-row .dialogue-portrait .portrait {
+    width: 64px;
+    height: 64px;
+  }
+  .dock-btn {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.75rem;
+    padding: 4px;
+  }
+  .dock-sheet {
+    max-height: 70vh;
+    padding: 10px 12px 14px;
+  }
+}
+
+/* Translation and tip keep their room while the line types, so the box does not grow. */
+.is-pending {
+  visibility: hidden;
+}
+
+/* The top of the court in one compact row: stage bar, then "What now?" on a single line. */
+.court .whatnow {
+  padding: 6px 12px;
+}
+.court .whatnow h2,
+.court .whatnow-phase,
+.court .whatnow-msg {
+  display: inline;
+  margin: 0 6px 0 0;
+}
+.court .whatnow h2 {
+  vertical-align: 1px;
+}
+.court .whatnow-phase {
+  display: none;
+}
+@media (min-width: 700px) {
+  .court .court-top {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+}
+.court .stage {
+  padding: 12px;
+}
+.court .textbox {
+  margin-top: 18px;
+}
+.court .dialogue-text {
+  margin-bottom: 6px;
+}
+.court .learn-tip {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  font-size: var(--text-s);
+}
+.court .dialogue-translation {
+  margin: 0;
+}
+.court .stage-actions {
+  margin-top: 10px;
+}
+
+/* The hearing fills exactly one window: the page itself never scrolls. The courtroom picture
+   takes whatever height is left over (between about 90 and 300 px); if a panel is still too
+   tall (a long decision, say), the court area scrolls inside itself. */
+#root:has(> .court:not(.chambers)) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+.court:not(.chambers) {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.court:not(.chambers) > .court-top,
+.court:not(.chambers) > .court-grid {
+  flex: none;
+}
+.court:not(.chambers) > .strip {
+  flex: 1 1 auto;
+  min-height: 90px;
+  max-height: 300px;
+  display: flex;
+  flex-direction: column;
+}
+.court:not(.chambers) > .strip svg {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+  max-height: none;
+}
+/* The disclaimer footer shows on every other screen; in the hearing it would push the court down. */
+#root:has(> .court:not(.chambers)) > .footer {
+  display: none;
+}
+.court:not(.chambers) {
+  padding-top: 10px;
+  padding-bottom: calc(var(--dock-h) + 8px);
+}
+.court:not(.chambers) > .strip {
+  min-height: 120px;
+}
+/* On short windows the caption under the picture goes (screen readers still get it):
+   the nameplate already says who is speaking, and the picture needs the room. */
+@media (max-height: 780px) {
+  .court .strip-caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.court:not(.chambers) .stage {
+  padding: 8px 10px;
+}
+.court:not(.chambers) .textbox {
+  padding-bottom: 10px;
+}
+.court:not(.chambers) > .court-top,
+.court:not(.chambers) > .strip {
+  margin-bottom: 6px;
+}
+
+/* Phones: the hearing in one screen. */
+@media (max-width: 560px) {
+  .speaker-row .dialogue-portrait .portrait {
+    width: 52px;
+    height: 52px;
+    border-width: 3px;
+  }
+  .court .dialogue-text {
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+  /* Tapping the text, or Continue, already shows the whole page. */
+  .court .btn--skip {
+    display: none;
+  }
+  .court .stage .stage-actions .btn {
+    flex: 1 1 0;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .court .stage .stage-actions {
+    flex-wrap: nowrap;
+  }
+  #root:has(> .court:not(.chambers)) .saved {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  #root:has(> .court:not(.chambers)) .nav-btn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  #root:has(> .court:not(.chambers)) .topbar {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+  .court .whatnow {
+    font-size: var(--text-s);
+    line-height: 1.4;
+  }
+  .court .learn-tip {
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+  .court .court-top {
+    gap: 6px;
+  }
+}
+@media (max-width: 560px) {
+  .court .phasebar ol {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .court .phasebar li {
+    padding: 2px;
+    flex: none;
+  }
+  .court .phasebar li.now {
+    padding-right: 8px;
+  }
+  .court .phase-num {
+    width: 20px;
+    height: 20px;
+  }
+  .court .learn-tip {
+    display: block;
+  }
+  .court .learn-tip svg {
+    display: inline;
+    vertical-align: -3px;
+    margin-right: 4px;
+  }
+  .court .strip-caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 560px) {
+  /* The court already ends above the bottom bar, so the buttons sit in place, not sticky. */
+  .court:not(.chambers) .stage .stage-actions {
+    position: static;
+    margin: 8px 0 0;
+    padding: 0;
+    border-top: 0;
+    background: none;
   }
 }

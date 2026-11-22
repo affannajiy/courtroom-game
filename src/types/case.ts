@@ -134,7 +134,8 @@ export interface CallBeat extends BeatBase {
   label: string;
 }
 
-export type LineStage = 'chief' | 'cross' | 'reexam' | 'plea' | 'submission' | 'court' | 'narration' | 'application';
+/** 'bench' = the answer to the judge's own question. */
+export type LineStage = 'chief' | 'cross' | 'reexam' | 'bench' | 'plea' | 'submission' | 'court' | 'narration' | 'application';
 
 export interface LineBeat extends BeatBase {
   type: 'line';
@@ -162,17 +163,35 @@ export interface LineBeat extends BeatBase {
   exhibit?: string;
   /** The speaker's face for this line. Default: 'tense' for a witness in cross-examination, else 'neutral'. */
   mood?: Expression;
+  /** Earlier lines this line conflicts with. "Note a conflict" on this line is a good catch if the player picks one of them. */
+  conflicts?: string[];
+  /** A courtroom sound that plays as the line begins (see CUES). */
+  cue?: Cue;
 }
+
+/** Sounds a case line can ask for. Recordings or placeholders live in src/audio/sfx.ts. */
+export type Cue = 'murmur' | 'gasp' | 'slam' | 'stand' | 'sit' | 'footsteps' | 'chair' | 'sob' | 'door' | 'cough' | 'paper' | 'gavel';
+export const CUES: readonly Cue[] = ['murmur', 'gasp', 'slam', 'stand', 'sit', 'footsteps', 'chair', 'sob', 'door', 'cough', 'paper', 'gavel'];
+
+export type ObjectionKind = 'hearsay' | 'leading' | 'relevance' | 'speculation' | 'oppressive' | 'alibi' | 'other';
+export const OBJECTION_KINDS: readonly ObjectionKind[] = ['hearsay', 'leading', 'relevance', 'speculation', 'oppressive', 'alibi', 'other'];
+export type Ruling = 'sustain' | 'overrule' | 'rephrase';
 
 export interface ObjectionBeat extends BeatBase {
   type: 'objection';
   by: string;
   text: string;
-  /** If sustained, this earlier line is struck out of the record. */
+  /** The ground of the objection, shown as a label. Default 'other'. */
+  kind?: ObjectionKind;
+  /** Offer a third ruling: sustained, and counsel must ask the question another way. */
+  rephrase?: boolean;
+  /** If sustained (or sustained with rephrase), this earlier line is struck out of the record. */
   strikes?: string;
-  correct: 'sustain' | 'overrule';
+  correct: Ruling;
+  /** Other rulings that are acceptable but not the best (rated 'good'). */
+  accept?: Ruling[];
   claims: ClaimId[];
-  feedback: { sustain: string; overrule: string };
+  feedback: { sustain: string; overrule: string; rephrase?: string };
   /** Learning mode hint shown with the ruling buttons. */
   hint?: string;
 }
@@ -192,10 +211,20 @@ export interface DecisionOption {
   verdict?: 'guilty' | 'not_guilty';
   /** For orders (remand): is the result adverse to the suspect? Decides who seeks review. */
   outcome?: 'adverse' | 'favourable';
+  /** "No question" / "carry on": a real choice, but not graded, and it does not use a bench question. */
+  pass?: boolean;
 }
+
+/** How a decision is framed in court. 'bench' decisions use up the case's bench-question budget. */
+export type DecisionKind = 'ruling' | 'bench' | 'room' | 'tender';
+export const DECISION_KINDS: readonly DecisionKind[] = ['ruling', 'bench', 'room', 'tender'];
 
 export interface DecisionBeat extends BeatBase {
   type: 'decision';
+  /** Default 'ruling'. */
+  kind?: DecisionKind;
+  /** Whose face to show with the prompt (the witness asked, the counsel tendering). */
+  about?: string;
   prompt: string;
   help?: string;
   category: Category;
@@ -209,6 +238,23 @@ export interface ExhibitBeat extends BeatBase {
   type: 'exhibit';
   exhibit: string;
   status: 'id' | 'admitted' | 'excluded';
+}
+
+/** Tutorial step: the hearing waits until the player has pinned or linked the named lines. */
+export interface TaskBeat extends BeatBase {
+  type: 'task';
+  /** Who gives the instruction (usually the clerk). */
+  by: string;
+  text: string;
+  do: 'pin' | 'link';
+  /** pin: every one of these lines must be pinned. */
+  lines?: string[];
+  /** link: one line from a and one from b, linked as `link`. */
+  a?: string[];
+  b?: string[];
+  link?: 'contradiction' | 'corroboration';
+  /** Shown once the task is done. */
+  done: string;
 }
 
 export interface PrimaFacieBeat extends BeatBase {
@@ -232,6 +278,7 @@ export type Beat =
   | ObjectionBeat
   | DecisionBeat
   | ExhibitBeat
+  | TaskBeat
   | PrimaFacieBeat
   | ChambersBeat
   | SentencingBeat
@@ -246,6 +293,7 @@ export const BEAT_TYPES: readonly BeatType[] = [
   'objection',
   'decision',
   'exhibit',
+  'task',
   'prima_facie',
   'chambers',
   'sentencing',
@@ -377,6 +425,8 @@ export interface CaseFile {
   order: number;
   /** Mode fixed by design (the tutorial always runs in Learning mode). */
   fixedMode?: Mode;
+  /** How many bench questions (decision kind 'bench') the judge may ask in this case. Default 0. */
+  benchQuestions?: number;
   minutes: number;
   summary: string;
   file: {

@@ -26,6 +26,7 @@ import { Dialog } from '../ui/Dialog';
 import { Tip } from '../ui/Tip';
 import { claim } from '../data';
 import { sfx } from '../audio/sfx';
+import { SceneCard } from '../ui/SceneCard';
 
 type OnRun = (f: (c: CaseFile, run: Run) => Run) => void;
 const STEPS = ['match', 'questions', 'findings', 'verdict'] as const;
@@ -69,6 +70,7 @@ export function ChambersScreen() {
   const i = STEPS.indexOf(step);
   return (
     <main id="main" className="screen court chambers">
+      <SceneCard id={`${c.id}:chambers`} content={{ eyebrow: t('card.chambersEyebrow'), title: t('card.chambers'), sub: c.file.heading }} />
       <h1>{t('chambers.title')}</h1>
       <div className="court-top">
         <PhaseBar c={c} current="judgment" />
@@ -98,6 +100,7 @@ export function ChambersScreen() {
               run={run}
               onDeliver={(v) => {
                 sfx.gavel();
+                sfx.sting('verdict');
                 updateRun((cc, r) => deliverVerdict(cc, r, v));
                 go({ name: 'court' });
               }}

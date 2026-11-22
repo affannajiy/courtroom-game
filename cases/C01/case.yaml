@@ -7,8 +7,9 @@ status: shipped
 week: 1
 order: 1
 fixedMode: learning
-minutes: 25
-summary: "A Honda EX5 vanished from a flat's car park at night. The only witness is the guard who saw a man ride out. Your first trial: take the plea, rule on an objection, and decide whether identity is proved."
+minutes: 30
+benchQuestions: 2
+summary: "A Honda EX5 vanished from a flat's car park at night. The only witness is the guard who saw a man ride out. Your first trial: take the plea, keep order, rule on objections, ask your own questions, and decide whether identity is proved."
 
 file:
   heading: "PP lwn Faizal bin Azmi"
@@ -47,6 +48,16 @@ cast:
     role: PW3, investigating officer
     station: gallery
     portrait: { skin: 3, hair: none, head: tudung, headColor: "#1f2f55", outfit: police, age: mid }
+  - id: jurubahasa
+    name: Encik Selvam a/l Krishnan
+    role: Court interpreter (Tamil)
+    station: clerk
+    portrait: { skin: 6, hair: short, hairColor: "#2a2420", glasses: true, outfit: shirtTie, outfitColor: "#3d4a5c", age: mid }
+  - id: mother
+    name: Puan Rohani binti Ismail
+    role: The OKT's mother, in the gallery
+    station: gallery
+    portrait: { skin: 3, hair: none, head: tudung, headColor: "#8a8f96", outfit: bajuKurung, outfitColor: "#6f7f6a", age: old }
 
 exhibits:
   - id: P1
@@ -134,24 +145,31 @@ script:
   - { type: phase, id: ph_open, phase: opening }
   - type: line
     id: clerk_open
+    cue: paper
     speaker: clerk
     stage: court
     text: "Mahkamah bersidang. Kes PP lwn Faizal bin Azmi. Pihak-pihak hadir."
     translation: "The court is in session. The case of PP versus Faizal bin Azmi. The parties are present."
     evidence: false
-    tip: "Everything said in court appears in the Court Record (CRT) on the right. You can search it and pin lines from it at any time."
+    tip: "Everything said in court goes into the Court Record (CRT). You can search it and pin lines from it at any time."
   - type: line
     id: tpr_intro
     speaker: tpr_siti
     stage: court
-    text: "Yang Arif, I appear for the Public Prosecutor. The prosecution is ready to proceed."
+    text: "Yang Arif, Siti Mariam for the Public Prosecutor. We are ready."
     evidence: false
   - type: line
     id: dc_intro
     speaker: dc_priya
     stage: court
-    text: "Yang Arif, I appear for the OKT, Faizal bin Azmi. The defence is ready."
+    text: "Priya Devi for the OKT, Yang Arif. Also ready. | The OKT's mother is in the gallery, if it please the court."
     evidence: false
+  - type: line
+    id: gallery_mother_intro
+    speaker: narrator
+    stage: narration
+    evidence: false
+    text: "In the second row of the gallery, a woman in a grey tudung holds a plastic bag of kuih she has not opened. She has not taken her eyes off the dock."
 
   - { type: phase, id: ph_plea, phase: plea }
   - type: line
@@ -159,7 +177,7 @@ script:
     speaker: clerk
     stage: plea
     evidence: false
-    text: "Faizal bin Azmi, you are charged that on 14 March 2026 at about 11.40 pm, at the Block C car park, Pangsapuri Seri Melur, you committed theft of a Honda EX5 motorcycle, WXY 4821, belonging to Tan Kok Wai, an offence under section 379A of the Penal Code. Do you understand the charge?"
+    text: "Faizal bin Azmi, you are charged that on 14 March 2026 at about 11.40 pm, at the Block C car park, Pangsapuri Seri Melur, | you committed theft of a Honda EX5 motorcycle, WXY 4821, belonging to Tan Kok Wai, an offence under section 379A of the Penal Code. | Do you understand the charge?"
   - type: line
     id: okt_understand
     speaker: okt
@@ -178,11 +196,13 @@ script:
     speaker: okt
     stage: plea
     evidence: false
-    text: "Saya mengaku… tapi saya pinjam je. Saya nak pulangkan balik."
+    mood: nervous
+    text: "Saya mengaku… | …tapi saya pinjam je. Saya nak pulangkan balik."
     translation: "I admit it… but I only borrowed it. I meant to give it back."
     tip: "Listen to the second half of the sentence. Does it admit every ingredient of theft?"
   - type: decision
     id: d_plea
+    about: okt
     category: procedure
     claims: [L-011]
     prompt: "The OKT says he admits it, but that he only borrowed the bike and meant to return it. How do you record the plea?"
@@ -210,7 +230,14 @@ script:
     evidence: false
     when: [{ beat: d_plea, is: reject }]
     text: "Plea of not guilty recorded. The OKT claims trial."
-    tip: "What the OKT said at the plea stage is not evidence. The trial is decided only on the evidence the witnesses now give."
+    tip: "What the OKT said at the plea stage is not evidence. The trial is decided only on what the witnesses now say."
+  - type: line
+    id: dc_whisper
+    speaker: dc_priya
+    stage: court
+    evidence: false
+    when: [{ beat: d_plea, is: reject }]
+    text: "Yang Arif, I apologise. I had not taken my client's full instructions on the plea. He claims trial."
 
   - { type: phase, id: ph_pros, phase: prosecution }
   - type: line
@@ -218,35 +245,99 @@ script:
     speaker: tpr_siti
     stage: court
     evidence: false
-    text: "Yang Arif, the prosecution will call three witnesses: the security guard who saw the motorcycle ridden away, the owner, and the IO. I call PW1."
+    text: "Three witnesses, Yang Arif. The guard who saw the motorcycle go, the owner, and the IO. I call PW1."
   - { type: call, id: call_pw1, witness: pw1, label: PW1 }
   - type: line
     id: pw1_job
     q: "Encik Ramasamy, what is your work?"
     speaker: pw1
     stage: chief
-    text: "I am a security guard at Pangsapuri Seri Melur for eight years. Night shift, seven at night to seven in the morning."
+    text: "Security guard, Pangsapuri Seri Melur. Eight years already. Night shift, seven to seven."
+  - type: line
+    id: pw1_book
+    q: "What do you do on a night shift?"
+    speaker: pw1
+    stage: chief
+    text: "Every car, every bike that comes in, I write the number in my book. | Going out, I don't write. Going out is their business."
   - type: line
     id: pw1_where
     q: "Where were you on the night of 14 March, at about 11.40 pm?"
     speaker: pw1
     stage: chief
-    text: "On 14 March at about 11.40 at night I was inside the guardhouse at the main entrance."
+    text: "Inside the guardhouse. Main entrance. Drinking my Milo."
   - type: line
     id: pw1_saw
     q: "What did you see?"
     speaker: pw1
     stage: chief
     key: true
-    text: "I heard a motorbike start in the Block C car park. Then one bike came out fast through the exit lane. One man on it, dark jacket, no helmet."
-    tip: "This is the only evidence of who took the bike. Pin the lines that describe the conditions of the sighting."
+    text: "I heard one motorbike start, Block C side. Then the bike came out the exit lane, {{romba vegam}}— aiyo. Fast. Very fast. One man, dark jacket, no helmet."
+    translation: "“Romba vegam” is Tamil for “very fast”."
+    tip: "This is the only evidence of who took the bike. Notice that PW1 slipped into Tamil."
+
+  - type: decision
+    id: d_interpreter
+    kind: room
+    about: pw1
+    category: procedure
+    claims: [L-033]
+    prompt: "PW1 is struggling to give his evidence in English and keeps slipping into Tamil. The OKT speaks Malay. What do you do?"
+    options:
+      - id: interpreter
+        label: "Let him give evidence in Tamil, through the court interpreter"
+        detail: "The jurubahasa interprets each answer in open court."
+        rating: best
+        feedback: "You called the interpreter. PW1 could give his evidence properly, and it was interpreted in open court for the OKT, as CPC s.270(1) requires for evidence in a language the accused does not understand."
+      - id: english
+        label: "Ask him to carry on in English as best he can"
+        detail: "It is quicker, and he mostly manages."
+        rating: poor
+        feedback: "Pressing on in English was allowed, but it risked PW1 misunderstanding the questions on the one issue that mattered, identification. The interpreter was there for exactly this."
+      - id: as_is
+        label: "Let him mix Tamil and English, and record it as it comes"
+        detail: "Keep the hearing moving."
+        rating: wrong
+        learnWarning: "The OKT does not understand Tamil. What does the Criminal Procedure Code say about evidence given in a language the accused does not understand?"
+        feedback: "Evidence in a language the accused does not understand must be interpreted to him in open court (CPC s.270(1)). Taking Tamil answers without interpretation left the OKT unable to follow the case against him."
+  - type: line
+    id: interp_sworn
+    speaker: jurubahasa
+    stage: court
+    evidence: false
+    when: [{ beat: d_interpreter, is: interpreter }]
+    text: "Yang Arif, Selvam a/l Krishnan, court interpreter. I will interpret the witness's Tamil into Bahasa Malaysia and English."
+  - type: line
+    id: pw1_relief
+    speaker: pw1
+    stage: chief
+    evidence: false
+    mood: neutral
+    when: [{ beat: d_interpreter, is: interpreter }]
+    text: "Nandri, Yang Arif. Thank you."
+    translation: "“Nandri” is Tamil for “thank you”."
+  - type: line
+    id: dc_s270
+    speaker: dc_priya
+    stage: court
+    evidence: false
+    mood: firm
+    when: [{ beat: d_interpreter, is: as_is }]
+    text: "Yang Arif, with respect, my client does not understand a word of Tamil. I ask that the interpreter be called."
+  - type: line
+    id: interp_called
+    speaker: jurubahasa
+    stage: court
+    evidence: false
+    when: [{ beat: d_interpreter, is: as_is }]
+    text: "Selvam a/l Krishnan, court interpreter, Yang Arif. I will take it from here."
+
   - type: line
     id: pw1_distance
     q: "How far were you from the man?"
     speaker: pw1
     stage: chief
     key: true
-    text: "The exit lane is on the other side of the compound. About twenty metres from my window."
+    text: "The exit lane is the other side of the compound. From my window, about twenty metres. Maybe more."
     tip: "Distance is one of the Turnbull factors."
   - type: line
     id: pw1_glimpse
@@ -256,36 +347,188 @@ script:
     key: true
     text: "Not long. Two, three seconds. He was going fast."
     tip: "How long did the witness have the man in view?"
+  - type: task
+    id: task_pin
+    by: clerk
+    do: pin
+    lines: [pw1_distance, pw1_glimpse]
+    text: "(A folded note from the clerk.) Yang Arif, Tuan Rosli always says: pin what goes to identity, as you hear it. The distance and the time PW1 had him."
+    done: "Both lines are in your notebook. In chambers, you can only rely on what you pinned."
+
+  - type: line
+    id: pw1_led
+    q: "And the light at the exit lane was good, so you could see his face clearly, isn't it?"
+    speaker: pw1
+    stage: chief
+    text: "Yes. Clearly."
+  - type: objection
+    id: o_leading
+    kind: leading
+    by: dc_priya
+    text: "Objection, Yang Arif. My learned friend is leading her own witness on the lighting, which is the whole dispute in this case."
+    strikes: pw1_led
+    rephrase: true
+    correct: rephrase
+    accept: [sustain]
+    claims: [L-030]
+    hint: "Does the question suggest its own answer? Is the lighting introductory, or disputed? If you uphold it, does the TPR still need an answer on the lighting?"
+    feedback:
+      rephrase: "You sustained the objection and let the TPR ask again in proper form. The question suggested the answer on a disputed point, which s.142(1) of the Evidence Act forbids in examination-in-chief, and the rephrased question got PW1's own account of the light."
+      sustain: "The objection was rightly sustained: it was a leading question on a disputed point in examination-in-chief (Evidence Act s.142(1)). Letting the TPR rephrase would have kept the lighting evidence coming from the witness himself."
+      overrule: "The objection should have been sustained. A question that hands the witness the answer on the very point in dispute may not be asked in examination-in-chief (Evidence Act s.142(1)). PW1's “Yes. Clearly” was the TPR's evidence, not his."
+  - type: line
+    id: tpr_rephrase
+    speaker: tpr_siti
+    stage: chief
+    evidence: false
+    when: [{ beat: o_leading, is: rephrase }]
+    text: "I will put it another way. Encik Ramasamy, what was the lighting like at the exit lane?"
   - type: line
     id: pw1_light
-    q: "What was the lighting like?"
     speaker: pw1
     stage: chief
     key: true
-    text: "There is a streetlight at the exit lane. That week it was spoilt. Only some light from the guardhouse."
+    when: [{ beat: o_leading, is: rephrase }]
+    text: "There is a streetlight there. That week it was spoilt. | Only some light from my guardhouse. Yellow light."
     tip: "Lighting is another Turnbull factor."
+  - type: line
+    id: tpr_moveon_lead
+    speaker: tpr_siti
+    stage: chief
+    evidence: false
+    when: [{ beat: o_leading, is: sustain }]
+    text: "I will move on, Yang Arif."
+
+  - type: decision
+    id: bq_pw1
+    kind: bench
+    about: pw1
+    category: evidence
+    claims: [L-029, L-031, L-009]
+    prompt: "Is there anything you want to ask PW1 yourself?"
+    options:
+      - id: lookup
+        label: "“When the bike came out, were you already looking at the exit lane, or did you look up after you heard the engine?”"
+        rating: best
+        feedback: "A good bench question. It went straight to how PW1 came to see the man at all, a relevant fact that nobody had asked about (Evidence Act s.165)."
+      - id: sure
+        label: "“Look at the OKT carefully. Are you sure it is him?”"
+        rating: poor
+        feedback: "This added nothing. It only asked PW1 to repeat a dock identification, which carries little weight anyway, and the question suggested its own answer."
+      - id: career
+        label: "“How long have you been a guard, and do you like the work?”"
+        rating: poor
+        feedback: "The answer had nothing to do with any fact in issue (Evidence Act s.5), so a bench question was spent for nothing."
+      - id: none
+        pass: true
+        label: "No question. Let the TPR carry on"
+        rating: good
+        feedback: "No question asked."
+  - type: line
+    id: pw1_lookup
+    speaker: pw1
+    stage: bench
+    key: true
+    mood: nervous
+    when: [{ beat: bq_pw1, is: lookup }]
+    q: "When the bike came out, were you already looking at the exit lane?"
+    text: "No, Yang Arif. I was looking at my book. I hear the engine, then I look up. | By then he is already in the lane, going out."
+    tip: "He was not watching when the rider appeared. That shortens the sighting even more."
+  - type: line
+    id: pw1_sure
+    speaker: pw1
+    stage: bench
+    when: [{ beat: bq_pw1, is: sure }]
+    q: "Look at the OKT carefully. Are you sure it is him?"
+    text: "Yes, Yang Arif. Sure."
+  - type: line
+    id: pw1_career
+    speaker: pw1
+    stage: bench
+    evidence: false
+    when: [{ beat: bq_pw1, is: career }]
+    q: "How long have you been a guard, and do you like the work?"
+    text: "Eight years, Yang Arif. Before that, estate. The work is OK. Night is quiet."
+
   - type: line
     id: pw1_noise_cars
     q: "Were there many vehicles in the car park?"
     speaker: pw1
     stage: chief
     noise: true
-    text: "The car park was full. Friday night, everybody is home."
+    text: "Full. Friday night, everybody is home."
   - type: line
     id: pw1_dock_id
     q: "Do you see that man in court today?"
     speaker: pw1
     stage: chief
     key: true
-    text: "Yes, I can see him in court. That one, in the dock. The OKT."
+    text: "Yes. That one. In the dock."
     tip: "Where is the OKT sitting when PW1 points him out? Who else could PW1 have pointed to?"
+  - type: line
+    id: mother_outburst
+    cue: murmur
+    speaker: mother
+    stage: court
+    evidence: false
+    mood: tense
+    text: "Bukan dia! Anak saya kerja malam tu, hantar makanan!"
+    translation: "It's not him! My son was working that night, delivering food!"
+  - type: decision
+    id: d_gallery
+    kind: room
+    about: mother
+    category: procedure
+    prompt: "The OKT's mother has called out from the gallery. The witness has stopped, and everyone is looking at you."
+    options:
+      - id: warn
+        label: "Warn her calmly that she must stay quiet, or she will be asked to leave"
+        rating: best
+        feedback: "You kept order without humiliating a frightened mother. A calm warning first, and removal only if it happens again, is good court craft."
+      - id: remove
+        label: "Order her to be taken out of the courtroom at once"
+        rating: poor
+        feedback: "Removing her at the first outburst was heavier than needed. A warning would have restored order, and it was her son on trial."
+      - id: ignore
+        label: "Say nothing, and let the TPR carry on"
+        rating: poor
+        feedback: "Ignoring the outburst left the witness rattled and the gallery unsure of the rules. The court has to keep order itself."
+      - id: note_alibi
+        label: "Note what she said: the OKT may have been working that night"
+        rating: wrong
+        learnWarning: "She is not a witness and has not taken the oath. Can a shout from the gallery be evidence?"
+        feedback: "A shout from the gallery is not evidence. She is not a witness, has not been sworn, and cannot be cross-examined. The case can only be decided on evidence given in the box."
+  - type: line
+    id: mother_sorry
+    cue: sob
+    speaker: mother
+    stage: court
+    evidence: false
+    mood: nervous
+    when: [{ beat: d_gallery, is: warn }]
+    text: "Maaf, Yang Arif. Maaf."
+    translation: "Sorry, Your Honour. Sorry."
+  - type: line
+    id: mother_out
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: d_gallery, is: remove }]
+    text: "The court police officer leads her out. The bag of kuih stays on the bench. In the dock, the OKT puts his head down."
+  - type: line
+    id: tpr_distracted
+    speaker: tpr_siti
+    stage: court
+    evidence: false
+    when: [{ beat: d_gallery, is: [ignore, note_alibi] }]
+    text: "Yang Arif, the witness is being distracted. I ask that the gallery be reminded to keep silent."
   - type: line
     id: pw1_stranger
     q: "Had you seen him before that night?"
     speaker: pw1
     stage: chief
     key: true
-    text: "No, I never saw him before that night. He is not a resident of Block C."
+    text: "No. Never. He is not from Block C. I know all the Block C faces."
     tip: "Recognising someone you know is very different from identifying a stranger."
 
   - type: line
@@ -294,20 +537,96 @@ script:
     speaker: pw1
     stage: cross
     key: true
-    text: "When the police took my statement on 15 March, I said dark jacket. The face… I did not say much about the face."
-    tip: "Compare this with how certain PW1 is now. Try linking the two lines as a contradiction."
+    text: "That time I said dark jacket. | The face… I did not say much about the face."
+    tip: "Remember this answer. Compare it with how sure PW1 sounds later."
   - type: line
     id: pw1_no_parade
     q: "Were you ever asked to attend an identification parade?"
     speaker: pw1
     stage: cross
     key: true
+    when: [{ beat: d_interpreter, is: [interpreter, as_is] }]
     text: "No. Nobody asked me to come for an identification parade."
   - type: line
+    id: pw1_parade_confused
+    q: "Were you ever asked to attend an identification parade?"
+    speaker: pw1
+    stage: cross
+    evidence: false
+    mood: nervous
+    when: [{ beat: d_interpreter, is: english }]
+    text: "Parade? Merdeka parade? No, Yang Arif, I work nights, I don't go."
+  - type: line
+    id: dc_explain_parade
+    speaker: dc_priya
+    stage: cross
+    evidence: false
+    when: [{ beat: d_interpreter, is: english }]
+    text: "No, Encik Ramasamy. A line of men at the police station, and you pick out the one you saw. Were you ever asked to do that?"
+  - type: line
+    id: pw1_no_parade_en
+    speaker: pw1
+    stage: cross
+    key: true
+    when: [{ beat: d_interpreter, is: english }]
+    text: "Oh. That one. No. Nobody asked me."
+  - type: line
+    id: pw1_eyes_q
+    speaker: dc_priya
+    stage: cross
+    evidence: false
+    mood: firm
+    text: "You are an old man with bad eyes who sleeps through his shift, isn't it? That is why the bike disappeared on your watch."
+  - type: objection
+    id: o_insult
+    kind: oppressive
+    by: tpr_siti
+    text: "Objection, Yang Arif. That is not a question, it is an insult. My learned friend can ask about his eyesight without abusing him."
+    strikes: pw1_eyes_q
+    rephrase: true
+    correct: rephrase
+    accept: [sustain]
+    claims: [L-032]
+    hint: "His eyesight is relevant to identification. Is it the subject of the question that is wrong, or the way it was put?"
+    feedback:
+      rephrase: "Right. The court must forbid a question that is needlessly offensive in form (Evidence Act s.152), but his eyesight was a fair subject, so letting counsel rephrase kept a relevant line of questions."
+      sustain: "The question was rightly forbidden as needlessly offensive (Evidence Act s.152). His eyesight was still a fair subject, so counsel could have been allowed to ask it properly."
+      overrule: "The court shall forbid a question that is intended to insult, or needlessly offensive in form (Evidence Act s.152). Calling the witness an old man who sleeps on duty was both."
+  - type: line
+    id: pw1_eyes
+    q: "Encik Ramasamy, do you wear glasses? Were you wearing them that night?"
+    speaker: pw1
+    stage: cross
+    key: true
+    when: [{ beat: o_insult, is: rephrase }]
+    text: "Reading glasses only. For my book. That night I was writing, so… | …so yes, I was wearing them. For far, they are not so good."
+    tip: "He was wearing reading glasses, which are not made for distance, when he looked up at a man twenty metres away."
+  - type: line
+    id: pw1_angry
+    cue: slam
+    speaker: pw1
+    stage: cross
+    evidence: false
+    mood: tense
+    when: [{ beat: o_insult, is: overrule }]
+    text: "I never sleep on duty! Eight years! You ask management!"
+  - type: line
+    id: pw1_light_x
+    q: "The streetlight at the exit lane was not working that week, was it?"
+    speaker: pw1
+    stage: cross
+    key: true
+    when: [{ beat: o_leading, is: [sustain, overrule] }]
+    conflicts: [pw1_led]
+    text: "No. That week it was spoilt. Only the guardhouse light."
+    tip: "If you let the TPR's leading question stand, compare this with what PW1 said in chief."
+  - type: line
     id: pw1_first_time
+    cue: murmur
     speaker: dc_priya
     stage: cross
     mood: firm
+    evidence: false
     text: "So the first time you ever pointed at my client was today, in this courtroom, with him sitting in the dock?"
   - type: line
     id: pw1_sure_now
@@ -315,7 +634,18 @@ script:
     stage: cross
     mood: nervous
     key: true
-    text: "Yes. But I am sure it is him. I remember now very clearly."
+    conflicts: [pw1_face_statement]
+    text: "Yes. But I am sure it is him. | Now I remember very clearly. Very clearly."
+    tip: "Does this fit with what he told the police the morning after? Try “Note a conflict”."
+  - type: task
+    id: task_link
+    by: clerk
+    do: link
+    a: [pw1_face_statement]
+    b: [pw1_sure_now]
+    link: contradiction
+    text: "(Another note.) Yang Arif, the morning after he gave no face, and now he remembers it “very clearly”. Tuan Rosli would link those two as a contradiction. Use “Note a conflict” on a line, or “Link with…” in your notebook."
+    done: "The contradiction is in your notebook. Links like this carry weight in your judgment."
   - type: line
     id: pw1_cap
     q: "Was his head covered at all? A cap?"
@@ -323,7 +653,7 @@ script:
     stage: cross
     mood: nervous
     key: true
-    text: "A cap? Maybe he had a cap. I am not sure."
+    text: "A cap? Maybe… maybe got cap. I am not sure."
     tip: "A cap can hide much of a face. Notice that PW1 is unsure about this detail."
   - type: line
     id: dc_pw1_done
@@ -337,7 +667,8 @@ script:
     speaker: pw1
     stage: reexam
     key: true
-    text: "I am sure because of the face, the way he sat on the bike. Every night I see many people. I know faces."
+    conflicts: [pw1_face_statement]
+    text: "The face. And the way he sat on the bike, a bit bent. | Every night I see so many people. I know faces, Yang Arif."
 
   - { type: call, id: call_pw2, witness: pw2, label: PW2 }
   - type: line
@@ -346,36 +677,140 @@ script:
     speaker: pw2
     stage: chief
     key: true
-    text: "I parked my Honda EX5, WXY 4821, at the Block C car park at about nine at night and locked the handle. At seven the next morning it was gone."
+    text: "I parked my Honda EX5, WXY 4821, at Block C at about nine at night. Locked the handle. | Seven the next morning, I come down for work. Gone."
   - type: line
     id: pw2_consent
     q: "Did you give anyone permission to take it?"
     speaker: pw2
     stage: chief
     key: true
-    text: "No. I did not give anyone permission to take it. Not my family, nobody."
+    text: "No. Nobody. Not my wife, not my son, nobody."
   - type: line
     id: pw2_value
     q: "What was it worth? Was it recovered?"
     speaker: pw2
     stage: chief
     key: true
-    text: "I bought it second-hand two years ago for RM 4,500. It was never found."
+    text: "I bought it second-hand two years ago, RM 4,500. Never found."
+  - type: line
+    id: pw2_insurance
+    speaker: pw2
+    stage: chief
+    evidence: false
+    mood: tense
+    text: "And the insurance, Yang Arif, eight months they still have not paid! Every week I call, every week they say the officer is on leave. Now I take two buses to work—"
+  - type: decision
+    id: d_insurance
+    kind: room
+    about: pw2
+    category: evidence
+    claims: [L-031]
+    prompt: "PW2 has gone off into his insurance claim. The TPR is waiting to ask her next question."
+    options:
+      - id: redirect
+        label: "Stop him kindly and ask him to answer the TPR's questions"
+        rating: best
+        feedback: "Good. His insurance claim was not a fact in issue (Evidence Act s.5), and a kind word brought him back without making an enemy of the witness."
+      - id: let_go
+        label: "Let him finish. He has lost his motorcycle"
+        rating: poor
+        feedback: "Sympathy is human, but evidence is limited to facts in issue and relevant facts (Evidence Act s.5). The insurance story only used up court time."
+      - id: strike_all
+        label: "Strike out all of his evidence for wasting the court's time"
+        rating: wrong
+        feedback: "Going off topic is no reason to strike out his relevant evidence about the motorcycle. Only the irrelevant part should have been stopped."
+  - type: line
+    id: pw2_sorry
+    speaker: pw2
+    stage: chief
+    evidence: false
+    when: [{ beat: d_insurance, is: redirect }]
+    text: "Sorry, Yang Arif. Sorry. It is just… two buses."
   - type: line
     id: pw2_report
     q: "Did you make a police report?"
     speaker: pw2
     stage: chief
     exhibit: P1
-    text: "I made a police report at Balai Polis Sentul the same morning. This is my report."
-  - { type: exhibit, id: ex_p1, exhibit: P1, status: admitted }
+    text: "Same morning, at Balai Polis Sentul. This one. My signature at the bottom."
+  - type: line
+    id: tpr_tender_p1
+    speaker: tpr_siti
+    stage: chief
+    evidence: false
+    text: "Yang Arif, I tender the police report, made and now identified by the witness, as an exhibit."
+  - type: decision
+    id: d_tender_p1
+    kind: tender
+    about: tpr_siti
+    category: evidence
+    claims: [L-018]
+    prompt: "The TPR tenders PW2's police report. He made it and has just identified his signature. How do you mark it?"
+    options:
+      - id: admit
+        label: "Admit it as exhibit P1"
+        detail: "It becomes part of the evidence. Both sides can use it."
+        rating: best
+        feedback: "Right. The maker was in the box and identified it. A witness's own earlier statement can be proved to corroborate him, and the other side can use it to test him (Evidence Act s.145, s.157)."
+      - id: for_id
+        label: "Mark it for identification only (P1-ID)"
+        detail: "It stays out of evidence until someone proves it."
+        rating: poor
+        feedback: "There was nothing left to prove. Its maker was in the box and had identified it, so it should simply have been admitted."
+      - id: refuse
+        label: "Refuse it. A police report is only hearsay"
+        rating: wrong
+        learnWarning: "The person who made the report is in the witness box right now. Does that change things?"
+        feedback: "A witness's own earlier statement, made at about the time of the events to the police, may be proved to corroborate him (Evidence Act s.157), and the defence may use it to test him (s.145). With the maker in the box, refusing it was wrong."
+  - { type: exhibit, id: ex_p1, exhibit: P1, status: admitted, when: [{ beat: d_tender_p1, is: admit }] }
+  - { type: exhibit, id: ex_p1_id, exhibit: P1, status: id, when: [{ beat: d_tender_p1, is: for_id }] }
+  - { type: exhibit, id: ex_p1_out, exhibit: P1, status: excluded, when: [{ beat: d_tender_p1, is: refuse }] }
+
+  - type: decision
+    id: bq_pw2
+    kind: bench
+    about: pw2
+    category: evidence
+    claims: [L-029, L-031]
+    prompt: "Before cross-examination, is there anything you want to ask PW2?"
+    options:
+      - id: lock
+        label: "“When you came down that morning, was anything left where the motorcycle had been?”"
+        rating: best
+        feedback: "A fair bench question on how the bike was taken, a relevant fact nobody had asked about (Evidence Act s.165). It showed force was used, though it said nothing about who used it."
+      - id: angry
+        label: "“Do you want this man punished?”"
+        rating: poor
+        feedback: "What the owner wants is not a fact in issue (Evidence Act s.5), and the question made the court look like it had taken sides."
+      - id: none
+        pass: true
+        label: "No question. Go on to cross-examination"
+        rating: good
+        feedback: "No question asked."
+  - type: line
+    id: pw2_lock
+    speaker: pw2
+    stage: bench
+    key: true
+    when: [{ beat: bq_pw2, is: lock }]
+    q: "Was anything left where the motorcycle had been?"
+    text: "Small pieces of black plastic, Yang Arif. From the steering lock. Somebody broke it. | I threw them in the bin. I didn't know."
+  - type: line
+    id: pw2_punish
+    speaker: pw2
+    stage: bench
+    evidence: false
+    when: [{ beat: bq_pw2, is: angry }]
+    q: "Do you want this man punished?"
+    text: "I just want my bike, Yang Arif. If he took it, yes. If he didn't… I don't know who."
+
   - type: line
     id: pw2_not_seen
     q: "You did not see who took your motorcycle, did you?"
     speaker: pw2
     stage: cross
     key: true
-    text: "No, I did not see who took it. I was sleeping."
+    text: "No. I was sleeping."
   - type: line
     id: pw2_report_guard
     q: "Your report describes a man in a dark jacket. Where did that come from?"
@@ -383,7 +818,8 @@ script:
     stage: cross
     key: true
     exhibit: P1
-    text: "What I wrote about the man, the dark jacket, that is what the guard told me that morning. There is nothing about his face."
+    conflicts: [pw1_reexam_sure]
+    text: "The guard told me that, that morning. Dark jacket. | He said nothing about the face. Nothing. I asked him."
     tip: "The earliest written account of the man has no face in it. Compare it with PW1's evidence today."
   - type: line
     id: pw2_dont_know
@@ -391,16 +827,41 @@ script:
     speaker: pw2
     stage: cross
     key: true
-    text: "I don't know the OKT. First time I see him is in this case."
+    text: "No. First time I see him is in this case."
 
   - { type: call, id: call_pw3, witness: pw3, label: PW3 }
+  - type: line
+    id: pw3_intro
+    q: "You are Inspektor Nurul Ain binti Zakaria, attached to IPD Sentul, and you were the IO in this case, correct?"
+    speaker: pw3
+    stage: chief
+    text: "Correct, Yang Arif."
+  - type: objection
+    id: o_intro
+    kind: leading
+    by: dc_priya
+    text: "Objection, Yang Arif. Leading."
+    strikes: pw3_intro
+    correct: overrule
+    claims: [L-030]
+    hint: "A leading question suggests its answer, yes. But what is it about? Does anyone dispute who the IO is?"
+    feedback:
+      overrule: "Right. The question was leading, but on introductory, undisputed matters, which the court shall permit (Evidence Act s.142(2))."
+      sustain: "The question was leading, but only about the officer's name and posting, which nobody disputed. The court shall permit leading questions on introductory or undisputed matters (Evidence Act s.142(2))."
+  - type: line
+    id: dc_sits
+    speaker: dc_priya
+    stage: chief
+    evidence: false
+    when: [{ beat: o_intro, is: overrule }]
+    text: "As Yang Arif pleases."
   - type: line
     id: pw3_received
     q: "Inspektor, please describe your investigation."
     speaker: pw3
     stage: chief
-    text: "I received the complainant's report on 15 March. I visited the scene the same day, recorded statements from the guard and the owner, and drew a sketch plan."
     exhibit: P2
+    text: "(Reading from her notebook.) I received the complainant's report on 16 March— | I'm sorry, Yang Arif. 15 March. I visited the scene the same day, recorded statements from the guard and the owner, and drew a sketch plan."
   - { type: exhibit, id: ex_p2, exhibit: P2, status: admitted }
   - type: line
     id: pw3_hearsay
@@ -411,15 +872,16 @@ script:
     tip: "Puan Lee is not a witness in this trial. The IO is repeating what she said, to prove it is true."
   - type: objection
     id: o_hearsay
+    kind: hearsay
     by: dc_priya
-    text: "Objection, Yang Arif. That is hearsay. Puan Lee is not being called, and the IO is repeating her words to prove them true."
+    text: "Objection, Yang Arif. Hearsay. Puan Lee is not on the witness list, and the IO is repeating her words to prove them true."
     strikes: pw3_hearsay
     correct: sustain
     claims: [L-017]
     hint: "Oral evidence must be direct: something the witness saw or heard themselves. Is Puan Lee in court?"
     feedback:
       sustain: "You rightly sustained the hearsay objection. The IO was repeating what an absent neighbour said, to prove it true (Evidence Act s.60)."
-      overrule: "The hearsay objection should have been sustained. The IO repeated an absent neighbour's words to prove them true, which Evidence Act s.60 does not allow, and it smuggled in bad character too."
+      overrule: "The hearsay objection should have been sustained. The IO repeated an absent neighbour's words to prove them true, which Evidence Act s.60 does not allow."
   - type: line
     id: bench_struck
     speaker: clerk
@@ -438,28 +900,87 @@ script:
     id: pw3_arrest
     speaker: pw3
     stage: chief
-    text: "I arrested the OKT on 2 April 2026 at his flat in Block A, Pangsapuri Seri Melur."
+    text: "2 April 2026, at his flat in Block A, Pangsapuri Seri Melur. Same compound, different block."
+  - type: decision
+    id: bq_pw3
+    kind: bench
+    about: pw3
+    category: evidence
+    claims: [L-029, L-031, L-009]
+    prompt: "The TPR is about to sit down. Is there anything you want to ask the IO?"
+    options:
+      - id: photo
+        label: "“Before today, was PW1 ever shown a photograph of the OKT?”"
+        rating: best
+        feedback: "An excellent bench question. Whether the witness was shown the suspect's photo before trial goes straight to how reliable his identification is, and nobody had asked (Evidence Act s.165)."
+      - id: why_not
+        label: "“Inspektor, why was this investigation done so badly?”"
+        rating: poor
+        feedback: "That asks for an argument, not a fact. A bench question is for discovering or properly proving relevant facts (Evidence Act s.165), and this one also made the court look like it had joined the defence."
+      - id: opinion
+        label: "“In your opinion, did the OKT take the bike?”"
+        rating: wrong
+        feedback: "The IO's belief about guilt is not a relevant fact (Evidence Act s.5). Deciding guilt is the court's job, on relevant facts that are duly proved (s.165, proviso (i))."
+      - id: none
+        pass: true
+        label: "No question. Let the defence cross-examine"
+        rating: good
+        feedback: "No question asked."
+  - type: line
+    id: pw3_photo
+    speaker: pw3
+    stage: bench
+    key: true
+    mood: nervous
+    when: [{ beat: bq_pw3, is: photo }]
+    q: "Before today, was PW1 ever shown a photograph of the OKT?"
+    text: "(Pause. She turns a page in her notebook.) Yes, Yang Arif. On 3 April. One photograph, from the OKT's IC. | I asked the guard, is this the man. He said, “Maybe. Looks like.”"
+    tip: "Shown a single photo, a witness can end up remembering the photo, not the rider. And his answer then was “maybe”."
+  - type: line
+    id: tpr_shift
+    speaker: narrator
+    stage: narration
+    evidence: false
+    when: [{ beat: bq_pw3, is: photo }]
+    text: "The TPR stops writing. Cik Priya does not look up, but she underlines something twice."
+  - type: line
+    id: pw3_opinion
+    speaker: pw3
+    stage: bench
+    evidence: false
+    when: [{ beat: bq_pw3, is: opinion }]
+    q: "In your opinion, did the OKT take the bike?"
+    text: "Yang Arif… I charged him, so I believe so. But that is for the court."
+  - type: line
+    id: pw3_why_not
+    speaker: pw3
+    stage: bench
+    evidence: false
+    mood: tense
+    when: [{ beat: bq_pw3, is: why_not }]
+    q: "Why was this investigation done so badly?"
+    text: "With respect, Yang Arif, I had forty-three files that month. I did what I could."
   - type: line
     id: pw3_no_cctv
     q: "Was there CCTV footage of the car park?"
     speaker: pw3
     stage: cross
     key: true
-    text: "The management told me the CCTV system had not worked since February. I checked the recorder myself. There is no recording for that night."
+    text: "Management told me the CCTV had not worked since February. I checked the recorder myself. Nothing for that night."
   - type: line
     id: pw3_no_parade
     q: "Did you hold an identification parade?"
     speaker: pw3
     stage: cross
     key: true
-    text: "No, I did not hold an identification parade. I thought the guard could identify him in court."
+    text: "No. I thought the guard could identify him in court."
   - type: line
     id: pw3_no_recovery
     q: "Was the motorcycle, or any part of it, recovered?"
     speaker: pw3
     stage: cross
     key: true
-    text: "No. The motorcycle, or any part of it, was not found with the OKT or anywhere else. No fingerprints were taken."
+    text: "No. Not with the OKT, not anywhere. No fingerprints were taken."
   - type: line
     id: tpr_close
     speaker: tpr_siti
@@ -497,7 +1018,7 @@ script:
     stage: court
     evidence: false
     when: [{ beat: pf, is: call_defence }]
-    text: "Yang Arif, the OKT understands and elects to give sworn evidence from the witness box."
+    text: "Yang Arif, the OKT understands, and elects to give sworn evidence from the witness box."
   - { type: call, id: call_dw1, witness: okt, label: DW1, when: [{ beat: pf, is: call_defence }] }
   - type: line
     id: okt_alibi
@@ -505,9 +1026,10 @@ script:
     speaker: okt
     stage: chief
     when: [{ beat: pf, is: call_defence }]
-    text: "That night I was at home in Block A. I was watching football with my brother—"
+    text: "That night I was doing deliveries until late, then at home in Block A. Watching football with my brother—"
   - type: objection
     id: o_alibi
+    kind: alibi
     when: [{ beat: pf, is: call_defence }]
     by: tpr_siti
     text: "Objection, Yang Arif. This is alibi evidence. No notice of alibi was ever served on the prosecution."
@@ -537,20 +1059,20 @@ script:
     speaker: okt
     stage: cross
     when: [{ beat: pf, is: call_defence }]
-    text: "Yes, I live in Block A. Two minutes' walk from Block C. Everybody there knows where the bikes are parked."
+    text: "Yes. Two minutes' walk. Everybody there knows where the bikes are parked."
   - type: line
     id: okt_nervous
     speaker: narrator
     stage: narration
     when: [{ beat: pf, is: call_defence }]
-    text: "The OKT shifts in the box and keeps his eyes on the floor while the TPR questions him."
+    text: "The OKT shifts in the box and keeps his eyes on the floor while the TPR questions him. His mother is watching."
   - type: line
     id: okt_put
     q: "I put it to you that you took Encik Tan's motorcycle that night."
     speaker: okt
     stage: cross
     when: [{ beat: pf, is: call_defence }]
-    text: "It is not true. I did not take it."
+    text: "Tak betul. It is not true. I did not take it."
   - type: line
     id: dc_close
     speaker: dc_priya
@@ -566,8 +1088,24 @@ script:
     stage: submission
     evidence: false
     when: [{ beat: pf, is: call_defence }]
-    refs: [pw1_glimpse, pw1_distance, pw1_light, pw1_stranger, pw1_dock_id, pw1_no_parade, pw1_face_statement]
-    text: "Yang Arif will note that the whole case rests on PW1: a glimpse of two or three seconds, at twenty metres, under a broken streetlight, of a stranger, and a first identification from the dock eight months later, with no parade. Under the Turnbull guidelines that cannot safely prove identity."
+    refs: [pw1_glimpse, pw1_distance, pw1_stranger, pw1_dock_id, pw1_no_parade, pw1_face_statement]
+    text: "Yang Arif, the whole case is PW1. Two or three seconds, twenty metres, a broken streetlight, a stranger. | No parade, and a first identification from the dock eight months later. Under Turnbull, that cannot safely prove identity."
+  - type: line
+    id: sub_dc_photo
+    speaker: dc_priya
+    stage: submission
+    evidence: false
+    when: [{ beat: pf, is: call_defence }, { beat: bq_pw3, is: photo }]
+    refs: [pw3_photo]
+    text: "And, as Yang Arif's own question revealed, the IO showed PW1 a single photograph of my client before trial. His answer then was “maybe”. Everything he “remembers” since may be that photograph."
+  - type: line
+    id: sub_dc_glasses
+    speaker: dc_priya
+    stage: submission
+    evidence: false
+    when: [{ beat: pf, is: call_defence }, { beat: o_insult, is: rephrase }]
+    refs: [pw1_eyes]
+    text: "He was also wearing reading glasses when he looked up. They are made for his book, not for a man twenty metres away."
   - type: line
     id: sub_tpr
     speaker: tpr_siti
@@ -575,7 +1113,23 @@ script:
     evidence: false
     when: [{ beat: pf, is: call_defence }]
     refs: [pw1_sure_now, pw1_reexam_sure, okt_nearby]
-    text: "Yang Arif, PW1 was firm and unshaken. He sees faces every night. The OKT lives two minutes away. The defence is a bare denial."
+    text: "Yang Arif, PW1 was firm. He sees faces every night. The OKT lives two minutes away. The defence is a bare denial."
+  - type: line
+    id: sub_tpr_led
+    speaker: tpr_siti
+    stage: submission
+    evidence: false
+    when: [{ beat: pf, is: call_defence }, { beat: o_leading, is: overrule }]
+    refs: [pw1_led]
+    text: "And PW1 told this court in chief that he saw the face clearly."
+  - type: line
+    id: sub_tpr_lee
+    speaker: tpr_siti
+    stage: submission
+    evidence: false
+    when: [{ beat: pf, is: call_defence }, { beat: o_hearsay, is: overrule }]
+    refs: [pw3_hearsay]
+    text: "Further, Puan Lee's information, which is before the court, places the OKT around the motorbikes that very week."
 
   - { type: phase, id: ph_judg, phase: judgment, when: [{ beat: pf, is: call_defence }] }
   - { type: chambers, id: chambers, when: [{ beat: pf, is: call_defence }] }
@@ -610,7 +1164,7 @@ reasoning:
         not_proved: "The owner's direct evidence proved that nobody had his consent."
       pf: yes
     dishonest:
-      key: [pw2_consent, pw2_value, pw3_no_recovery]
+      key: [pw2_consent, pw2_value, pw2_lock, pw3_no_recovery]
       traps: [okt_plea]
       findings: { proved: best, doubt: good, not_proved: poor }
       findingFeedback:
@@ -619,8 +1173,8 @@ reasoning:
         not_proved: "Taking a bike at night without consent and never returning it is strong circumstantial evidence of a dishonest intention."
       pf: either
     identity:
-      key: [pw1_saw, pw1_glimpse, pw1_distance, pw1_light, pw1_stranger, pw1_dock_id, pw1_face_statement, pw1_no_parade, pw1_cap, pw2_report_guard, pw3_no_cctv, pw3_no_parade, pw3_no_recovery]
-      traps: [pw3_hearsay, okt_nervous, okt_plea, okt_alibi]
+      key: [pw1_saw, pw1_glimpse, pw1_distance, pw1_light, pw1_light_x, pw1_lookup, pw1_eyes, pw1_stranger, pw1_dock_id, pw1_face_statement, pw1_no_parade, pw1_no_parade_en, pw1_cap, pw2_report_guard, pw3_photo, pw3_no_cctv, pw3_no_parade, pw3_no_recovery]
+      traps: [pw3_hearsay, pw1_led, pw1_sure, okt_nervous, okt_plea, okt_alibi]
       findings: { doubt: best, not_proved: best, proved: poor }
       findingFeedback:
         doubt: "Identity was rightly left in doubt. A fleeting glimpse of a stranger in poor light, first confirmed in the dock, is the classic unsafe identification."
@@ -632,10 +1186,14 @@ reasoning:
       b: [pw1_sure_now, pw1_reexam_sure]
       type: contradiction
       note: "PW1 gave no face at all the morning after, yet eight months later remembers the face “very clearly”."
-    - a: [pw1_no_parade]
+    - a: [pw1_no_parade, pw1_no_parade_en]
       b: [pw3_no_parade]
       type: corroboration
       note: "PW1 and the IO both confirm there was never an identification parade."
+    - a: [pw1_led]
+      b: [pw1_light_x]
+      type: contradiction
+      note: "Led by the TPR, PW1 said the light let him see the face “clearly”. In cross-examination he agreed the streetlight was broken."
   primaFacie:
     call_defence: good
     acquit: best
@@ -707,4 +1265,4 @@ debriefNotes:
   - "Faizal did take the motorcycle. A well-reasoned acquittal is still the right judgment: the court decides on the evidence, and here the evidence of identity was not safe."
   - "The remark at the plea stage (“saya pinjam je”) was not a plea and was never led as evidence at trial, so the judgment could not rely on it."
 
-benchbook: [bb_plea, bb_theft, bb_identification, bb_hearsay, bb_prima_facie, bb_defence_options, bb_alibi, bb_magistrate_powers]
+benchbook: [bb_plea, bb_theft, bb_identification, bb_interpretation, bb_leading, bb_bench_questions, bb_hearsay, bb_prima_facie, bb_defence_options, bb_alibi, bb_magistrate_powers]

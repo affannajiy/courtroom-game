@@ -57,7 +57,7 @@ describe('case validator', () => {
   });
 
   it('reports unknown claims and speakers with a line number', () => {
-    const bad = c01.replace('speaker: pw1\n    stage: chief\n    text: "I am a security', 'speaker: ghost\n    stage: chief\n    text: "I am a security');
+    const bad = c01.replace('speaker: pw1\n    stage: chief\n    text: "Security guard', 'speaker: ghost\n    stage: chief\n    text: "Security guard');
     const { problems } = validateCase('C01', bad, shared, legal.claims, 'C01');
     const p = problems.find((x) => x.message.includes('ghost'));
     expect(p).toBeDefined();

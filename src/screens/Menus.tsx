@@ -1,10 +1,11 @@
 // Title, docket, case file, Bench Book and settings.
 import { useRef, useState } from 'react';
-import { CheckCircle2, Download, FolderOpen, Lock, Trash2, Upload, XCircle } from 'lucide-react';
+import { CheckCircle2, Download, FolderOpen, Lock, Play, Trash2, Upload, XCircle } from 'lucide-react';
 import { useGame } from '../app/game';
 import { CASES, DATA, benchCard, claim } from '../data';
 import { t, type MessageKey } from '../i18n';
-import { appealRecord, exportFileName, parseSave, SaveError, serialise, MAX_IMPORT_BYTES } from '../save/store';
+import { AUDIO_CHANNELS, appealRecord, exportFileName, parseSave, SaveError, serialise, MAX_IMPORT_BYTES } from '../save/store';
+import { sfx } from '../audio/sfx';
 import { Dialog } from '../ui/Dialog';
 import { Tip } from '../ui/Tip';
 import { SourceLinks } from '../ui/SourceLinks';
@@ -407,11 +408,48 @@ export function SettingsScreen() {
             <input type="checkbox" checked={s.sound} onChange={(e) => updateSettings({ sound: e.target.checked })} />
             <span>{t('settings.soundOn')}</span>
           </label>
-          <div className="param">
-            <label htmlFor="volume">{t('settings.volume')}</label>
-            <input id="volume" type="range" min={0} max={1} step={0.1} value={s.volume} disabled={!s.sound} onChange={(e) => updateSettings({ volume: Number(e.target.value) })} />
-            <output htmlFor="volume">{Math.round(s.volume * 100)}%</output>
+          <div className="mixer">
+            {AUDIO_CHANNELS.map((ch) => {
+              const id = `vol-${ch}`;
+              const name = t(`settings.channel.${ch}`);
+              const v = s.volumes[ch];
+              return (
+                <div key={ch} className={`mixer-row ${ch === 'master' ? 'mixer-row--master' : ''}`}>
+                  <label htmlFor={id} className="mixer-label">
+                    <strong>{name}</strong>
+                    <span className="muted small">{t(`settings.channelHelp.${ch}`)}</span>
+                  </label>
+                  <input
+                    id={id}
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={v}
+                    disabled={!s.sound}
+                    aria-valuetext={`${Math.round(v * 100)}%`}
+                    onChange={(e) => updateSettings({ volumes: { ...s.volumes, [ch]: Number(e.target.value) } })}
+                  />
+                  <output htmlFor={id}>{Math.round(v * 100)}%</output>
+                  {ch !== 'music' ? (
+                    <button type="button" className="btn btn--small btn--ghost" disabled={!s.sound} aria-label={t('settings.test', { channel: name })} onClick={() => sfx.test(ch)}>
+                      <Play size={14} aria-hidden />
+                    </button>
+                  ) : (
+                    <span aria-hidden="true" />
+                  )}
+                </div>
+              );
+            })}
           </div>
+        </fieldset>
+        <fieldset>
+          <legend>{t('settings.sceneCards')}</legend>
+          <p className="muted small">{t('settings.sceneCardsHelp')}</p>
+          <label className="check">
+            <input type="checkbox" checked={s.sceneCards} onChange={(e) => updateSettings({ sceneCards: e.target.checked })} />
+            <span>{t('settings.sceneCards')}</span>
+          </label>
         </fieldset>
         <fieldset>
           <legend>{t('settings.motion')}</legend>

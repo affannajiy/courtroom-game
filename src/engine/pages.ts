@@ -83,6 +83,20 @@ function breakAt(raw: string, max: number, locked: [number, number][]): number {
   return Math.max(1, max);
 }
 
+/**
+ * Every page starts with a capital letter, also when the line was split mid-sentence
+ * ("..., you committed" becomes "You committed"). Opening quotes and braces are skipped.
+ * A page that starts with an ellipsis is a deliberate continuation and is left as written.
+ */
+function capitalise(page: string): string {
+  if (/^(\.\.\.|…)/.test(page)) return page;
+  const m = /^[\s"“‘'([{]*/.exec(page)!;
+  const i = m[0].length;
+  const ch = page[i];
+  if (!ch || !/\p{Ll}/u.test(ch)) return page;
+  return page.slice(0, i) + ch.toUpperCase() + page.slice(i + 1);
+}
+
 /** Splits a line (with markup) into pages of at most `max` visible characters. */
 export function paginate(raw: string, max = PAGE_MAX, terms: readonly string[] = []): Page[] {
   const chunks = raw
@@ -100,7 +114,7 @@ export function paginate(raw: string, max = PAGE_MAX, terms: readonly string[] =
     }
     if (rest) pieces.push(rest);
   }
-  return pieces.map((p) => {
+  return pieces.map(capitalise).map((p) => {
     const m = EMPH.exec(p);
     EMPH.lastIndex = 0;
     if (!m) return { text: p };

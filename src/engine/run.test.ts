@@ -18,6 +18,12 @@ import {
   togglePin,
   toggleAnswer,
   advance,
+  benchLeft,
+  completeTask,
+  isVisible,
+  linkForTask,
+  noteConflict,
+  taskDone,
   verdictFollows,
   type Run,
 } from './run';
@@ -48,9 +54,15 @@ function play(c: CaseFile, mode: Mode, p: Policy): Run {
       case 'ceremony':
         run = advance(c, run);
         break;
+      case 'task': {
+        for (const id of beat.lines ?? []) if (!run.pins.some((x) => x.lineId === id)) run = togglePin(c, run, id);
+        if (beat.do === 'link') run = noteConflict(c, run, beat.b![0]!, beat.a![0]!);
+        run = completeTask(c, run);
+        break;
+      }
       case 'objection': {
         const correct = beat.correct;
-        run = rule(c, run, p.wrongRulings ? (correct === 'sustain' ? 'overrule' : 'sustain') : correct);
+        run = rule(c, run, p.wrongRulings ? (correct === 'overrule' ? 'sustain' : 'overrule') : correct);
         break;
       }
       case 'decision': {
@@ -150,10 +162,11 @@ describe('C01 tutorial', () => {
 
   it('a sustained objection strikes the line and removes its pin', () => {
     let run = createRun(C01, 'learning');
-    while (currentBeat(C01, run)!.id !== 'o_hearsay') {
+    for (let g = 0; g < 300 && currentBeat(C01, run)!.id !== 'o_hearsay'; g++) {
       const b = currentBeat(C01, run)!;
       if (b.type === 'line' && b.id === 'pw3_hearsay') run = togglePin(C01, run, b.id);
-      if (b.type === 'decision') run = decide(C01, run, 'reject');
+      if (b.type === 'decision') run = decide(C01, run, b.options.find((o) => o.rating === 'best')!.id);
+      else if (b.type === 'objection') run = rule(C01, run, b.correct);
       else run = advance(C01, run);
     }
     expect(run.pins.some((p) => p.lineId === 'pw3_hearsay')).toBe(true);
@@ -162,6 +175,81 @@ describe('C01 tutorial', () => {
     const entry = courtRecord(C01, run).find((e) => e.line.id === 'pw3_hearsay')!;
     expect(entry.struck).toBe(true);
     expect(togglePin(C01, run, 'pw3_hearsay').pins.length).toBe(run.pins.length);
+  });
+
+  it('a task blocks the hearing until it is done', () => {
+    let run = createRun(C01, 'learning');
+    while (currentBeat(C01, run)!.id !== 'task_pin') {
+      const b = currentBeat(C01, run)!;
+      run = b.type === 'decision' ? decide(C01, run, b.options.find((o) => o.rating === 'best')!.id) : advance(C01, run);
+    }
+    const task = currentBeat(C01, run)!;
+    if (task.type !== 'task') throw new Error('not a task');
+    expect(taskDone(run, task)).toBe(false);
+    expect(completeTask(C01, run).cursor).toBe(run.cursor);
+    run = togglePin(C01, togglePin(C01, run, 'pw1_distance'), 'pw1_glimpse');
+    expect(taskDone(run, task)).toBe(true);
+    expect(completeTask(C01, run).cursor).toBeGreaterThan(run.cursor);
+  });
+
+  it('rephrase strikes the leading answer and brings out the lighting in chief', () => {
+    let run = createRun(C01, 'learning');
+    for (let g = 0; g < 300 && currentBeat(C01, run)!.id !== 'o_leading'; g++) {
+      const b = currentBeat(C01, run)!;
+      if (b.type === 'decision') run = decide(C01, run, b.options.find((o) => o.rating === 'best')!.id);
+      else if (b.type === 'task') run = completeTask(C01, togglePin(C01, togglePin(C01, run, 'pw1_distance'), 'pw1_glimpse'));
+      else run = advance(C01, run);
+    }
+    run = rule(C01, run, 'rephrase');
+    expect(courtRecord(C01, run).find((e) => e.line.id === 'pw1_led')!.struck).toBe(true);
+    expect(isVisible(C01, run, C01.script.find((b) => b.id === 'pw1_light')!)).toBe(true);
+    expect(isVisible(C01, run, C01.script.find((b) => b.id === 'pw1_light_x')!)).toBe(false);
+  });
+
+  it('bench questions stop appearing once the budget is spent', () => {
+    const asked = play(C01, 'learning', { pf: 'call_defence' });
+    expect(benchLeft(C01, asked)).toBe(0);
+    expect(asked.results.bq_pw3).toBeUndefined();
+    const saved = play(C01, 'learning', { pf: 'call_defence', decision: (id) => (id === 'bq_pw1' || id === 'bq_pw2' ? 'none' : undefined) });
+    expect(saved.results.bq_pw3).toBe('photo');
+    expect(gradeRun(C01, saved).upheld).toBe(true);
+  });
+
+  it('note a conflict pins both lines and links them', () => {
+    let run = createRun(C01, 'learning');
+    for (let g = 0; g < 300 && currentBeat(C01, run)!.id !== 'pw1_sure_now'; g++) {
+      const b = currentBeat(C01, run)!;
+      if (b.type === 'decision') run = decide(C01, run, b.options.find((o) => o.rating === 'best')!.id);
+      else if (b.type === 'objection') run = rule(C01, run, b.correct);
+      else if (b.type === 'task') run = completeTask(C01, togglePin(C01, togglePin(C01, run, 'pw1_distance'), 'pw1_glimpse'));
+      else run = advance(C01, run);
+    }
+    run = noteConflict(C01, run, 'pw1_sure_now', 'pw1_face_statement');
+    expect(run.pins.map((p) => p.lineId)).toEqual(expect.arrayContaining(['pw1_sure_now', 'pw1_face_statement']));
+    expect(run.links).toHaveLength(1);
+    const task = C01.script.find((b) => b.id === 'task_link')!;
+    if (task.type !== 'task') throw new Error('not a task');
+    expect(taskDone(run, task)).toBe(true);
+  });
+
+  it('a link task is unblocked by its own button, even after a wrong-kind link', () => {
+    let run = createRun(C01, 'learning');
+    for (let g = 0; g < 300 && currentBeat(C01, run)!.id !== 'task_link'; g++) {
+      const b = currentBeat(C01, run)!;
+      if (b.type === 'decision') run = decide(C01, run, b.options.find((o) => o.rating === 'best')!.id);
+      else if (b.type === 'objection') run = rule(C01, run, b.correct);
+      else if (b.type === 'task') run = completeTask(C01, togglePin(C01, togglePin(C01, run, 'pw1_distance'), 'pw1_glimpse'));
+      else run = advance(C01, run);
+    }
+    const task = currentBeat(C01, run)!;
+    if (task.type !== 'task') throw new Error('not at the link task');
+    run = togglePin(C01, togglePin(C01, run, 'pw1_face_statement'), 'pw1_sure_now');
+    run = addLink(run, 'pw1_face_statement', 'pw1_sure_now', 'corroboration');
+    expect(taskDone(run, task)).toBe(false);
+    run = linkForTask(C01, run, 'pw1_face_statement', 'pw1_sure_now', 'contradiction');
+    expect(run.links).toHaveLength(1);
+    expect(taskDone(run, task)).toBe(true);
+    expect(currentBeat(C01, completeTask(C01, run))!.id).not.toBe('task_link');
   });
 
   it('noise lines appear only in Challenge mode', () => {

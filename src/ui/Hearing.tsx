@@ -14,11 +14,11 @@ export function PhaseBar({ c, current }: { c: CaseFile; current: Phase | null })
     <nav className="phasebar" aria-label={t('phase.label')}>
       <ol>
         {phases.map((p, i) => (
-          <li key={p} className={i < idx ? 'done' : i === idx ? 'now' : ''} aria-current={i === idx ? 'step' : undefined}>
+          <li key={p} className={i < idx ? 'done' : i === idx ? 'now' : ''} aria-current={i === idx ? 'step' : undefined} title={t(`phase.${p}` as MessageKey)}>
             <span className="phase-num" aria-hidden="true">
               {i + 1}
             </span>
-            {t(`phase.${p}` as MessageKey)}
+            <span className="phase-name">{t(`phase.${p}` as MessageKey)}</span>
           </li>
         ))}
       </ol>
@@ -46,14 +46,19 @@ const CPS: Record<TextSpeed, number> = { slow: 28, normal: 55, fast: 120, instan
  * Reveals text over time, pausing at punctuation (engine/pages.ts, revealTimes).
  * Returns the number of characters shown, whether it is complete, and a skip function.
  */
-export function useTypewriter(text: string, speed: TextSpeed, reduced: boolean): [number, boolean, () => void] {
-  const instant = reduced || speed === 'instant';
+export function useTypewriter(text: string, speed: TextSpeed, reduced: boolean, paused = false): [number, boolean, () => void] {
+  const instant = !paused && (reduced || speed === 'instant');
   // The count belongs to one text: when the text changes, the old count is ignored at once,
   // so a new page never flashes in full before it starts typing.
   const [state, setState] = useState({ text, n: instant ? text.length : 0 });
-  const n = state.text === text ? state.n : instant ? text.length : 0;
+  // While paused (a scene card covers the court) nothing is shown yet; typing starts after.
+  const n = paused ? 0 : state.text === text ? state.n : instant ? text.length : 0;
   const timer = useRef<number | null>(null);
   useEffect(() => {
+    if (paused) {
+      setState({ text, n: 0 });
+      return;
+    }
     if (instant) {
       setState({ text, n: text.length });
       return;
@@ -73,8 +78,9 @@ export function useTypewriter(text: string, speed: TextSpeed, reduced: boolean):
     return () => {
       if (timer.current) cancelAnimationFrame(timer.current);
     };
-  }, [text, speed, instant]);
+  }, [text, speed, instant, paused]);
   const skip = () => {
+    if (paused) return;
     if (timer.current) cancelAnimationFrame(timer.current);
     setState({ text, n: text.length });
   };

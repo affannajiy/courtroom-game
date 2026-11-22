@@ -1,10 +1,17 @@
 # THE BENCH: Polish pass plan (v0.2)
 
-Status: steps 1 to 5 **built** (22 November 2026). Step 5 (layout) is waiting for review. Step 6 not started.
+Status: steps 1 to 5 **built** and approved (22 November 2026). Step 6 (the interactive hearing, C01 first) is **built** and waiting for review.
+
+Notes from the step 6 build:
+
+- **Legal check.** New ✅ rows from the Evidence Act and CPC reprints: L-029 (s.165 judge's questions), L-030 (s.141 to s.143 leading questions), L-031 (s.5 relevance), L-032 (s.151, s.152 improper questions), L-033 (CPC s.270 interpretation). The "descending into the arena" rule (L-034) stays ⚠: no Malaysian authority was confirmed by two sources, so bench questions are graded on relevance and usefulness only, not on neutrality.
+- **Contempt is not used.** The gallery scene is graded as court craft (warn first), with no legal claim.
+- **No save change.** The new mechanics store only results, pins and links, so `RUN_VERSION` stays 1. A C01 save from before this change may resume on the wrong line: start the case again.
+- **C01 now has about 17 player moments** before chambers (plea, interpreter, 2 tasks, 3 bench chances with a budget of 2, gallery, insurance, tender, 4 objections plus the alibi objection, prima facie, defence options).
 
 Notes from the step 5 build:
 
-- The dialogue box is a framed text box. The nameplate sits on its top edge, and the portrait stands on the box at the right. The nameplate is in the normal flow, so a long name that wraps on a phone pushes the text down instead of covering it.
+- The dialogue box is a framed text box. The nameplate sits on its top edge, and the portrait stands beside the box on the left, its top level with the box's frame on every screen size. The nameplate is in the normal flow, so a long name that wraps on a phone pushes the text down instead of covering it.
 - Each docket week is a printed cause list (numbered rows, a fictional court header, status as a stamp), not a grid of cards.
 - Hard 2 px edges on documents, panels and dialogs (`--radius-box`). Rounded corners stay on buttons. The side panel uses file tabs, and the bench-note fields are ruled notebook paper.
 - Icons were removed from the "What now?" and Bench Book headings.
@@ -168,9 +175,73 @@ Typical signs of a generated UI: the same rounded card everywhere, an icon on ev
 - **A pixel font for names and stamps only**, self-hosted under the SIL Open Font Licence (for example Silkscreen or Pixelify Sans), so the CSP stays `font-src 'self'`. Body text stays a readable system font.
 - **Fewer icons.** Keep Lucide icons on buttons where they help; remove them from headings.
 - **Square, hard edges** for the pixel parts (text box, nameplate, strip), and paper texture for the documents. Rounded corners only on buttons.
-- **The dialogue box is the star.** A framed box with the nameplate on its top edge, the portrait standing on the box, and nothing else competing with it.
+- **The dialogue box is the star.** A framed box with the nameplate on its top edge, the portrait standing beside the box, and nothing else competing with it.
 
 **Files.** `src/styles.css`, `src/screens/Menus.tsx` (docket as a cause list), `public/fonts/` (new), `ASSETS.md`, `CASE_SYSTEM.md` (writing checklist), case YAML (rewrites, one case at a time).
+
+---
+
+## 6. Interactive hearing (C01 first)
+
+**Playtest note (22 November 2026).** "It is one-sided. I hear the story in a line and the prosecution asks. The only things I do are the objection and the decisions."
+
+**The numbers agree.** C01 has 51 lines and only 5 moments where the player acts: the plea, 2 objections, the defence options and the prima facie ruling (then chambers and sentence). In 25 minutes that is one choice every 5 minutes. Pinning is optional, so the game never asks for it.
+
+**Target for C01:** a choice or an action about **every 1 to 2 minutes**, and every ruling changes what happens next on screen. Each mechanic below is something a real Magistrate does, so the player stays the judge and never becomes an investigator (decision 2).
+
+### 6.1 More rulings, with more than two buttons
+
+- Objections get **types**: hearsay, leading question in chief, speculation or opinion, a compound or confusing question, and an oppressive question. Each type has its own buttons. For example, a leading question can be *sustained*, *overruled*, or *sustained, rephrase*, and the TPR then asks the question again in a fair way.
+- **Exhibit tendering becomes a ruling.** The TPR tenders the police report. The player chooses *admit as P1*, *mark for identification only (ID)*, or *refuse*, and the defence may object. Today exhibits are admitted automatically.
+- C01 goes from 2 objections to about 5. At least one is a **trap where overruling is right** (an objection that sounds good but is wrong), so the player cannot just sustain everything.
+
+### 6.2 Bench questions (the judge's own question)
+
+- A Magistrate may ask a witness a question to clear up something (⚠ Evidence Act s.165, add to the register and check). At some lines a **"Bench question"** button appears with 2 or 3 possible questions.
+- Good questions clear up an unclear point ("How far were you from the exit lane?" when the answer was vague). Bad questions do counsel's job or attack the witness. Grading marks these as **descending into the arena**: the court stops being neutral.
+- There is a **budget** (for example 3 for the whole trial). Using none is fine. The witness answers in a new line that can be pinned.
+
+### 6.3 Running the room
+
+Short decisions that make the court feel alive, and that teach court control:
+
+- PW1 starts to answer in Tamil and the words get lost. *Call the interpreter* or *tell him to use English*.
+- The OKT's mother calls out from the gallery when PW1 points at the dock. *Warn the gallery*, *clear the gallery*, or *ignore it*.
+- Defence counsel asks PW1 the same question for the third time. *Stop counsel* or *allow it*.
+- Each one gets a reaction line, and the gallery or the witness remembers it later (for example, PW1 is calmer after you call the interpreter).
+
+### 6.4 Pinning the player must do
+
+- In the tutorial, the clerk (or a senior Magistrate in a short "chambers" note before the trial) tells the player **to pin a named line**, then **to link two pins** as a contradiction. The hearing waits until the player has done it. That teaches the notebook by doing it, not by reading a tip.
+- **Live contradiction flag.** When a witness says something that conflicts with an earlier pin or an exhibit, the player can press **"Note a conflict"** and pick the earlier line. A correct pick is a strong note in grading. A wrong pick costs nothing in Learning mode.
+- Counsel's closing submissions **name the player's own pins and rulings** ("Yang Arif struck out the hearsay, so nothing links my client to the car park except PW1").
+
+### 6.5 Rulings that visibly change the trial
+
+- A struck-out line goes grey with a STRUCK OUT stamp in the Court Record.
+- Wrong rulings have consequences in the hearing, not only in the debrief: admit the hearsay and the TPR leans on it in submissions. Exclude the police report and the defence cannot cross-examine PW1 on it (s.145, L-018), so that contradiction is lost.
+- Some witness lines change with the player's earlier choice (calmer or more confused).
+
+### 6.6 The C01 rewrite (writing checklist from section 5)
+
+Same plot, same hidden truth, same law. Rewritten so that:
+
+- PW1 has a quirk (he keeps a small notebook of plate numbers, but not that night) and code-switches.
+- PW2 the owner is angry and goes off topic about his insurance claim. That is a relevance objection.
+- The IO reads from her notes and gets one date wrong, then corrects herself.
+- One human moment: the OKT's mother in the gallery (6.3).
+- About 10 to 12 player moments in total.
+
+### Engine and data changes
+
+- `src/types/case.ts`: objection `kind`, `rephrase`, `accept`; decision `kind` (`ruling`, `bench`, `room`, `tender`) and `about`; a new `task` beat; `conflicts` on lines; `benchQuestions` on the case; a `bench` line stage. (Built as decision kinds instead of three new beat types, so the engine stayed small.)
+- `src/engine/run.ts` and `grade.ts`: new beats, the bench-question budget, a new grading line "neutrality" under procedure.
+- `src/screens/Court.tsx`: buttons for the new beats, the "Bench question" and "Note a conflict" controls, the struck-out stamp. One primary action per view still applies.
+- `scripts/validate.ts`: checks for the new beats (every option rated, every claim registered and verified).
+- `LEGAL_SOURCES.md`: new claims to verify before C01 ships again: Evidence Act s.165 (judge's questions), s.141 to s.143 (leading questions), s.151 and s.152 (improper and annoying questions), the right to an interpreter (CPC), and contempt in the face of the court for the gallery scene. Any claim that cannot be verified is cut from the script.
+- `CASE_SYSTEM.md`: document the new beats.
+
+**Check.** Unit tests for each new beat and for the budget. A full play of C01 on a 375 px screen and on desktop, with screenshots. Count the player moments (goal: 10 or more).
 
 ---
 
@@ -183,7 +254,8 @@ Typical signs of a generated UI: the same rounded card everywhere, an icon on ev
 | 3 | Page-by-page dialogue, pauses, key-word markup | Medium |
 | 4 | Pixel art: palette, ramps, eyes, blink and mouth | Medium to large |
 | 5 | Layout restyle (font, dialogue frame, docket as cause list) | Medium |
-| 6 | Script rewrite of C01 with the writing checklist, then the other cases | Large, one case at a time |
+| 6 | Interactive hearing + C01 rewrite (section 6) | Large |
+| 7 | Same treatment for C02, C03, P01, P05, one case at a time | Large |
 
 Steps 1 and 2 are fixes. Steps 3 to 6 are design changes, so each one stops for review with screenshots before the next one starts.
 

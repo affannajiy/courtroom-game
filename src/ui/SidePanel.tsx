@@ -1,20 +1,9 @@
 // The Court Record (CRT), the bench notebook (pins and links) and the evidence binder.
-// The record is always open, including in chambers (decision 7).
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+// They sit in a bar along the bottom of the court and chambers screens; each opens as a sheet.
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Ban, BookOpen, FileText, GitCompareArrows, Link2, Pin, PinOff, Search, ShieldCheck, Unlink, X } from 'lucide-react';
 import type { CaseFile } from '../types/case';
-import {
-  addLink,
-  castMember,
-  courtRecord,
-  exhibitStates,
-  lineById,
-  removeLink,
-  togglePin,
-  type Link,
-  type RecordEntry,
-  type Run,
-} from '../engine/run';
+import { addLink, castMember, courtRecord, exhibitStates, lineById, removeLink, togglePin, type Link, type RecordEntry, type Run } from '../engine/run';
 import { t } from '../i18n';
 import { GlossaryText } from './GlossaryText';
 import { Tip } from './Tip';
@@ -145,12 +134,23 @@ function RecordLine({
   const name = speakerName(c, l.speaker);
   const asker = l.q ? askerOf(c, e) : null;
   return (
-    <li id={`rec-${l.id}`} className={`rec ${e.struck ? 'rec--struck' : ''} ${glow ? 'rec--key' : ''} ${pinned ? 'rec--pinned' : ''} ${highlight ? 'rec--highlight' : ''}`}>
+    <li
+      id={`rec-${l.id}`}
+      className={`rec ${e.struck ? 'rec--struck' : ''} ${glow ? 'rec--key' : ''} ${pinned ? 'rec--pinned' : ''} ${highlight ? 'rec--highlight' : ''}`}
+    >
       <div className="rec-who">
         <strong>{name}</strong>
         {e.label && <span className="tag">{e.label}</span>}
         {e.struck && (
-          <Tip label={t('record.struck')} trigger={<span className="badge badge--struck"><Ban size={14} aria-hidden />{t('record.struck')}</span>}>
+          <Tip
+            label={t('record.struck')}
+            trigger={
+              <span className="badge badge--struck">
+                <Ban size={14} aria-hidden />
+                {t('record.struck')}
+              </span>
+            }
+          >
             {t('record.struckHelp')}
           </Tip>
         )}
@@ -167,9 +167,7 @@ function RecordLine({
           <GlossaryText text={l.q} />
         </p>
       )}
-      <p className={l.stage === 'narration' ? 'rec-text rec-text--narration' : 'rec-text'}>
-        {e.struck ? <del>{l.text}</del> : <GlossaryText text={l.text} />}
-      </p>
+      <p className={l.stage === 'narration' ? 'rec-text rec-text--narration' : 'rec-text'}>{e.struck ? <del>{l.text}</del> : <GlossaryText text={l.text} />}</p>
       {l.translation && !e.struck && <p className="rec-translation">{l.translation}</p>}
       {onPin && !e.struck && (
         <button
@@ -190,6 +188,7 @@ function RecordLine({
 /** Who asked a line's question: the calling side's counsel in chief and re-examination, the other side in cross. */
 export function askerOf(c: CaseFile, e: RecordEntry): string | null {
   const stage = e.line.stage;
+  if (stage === 'bench') return t('dialogue.bench');
   if (!stage || !['chief', 'cross', 'reexam'].includes(stage)) return null;
   const defenceWitness = e.label?.startsWith('DW') ?? false;
   const callingSide = defenceWitness ? 'defence' : 'prosecution';
@@ -371,43 +370,62 @@ export function BinderPanel({ c, run }: { c: CaseFile; run: Run }) {
 type Tab = 'record' | 'notebook' | 'binder';
 
 export function SidePanel({ c, run, onRun }: { c: CaseFile; run: Run; onRun: (f: (c: CaseFile, run: Run) => Run) => void }) {
-  const [tab, setTab] = useState<Tab>('record');
+  // A bar along the bottom of the screen. Each button opens its panel as a sheet above the bar;
+  // pressing the same button again, the close button or Escape puts it away.
+  const [tab, setTab] = useState<Tab | null>(null);
   const exhibits = exhibitStates(c, run).length;
+  const buttons = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
   const tabs: { id: Tab; label: string; icon: ReactNode }[] = [
-    { id: 'record', label: t('tab.record'), icon: <BookOpen size={16} aria-hidden /> },
-    { id: 'notebook', label: t('tab.notebook', { n: run.pins.length }), icon: <Pin size={16} aria-hidden /> },
-    { id: 'binder', label: t('tab.binder', { n: exhibits }), icon: <ShieldCheck size={16} aria-hidden /> },
+    { id: 'record', label: t('tab.record'), icon: <BookOpen size={18} aria-hidden /> },
+    { id: 'notebook', label: t('tab.notebook', { n: run.pins.length }), icon: <Pin size={18} aria-hidden /> },
+    { id: 'binder', label: t('tab.binder', { n: exhibits }), icon: <ShieldCheck size={18} aria-hidden /> },
   ];
-  const onKey = (e: KeyboardEvent, i: number) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]!;
-    setTab(next.id);
-    document.getElementById(`tab-${next.id}`)?.focus();
+  const close = () => {
+    const was = tab;
+    setTab(null);
+    if (was) buttons.current[was]?.focus();
   };
+  useEffect(() => {
+    if (!tab) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      // A dialog opened from inside the sheet handles its own Escape.
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('[aria-modal="true"], dialog[open]')) return;
+      setTab(null);
+      buttons.current[tab]?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tab]);
+  const current = tabs.find((x) => x.id === tab);
   return (
-    <aside className="side">
-      <div role="tablist" className="tabs" aria-label={t('record.title')}>
-        {tabs.map((x, i) => (
+    <aside className="dock" aria-label={t('record.title')}>
+      {current && (
+        <div id="dock-sheet" className="dock-sheet" role="region" aria-label={current.label}>
+          <button type="button" className="btn btn--small btn--ghost dock-close" onClick={close} aria-label={t('common.close')}>
+            <X size={16} aria-hidden /> {t('common.close')}
+          </button>
+          {tab === 'record' && <RecordPanel c={c} run={run} onRun={onRun} />}
+          {tab === 'notebook' && <NotebookPanel c={c} run={run} onRun={onRun} />}
+          {tab === 'binder' && <BinderPanel c={c} run={run} />}
+        </div>
+      )}
+      <div className="dock-bar">
+        {tabs.map((x) => (
           <button
             key={x.id}
+            ref={(el) => {
+              buttons.current[x.id] = el;
+            }}
             id={`tab-${x.id}`}
-            role="tab"
             type="button"
-            aria-selected={tab === x.id}
-            aria-controls={`panel-${x.id}`}
-            tabIndex={tab === x.id ? 0 : -1}
-            className="tab"
-            onClick={() => setTab(x.id)}
-            onKeyDown={(e) => onKey(e, i)}
+            className="dock-btn"
+            aria-expanded={tab === x.id}
+            aria-controls={tab === x.id ? 'dock-sheet' : undefined}
+            onClick={() => (tab === x.id ? close() : setTab(x.id))}
           >
-            {x.icon} {x.label}
+            {x.icon} <span>{x.label}</span>
           </button>
         ))}
-      </div>
-      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="tabpanel">
-        {tab === 'record' && <RecordPanel c={c} run={run} onRun={onRun} />}
-        {tab === 'notebook' && <NotebookPanel c={c} run={run} onRun={onRun} />}
-        {tab === 'binder' && <BinderPanel c={c} run={run} />}
       </div>
     </aside>
   );

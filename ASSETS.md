@@ -9,10 +9,19 @@ Every image, sound and font that ships with the game has a row here (DESIGN.md d
 | Evidence sketches | `src/ui/Exhibit.tsx` | Drawn at run time with Rough.js | Project's own drawings; Rough.js is MIT | Sketch style appears only inside evidence cards (decision 16b). |
 | Favicon (gavel) | `public/gavel.svg` | Drawn for this project | Project's own | |
 | Icons | `lucide-react` | Lucide contributors | ISC / MIT | |
-| Sounds: gavel, pin, paper, room tone | `src/audio/sfx.ts` | Synthesised with Web Audio at run time | Project's own | **Placeholders.** Replace with CC0 recordings from Freesound and list each one here (title, author, URL, CC0). Sound is off by default. |
+| Sounds and music (all channels) | `src/audio/` (`mixer.ts`, `sfx.ts`, `voices.ts`, `music.ts`) | Synthesised with Web Audio at run time | Project's own | **Placeholders.** Each one is replaced by a recording dropped into `src/assets/audio/` with the right name (see the README there). List each recording below before it ships. Sound is **on** by default. The browser starts it on the first click or key press. |
+| Scene-card sting | `src/audio/sfx.ts` (`sceneSting`) | Synthesised for this project | Project's own | An original two-hit sting. It does not copy any TV show's sound. |
 | Pixel font: Pixelify Sans 5.3.0 (Latin 400, 700) | `@fontsource/pixelify-sans`, imported in `src/main.tsx` | The Pixelify Sans Project Authors (github.com/eifetx/Pixelify-Sans) | SIL Open Font Licence 1.1 | Names, nameplates and stamps only. Bundled into `dist` and served from our own origin (`font-src 'self'`). Body text uses system fonts. |
 
 No AI-generated art is used.
+
+## Recorded sounds
+
+Fill in one row for each file in `src/assets/audio/`. Use only CC0 or CC BY sounds, or sounds under a licence that clearly allows use in a web game.
+
+| File | Title | Author | Source URL | Licence | Credit needed? |
+|---|---|---|---|---|---|
+| `sting-scene.mp3` | Law & Order "dun-dun" | Mike Post (NBC Universal) | Unknown (downloaded by the developer) | **Not cleared: copyrighted TV sound.** For local testing only. Replace with a CC0 or original sting before release. | n/a |
 
 ## Pixel palette
 

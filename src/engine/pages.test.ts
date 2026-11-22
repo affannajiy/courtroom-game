@@ -13,7 +13,7 @@ describe('dialogue pages', () => {
     const pages = paginate(long);
     expect(pages.length).toBeGreaterThan(1);
     for (const p of pages) expect(p.text.length).toBeLessThanOrEqual(PAGE_MAX);
-    expect(pages.map((p) => p.text).join(' ')).toBe(long);
+    expect(pages.map((p) => p.text).join(' ').toLowerCase()).toBe(long.toLowerCase());
     expect(pages[0]!.text.endsWith('.')).toBe(true);
   });
 
@@ -21,6 +21,12 @@ describe('dialogue pages', () => {
     const text = 'a'.repeat(120) + ' and then Yang Arif said nothing at all for a long while afterwards';
     const pages = paginate(text, 135, ['Yang Arif']);
     for (const p of pages) expect(p.text.endsWith('Yang') || p.text.startsWith('Arif')).toBe(false);
+  });
+
+  it('starts every page with a capital letter, except a deliberate "..." continuation', () => {
+    const pages = paginate('Faizal bin Azmi, you are charged, | you committed theft. | {{you}} ran. | ...and then he ran.');
+    expect(pages.map((p) => p.text)).toEqual(['Faizal bin Azmi, you are charged,', 'You committed theft.', 'You ran.', '...and then he ran.']);
+    expect(pages[2]!.emph).toEqual({ start: 0, end: 3 });
   });
 
   it('honours a forced page break and marks the key word', () => {

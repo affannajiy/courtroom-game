@@ -9,11 +9,14 @@ import {
   AGES,
   BEAT_TYPES,
   CATEGORIES,
+  DECISION_KINDS,
   EXHIBIT_KINDS,
+  CUES,
   EXPRESSIONS,
   FACIAL,
   HAIRS,
   HEADWEAR,
+  OBJECTION_KINDS,
   OUTFITS,
   PHASES,
   RATINGS,
@@ -343,6 +346,8 @@ export function validateCase(
     if (!Number.isInteger(c[k]) || (c[k] as number) < 1) r.error([k], `“${k}” must be a whole number of 1 or more.`);
   }
   oneOf(r, c, 'fixedMode', ['learning', 'standard', 'challenge'] as const, [], true);
+  if (c.benchQuestions !== undefined && (!Number.isInteger(c.benchQuestions) || (c.benchQuestions as number) < 0))
+    r.error(['benchQuestions'], '“benchQuestions” must be a whole number of 0 or more.');
   str(r, c, 'summary', []);
 
   // --- Case file
@@ -495,10 +500,18 @@ export function validateCase(
           str(r, b, 'q', p, true);
           str(r, b, 'translation', p, true);
           str(r, b, 'tip', p, true);
-          oneOf(r, b, 'stage', ['chief', 'cross', 'reexam', 'plea', 'submission', 'court', 'narration', 'application'] as const, p, true);
+          oneOf(r, b, 'stage', ['chief', 'cross', 'reexam', 'bench', 'plea', 'submission', 'court', 'narration', 'application'] as const, p, true);
           oneOf(r, b, 'mood', EXPRESSIONS, p, true);
+          oneOf(r, b, 'cue', CUES, p, true);
           if (b.exhibit !== undefined) {
             if (!isStr(b.exhibit) || !exhibitIds.has(b.exhibit)) r.error([...p, 'exhibit'], `Exhibit “${String(b.exhibit)}” is not in the exhibit list.`);
+          }
+          if (b.conflicts !== undefined) {
+            strList(r, b, 'conflicts', p).forEach((ref, k) => {
+              const info = lineInfo.get(ref);
+              if (!info) r.error([...p, 'conflicts', k], `“${ref}” is not an earlier line.`);
+              else if (!info.evidence) r.error([...p, 'conflicts', k], `“${ref}” is not evidence, so it cannot be noted as a conflict.`);
+            });
           }
           if (b.refs !== undefined) {
             strList(r, b, 'refs', p).forEach((ref, k) => {
@@ -517,7 +530,14 @@ export function validateCase(
         case 'objection': {
           speakerOk('by');
           str(r, b, 'text', p);
-          oneOf(r, b, 'correct', ['sustain', 'overrule'] as const, p);
+          oneOf(r, b, 'kind', OBJECTION_KINDS, p, true);
+          const rulings = b.rephrase === true ? ['sustain', 'rephrase', 'overrule'] : ['sustain', 'overrule'];
+          if (b.rephrase !== undefined && typeof b.rephrase !== 'boolean') r.error([...p, 'rephrase'], '“rephrase” must be true or false.');
+          oneOf(r, b, 'correct', rulings as ('sustain' | 'rephrase' | 'overrule')[], p);
+          if (b.accept !== undefined)
+            strList(r, b, 'accept', p).forEach((a, k) => {
+              if (!rulings.includes(a) || a === b.correct) r.error([...p, 'accept', k], `“${a}” is not another possible ruling here (${rulings.join(', ')}).`);
+            });
           if (b.strikes !== undefined && (!isStr(b.strikes) || !lineInfo.has(b.strikes)))
             r.error([...p, 'strikes'], `“${String(b.strikes)}” is not an earlier line that could be struck out.`);
           if (!isArr(b.claims) || b.claims.length === 0) r.error([...p, 'claims'], 'Every objection must cite the rule it relies on (a register ID).');
@@ -526,14 +546,21 @@ export function validateCase(
           else {
             str(r, b.feedback, 'sustain', [...p, 'feedback']);
             str(r, b.feedback, 'overrule', [...p, 'feedback']);
+            if (b.rephrase === true) str(r, b.feedback, 'rephrase', [...p, 'feedback']);
           }
-          beatKinds.set(bid, { type, values: new Set(['sustain', 'overrule']), index: i });
+          beatKinds.set(bid, { type, values: new Set(rulings), index: i });
           break;
         }
         case 'decision': {
           str(r, b, 'prompt', p);
           oneOf(r, b, 'category', CATEGORIES, p);
-          if (!isArr(b.claims) || b.claims.length === 0) r.error([...p, 'claims'], 'Every decision must cite the rule it tests (a register ID).');
+          const dkind = oneOf(r, b, 'kind', DECISION_KINDS, p, true) ?? 'ruling';
+          if (b.about !== undefined) speakerOk('about');
+          if (dkind === 'bench' && !(Number.isInteger(c.benchQuestions) && (c.benchQuestions as number) > 0))
+            r.error([...p, 'kind'], 'A bench question needs “benchQuestions” of 1 or more at the top of the case.');
+          // Court-control moments teach court craft, not a rule of law, so they may cite nothing.
+          if (dkind !== 'room' && (!isArr(b.claims) || b.claims.length === 0)) r.error([...p, 'claims'], 'Every decision must cite the rule it tests (a register ID).');
+          if (dkind === 'room' && b.claims === undefined) b.claims = [];
           cite(b.claims, [...p, 'claims']);
           if (!isArr(b.options) || b.options.length < 2) {
             r.error([...p, 'options'], 'A decision needs at least two options.');
@@ -541,6 +568,7 @@ export function validateCase(
           }
           const values = uniqueIds(r, b.options, [...p, 'options'], 'options');
           let best = 0;
+          let passes = 0;
           b.options.forEach((o, k) => {
             const op: PathKey[] = [...p, 'options', k];
             if (!isObj(o)) return r.error(op, 'Each option needs an id, label, rating and feedback.');
@@ -552,7 +580,9 @@ export function validateCase(
             oneOf(r, o, 'goto', ['sentencing', 'end'] as const, op, true);
             oneOf(r, o, 'verdict', ['guilty', 'not_guilty'] as const, op, true);
             oneOf(r, o, 'outcome', ['adverse', 'favourable'] as const, op, true);
+            if (o.pass === true) passes++;
           });
+          if (dkind === 'bench' && passes !== 1) r.error([...p, 'options'], 'A bench question needs exactly one “pass: true” option (no question).');
           if (best === 0) r.error([...p, 'options'], 'At least one option must be rated “best”.');
           beatKinds.set(bid, { type, values, index: i });
           break;
@@ -562,6 +592,25 @@ export function validateCase(
           else usedExhibits.add(b.exhibit);
           oneOf(r, b, 'status', ['id', 'admitted', 'excluded'] as const, p);
           break;
+        case 'task': {
+          speakerOk('by');
+          str(r, b, 'text', p);
+          str(r, b, 'done', p);
+          const todo = oneOf(r, b, 'do', ['pin', 'link'] as const, p);
+          const earlier = (field: string): void =>
+            strList(r, b, field, p).forEach((lid, k) => {
+              const info = lineInfo.get(lid);
+              if (!info) r.error([...p, field, k], `“${lid}” is not an earlier line.`);
+              else if (info.noise) r.error([...p, field, k], `“${lid}” is a Challenge-only noise line.`);
+            });
+          if (todo === 'pin') earlier('lines');
+          if (todo === 'link') {
+            earlier('a');
+            earlier('b');
+            oneOf(r, b, 'link', ['contradiction', 'corroboration'] as const, p);
+          }
+          break;
+        }
         case 'prima_facie':
           beatKinds.set(bid, { type, values: new Set(['call_defence', 'acquit']), index: i });
           break;

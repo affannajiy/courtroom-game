@@ -7,7 +7,7 @@ import { FINDINGS, MODES } from '../types/case';
 import { RUN_VERSION, type Run, type RunCore } from '../engine/run';
 import type { MessageKey } from '../i18n';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const SAVE_FORMAT = 'the-bench-save';
 const STORAGE_KEY = 'the-bench/save';
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
@@ -15,11 +15,17 @@ export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 export type TextSpeed = 'slow' | 'normal' | 'fast' | 'instant';
 export type MotionPref = 'system' | 'on' | 'off';
 
+/** Volume channels. Master scales all the others. */
+export const AUDIO_CHANNELS = ['master', 'music', 'ambience', 'voices', 'effects', 'stings', 'ui'] as const;
+export type AudioChannel = (typeof AUDIO_CHANNELS)[number];
+
 export interface Settings {
   defaultMode: Mode;
   textSpeed: TextSpeed;
   sound: boolean;
-  volume: number;
+  volumes: Record<AudioChannel, number>;
+  /** Full-screen title cards between stages of the hearing. */
+  sceneCards: boolean;
   motion: MotionPref;
 }
 
@@ -43,8 +49,9 @@ export interface Save {
 export const DEFAULT_SETTINGS: Settings = {
   defaultMode: 'standard',
   textSpeed: 'normal',
-  sound: false,
-  volume: 0.6,
+  sound: true,
+  volumes: { master: 0.8, music: 0.5, ambience: 0.6, voices: 0.7, effects: 0.8, stings: 0.8, ui: 0.6 },
+  sceneCards: true,
   motion: 'system',
 };
 
@@ -56,13 +63,21 @@ export function emptySave(settings: Settings = DEFAULT_SETTINGS): Save {
     started: false,
     records: {},
     benchbook: [],
-    settings: { ...settings },
+    settings: { ...settings, volumes: { ...settings.volumes } },
     active: null,
   };
 }
 
 /** Migrations from older save versions. Key = the version being upgraded from. */
-const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, unknown>> = {};
+const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, unknown>> = {
+  // v1 → v2: one volume became a mixer, and sound is now on by default.
+  1: (s) => {
+    const old = (isObj(s.settings) ? s.settings : {}) as Record<string, unknown>;
+    const { volume, ...rest } = old;
+    const master = typeof volume === 'number' && volume >= 0 && volume <= 1 ? volume : DEFAULT_SETTINGS.volumes.master;
+    return { ...s, settings: { ...rest, sound: true, volumes: { ...DEFAULT_SETTINGS.volumes, master }, sceneCards: true } };
+  },
+};
 
 export class SaveError extends Error {
   reason: MessageKey;
@@ -80,13 +95,17 @@ const onlyKeys = (o: Record<string, unknown>, keys: string[]) => Object.keys(o).
 function validSettings(v: unknown): v is Settings {
   return (
     isObj(v) &&
-    onlyKeys(v, ['defaultMode', 'textSpeed', 'sound', 'volume', 'motion']) &&
+    onlyKeys(v, ['defaultMode', 'textSpeed', 'sound', 'volumes', 'sceneCards', 'motion']) &&
     MODES.includes(v.defaultMode as Mode) &&
     ['slow', 'normal', 'fast', 'instant'].includes(v.textSpeed as string) &&
     typeof v.sound === 'boolean' &&
-    typeof v.volume === 'number' &&
-    v.volume >= 0 &&
-    v.volume <= 1 &&
+    typeof v.sceneCards === 'boolean' &&
+    isObj(v.volumes) &&
+    onlyKeys(v.volumes, [...AUDIO_CHANNELS]) &&
+    AUDIO_CHANNELS.every((k) => {
+      const n = (v.volumes as Record<string, unknown>)[k];
+      return typeof n === 'number' && n >= 0 && n <= 1;
+    }) &&
     ['system', 'on', 'off'].includes(v.motion as string)
   );
 }

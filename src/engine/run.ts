@@ -12,6 +12,8 @@ import type {
   Mode,
   ObjectionBeat,
   Phase,
+  Ruling,
+  TaskBeat,
 } from '../types/case';
 
 export const RUN_VERSION = 1;
@@ -108,8 +110,29 @@ export function replayFrom(run: Run, from: 'prima_facie' | 'chambers'): Run | nu
 
 // ---------- Visibility and derived state
 
-export function isVisible(_c: CaseFile, run: RunCore, beat: Beat): boolean {
+/** Bench questions asked before script position `before` (a "pass" answer does not count). */
+export function benchUsed(c: CaseFile, run: RunCore, before = c.script.length): number {
+  let n = 0;
+  for (let i = 0; i < Math.min(before, c.script.length); i++) {
+    const b = c.script[i]!;
+    if (b.type !== 'decision' || b.kind !== 'bench') continue;
+    const res = run.results[b.id];
+    const o = res === undefined ? undefined : b.options.find((x) => x.id === res);
+    if (o && !o.pass) n++;
+  }
+  return n;
+}
+
+export function benchLeft(c: CaseFile, run: RunCore, before = c.script.length): number {
+  return Math.max(0, (c.benchQuestions ?? 0) - benchUsed(c, run, before));
+}
+
+export function isVisible(c: CaseFile, run: RunCore, beat: Beat): boolean {
   if (beat.type === 'line' && beat.noise && run.mode !== 'challenge') return false;
+  if (beat.type === 'decision' && beat.kind === 'bench' && run.results[beat.id] === undefined) {
+    const at = c.script.indexOf(beat);
+    if (benchLeft(c, run, at < 0 ? c.script.length : at) === 0) return false;
+  }
   if (beat.type === 'sentencing' && run.verdict !== 'guilty') return false;
   if (beat.type === 'chambers' && run.verdict !== null) return false;
   if (beat.when) {
@@ -169,7 +192,7 @@ export function isEvidenceLine(c: CaseFile, line: LineBeat): boolean {
 export function struckLines(c: CaseFile, run: RunCore): Set<string> {
   const out = new Set<string>();
   for (const b of c.script) {
-    if (b.type === 'objection' && b.strikes && run.results[b.id] === 'sustain') out.add(b.strikes);
+    if (b.type === 'objection' && b.strikes && (run.results[b.id] === 'sustain' || run.results[b.id] === 'rephrase')) out.add(b.strikes);
   }
   return out;
 }
@@ -256,11 +279,15 @@ export function currentWitness(c: CaseFile, run: RunCore): string | null {
 
 // ---------- Rulings and decisions
 
-export function rule(c: CaseFile, run: Run, ruling: 'sustain' | 'overrule'): Run {
+export function rulingsFor(beat: ObjectionBeat): Ruling[] {
+  return beat.rephrase ? ['sustain', 'rephrase', 'overrule'] : ['sustain', 'overrule'];
+}
+
+export function rule(c: CaseFile, run: Run, ruling: Ruling): Run {
   const beat = currentBeat(c, run);
-  if (!beat || beat.type !== 'objection') return run;
+  if (!beat || beat.type !== 'objection' || !rulingsFor(beat).includes(ruling)) return run;
   let next: Run = { ...run, results: { ...run.results, [beat.id]: ruling } };
-  if (ruling === 'sustain' && beat.strikes) next = dropLine(next, beat.strikes);
+  if (ruling !== 'overrule' && beat.strikes) next = dropLine(next, beat.strikes);
   return advance(c, next);
 }
 
@@ -326,6 +353,44 @@ export function addLink(run: Run, a: string, b: string, type: Link['type']): Run
 
 export function removeLink(run: Run, id: string): Run {
   return { ...run, links: run.links.filter((l) => l.id !== id) };
+}
+
+/** "Note a conflict": pins both lines (if they can be pinned) and links them as a contradiction. */
+export function noteConflict(c: CaseFile, run: Run, lineId: string, withId: string): Run {
+  if (lineId === withId || !canPin(c, run, lineId) || !canPin(c, run, withId)) return run;
+  let next = run;
+  for (const id of [withId, lineId]) if (!next.pins.some((p) => p.lineId === id)) next = { ...next, pins: [...next.pins, { lineId: id }] };
+  return addLink(next, withId, lineId, 'contradiction');
+}
+
+/** Is a conflict between these two lines one the case expects (on either line's `conflicts`)? */
+export function isExpectedConflict(c: CaseFile, a: string, b: string): boolean {
+  return !!(lineById(c, a)?.conflicts?.includes(b) || lineById(c, b)?.conflicts?.includes(a));
+}
+
+// ---------- Tutorial tasks
+
+export function taskDone(run: RunCore, task: TaskBeat): boolean {
+  if (task.do === 'pin') return (task.lines ?? []).every((id) => run.pins.some((p) => p.lineId === id));
+  const a = task.a ?? [];
+  const b = task.b ?? [];
+  return run.links.some(
+    (l) => (!task.link || l.type === task.link) && ((a.includes(l.a) && b.includes(l.b)) || (a.includes(l.b) && b.includes(l.a))),
+  );
+}
+
+/** The task panel's own button: pins both lines if needed and links them as the task asks. */
+export function linkForTask(c: CaseFile, run: Run, a: string, b: string, type: Link['type']): Run {
+  if (a === b || !canPin(c, run, a) || !canPin(c, run, b)) return run;
+  let next = run;
+  for (const id of [a, b]) if (!next.pins.some((p) => p.lineId === id)) next = { ...next, pins: [...next.pins, { lineId: id }] };
+  return addLink(next, a, b, type);
+}
+
+export function completeTask(c: CaseFile, run: Run): Run {
+  const beat = currentBeat(c, run);
+  if (!beat || beat.type !== 'task' || !taskDone(run, beat)) return run;
+  return advance(c, run);
 }
 
 // ---------- Prima facie

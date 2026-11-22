@@ -1,11 +1,12 @@
 // App-wide state: the save (autosaved on every change), navigation, and settings.
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type Context, type ReactNode } from 'react';
 import { CASES, getCase } from '../data';
 import type { CaseFile, Mode } from '../types/case';
 import { createRun, replayFrom, type Run } from '../engine/run';
 import { gradeRun } from '../engine/grade';
 import { emptySave, loadFromStorage, writeToStorage, type Save, type Settings } from '../save/store';
 import { sfx } from '../audio/sfx';
+import { resetSceneCards } from '../ui/SceneCard';
 
 export type Screen =
   | { name: 'title' }
@@ -36,7 +37,10 @@ interface GameApi {
   beginCareer: () => void;
 }
 
-const GameContext = createContext<GameApi | null>(null);
+// Keep one context object across dev hot reloads. Without this, editing any module this file
+// imports makes a new context, the running provider no longer matches, and the screen goes blank.
+const GameContext: Context<GameApi | null> = import.meta.hot?.data.gameContext ?? createContext<GameApi | null>(null);
+if (import.meta.hot) import.meta.hot.data.gameContext = GameContext;
 
 function useSystemReducedMotion(): boolean {
   const query = '(prefers-reduced-motion: reduce)';
@@ -68,8 +72,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [save]);
 
   useEffect(() => {
-    sfx.configure(save.settings.sound, save.settings.volume);
-  }, [save.settings.sound, save.settings.volume]);
+    sfx.configure(save.settings.sound, save.settings.volumes);
+  }, [save.settings.sound, save.settings.volumes]);
+
+  // Music and room sound follow the screen.
+  useEffect(() => {
+    const n = screen.name;
+    sfx.scene(n === 'court' ? 'court' : n === 'chambers' ? 'chambers' : n === 'debrief' ? 'appeal' : 'menu');
+  }, [screen.name]);
 
   useEffect(() => {
     document.documentElement.dataset.motion = reducedMotion ? 'reduce' : 'full';
@@ -95,10 +105,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const startCase = useCallback((caseId: string, mode: Mode) => {
     const c = getCase(caseId);
     if (!c) return;
+    resetSceneCards();
     setSave((s) => ({ ...s, started: true, active: createRun(c, mode) }));
   }, []);
 
   const replay = useCallback((from: 'prima_facie' | 'chambers') => {
+    resetSceneCards();
     setSave((s) => {
       if (!s.active) return s;
       const next = replayFrom(s.active, from);

@@ -52,17 +52,18 @@ export function gradeRun(c: CaseFile, run: Run): Grade {
     if (res === undefined || !isVisible(c, run, b)) continue;
     if (b.type === 'decision') {
       const o = b.options.find((x) => x.id === res);
-      if (!o) continue;
+      if (!o || o.pass) continue;
       items.push({ category: b.category, rating: o.rating, text: o.feedback, fatal: o.fatal, ref: { beat: b.id } });
       if (b.final && c.kind === 'remand') outcomeRating = o.rating;
       if (o.verdict === 'guilty' && o.goto === 'sentencing') via = 'plea';
     }
     if (b.type === 'objection') {
-      const right = res === b.correct;
+      const rating: Rating = res === b.correct ? 'best' : (b.accept ?? []).includes(res as never) ? 'good' : 'wrong';
+      const text = res === 'rephrase' ? (b.feedback.rephrase ?? b.feedback.sustain) : res === 'sustain' ? b.feedback.sustain : b.feedback.overrule;
       items.push({
         category: 'evidence',
-        rating: right ? 'best' : 'wrong',
-        text: res === 'sustain' ? b.feedback.sustain : b.feedback.overrule,
+        rating,
+        text,
         ref: { beat: b.id, line: b.strikes },
       });
     }

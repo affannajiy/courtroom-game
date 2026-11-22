@@ -60,3 +60,15 @@
   title: Good-behaviour bonds
   plain: "After a conviction, the court may release the offender on a good-behaviour bond instead of sentencing at once. Where the charge is proved, it may even do so without recording a conviction: dismiss after a caution, or a bond of up to 3 years, with compensation of up to RM50."
   claims: [L-010]
+- id: bb_leading
+  title: Leading and improper questions
+  plain: "A leading question suggests the answer the asker wants. If the other side objects, it may not be asked in examination-in-chief or re-examination, unless it is about introductory or undisputed matters, which the court must allow. In cross-examination it is allowed. Whatever the stage, the court must forbid a question meant to insult or annoy, or one that is needlessly offensive in form."
+  claims: [L-030, L-032]
+- id: bb_bench_questions
+  title: The judge's own questions
+  plain: "The judge may ask any witness any question, in any form, at any time, to discover or obtain proper proof of relevant facts, and the parties cannot object. A good bench question clears up a relevant fact that was left vague. The judgment must still rest only on relevant facts that are properly proved."
+  claims: [L-029, L-031]
+- id: bb_interpretation
+  title: Evidence in another language
+  plain: "When a witness gives evidence in a language the accused does not understand, it must be interpreted to him in open court in a language he does understand. The court interpreter (jurubahasa) does this."
+  claims: [L-033]
