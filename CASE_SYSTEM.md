@@ -159,7 +159,7 @@ Legal TV loves ambushes. Real Malaysian procedure mostly forbids them, so each t
 |---|---|---|
 | Surprise witness | application to call an additional witness / late document | rule on whether to allow it, given fairness to the other side and an adjournment |
 | Witness recants on the stand | witness departs from police statement | allow the s.155 impeachment? then weigh which version to believe |
-| Gotcha cross-examination | defence puts the earlier police report to the witness | pin the contradiction, link it |
+| Gotcha cross-examination | defence puts the earlier police report to the witness | Compare… the two statements and classify the discrepancy |
 | Shocking new evidence | CCTV appears without a certificate | admissibility ruling: was "ordinary use" proved, by certificate or orally? (s.90A, L-013) |
 | Coerced confession | defence challenges voluntariness | run a **trial within a trial**, admit or exclude |
 | Missing key witness | the prosecution doesn't call an obvious witness | consider an **adverse inference (Evidence Act s.114(g))** ⚠ |
@@ -185,7 +185,7 @@ Generated lines can carry an **objection hook**. The opposing lawyer objects and
 | Bad character | a past conviction is raised | Evidence Act rules on character ⚠ s.54 |
 | Badgering | repetitive aggressive cross-examination | judge's duty to protect the witness |
 
-Each ruling **changes the record**. A sustained objection strikes the line, so it can't be pinned.
+Each ruling **changes the record**. A sustained objection strikes the line, so it can't be compared or relied on.
 
 ---
 
@@ -317,31 +317,89 @@ A decision's `kind` sets how it is framed in court. `about` names the person who
 - The answer is a line with `stage: bench` and `when: [{ beat: <bench id>, is: <option> }]`. It shows as "Asked by the court".
 - Do not grade a question as "descending into the arena" until L-034 has a confirmed Malaysian authority.
 
+### Objections: `reply` and `reasons` (hearing redesign, v0.3)
+
+```yaml
+- type: objection
+  ...
+  reply: { by: tpr_siti, text: "Yang Arif, it only explains how the IO came to suspect the OKT." }
+  reasons:
+    - { id: truth, label: "The IO repeats an absent neighbour's words, offered as true", rating: best, feedback: "..." }
+    - { id: police, label: "Statements to the police are never evidence", rating: poor, feedback: "..." }
+```
+
+- `reply` is the other side's answer, heard before the ruling. It must come from someone other than the objector.
+- `reasons` (2 or more, at least one `best`) are what the judge says the ruling rests on. The player picks a ruling and a reason together. Each is graded on its own, so a right ruling for a wrong reason gets mixed feedback. Every reason's feedback must stay inside the objection's cited claims.
+
+### Statement Challenges (`challenges:`)
+
+The player presses **Compare…** on a testimony line and picks an earlier line or an exhibit. If the pair is an authored challenge, a panel asks what kind of discrepancy it is and what the court does. Anything else says "no discrepancy the court needs to deal with" and records nothing.
+
+```yaml
+challenges:
+  - id: ch_face
+    a: [pw1_face_statement, pw2_report_guard, P1]   # earlier lines, or exhibit ids
+    b: [pw1_sure_now, pw1_reexam_sure]             # later lines: Compare… is raised on one of these
+    issue: "The morning after, PW1 gave no description of the face. ..."   # neutral
+    labels: { material: best, unresolved: good, explained: poor, minor: wrong }
+    labelFeedback: { material: "...", unresolved: "...", explained: "...", minor: "..." }
+    responses:
+      - { id: note, label: "Note it for the judgment", rating: best, feedback: "..." }
+      - { id: invite_tpr, label: "Invite the TPR to deal with it", rating: good, feedback: "...", reaction: { by: tpr_siti, text: "I will." } }
+  - id: ch_date
+    expected: false        # a slip the judge may pass over: not raising it is not marked as missed
+```
+
+- Rate all four labels. Several can be good: the labels are reasoning aids, not legal conclusions, so they carry no claim.
+- Not every discrepancy is material. Include at least one that is minor or explained, so the player learns that.
+- A `reaction` is shown in the room. It is not evidence and never goes into the record.
+- A line can depend on how a challenge was dealt with: `when: [{ beat: ch_face, is: invite_tpr }]`. It shows only if the challenge was raised before that line.
+- A challenge the player could have raised but did not is graded as missed, unless `expected: false`.
+- Struck lines and refused exhibits can never be compared.
+- Cases without `challenges` keep the legacy `conflicts` field on lines: Compare… notes an expected conflict, graded against `reasoning.links` (contradictions only).
+
 ### Tasks (tutorial only)
 
 ```yaml
 - type: task
-  id: task_pin
+  id: task_compare
   by: clerk
-  do: pin                # pin | link
-  lines: [pw1_distance, pw1_glimpse]
-  # for link: a: [...], b: [...], link: contradiction
-  text: "(A note from the clerk.) Pin what goes to identity."
-  done: "Both lines are in your notebook."
+  do: compare
+  challenge: ch_face
+  text: "(A folded note from the clerk.) ..."
+  done: "Noted. It goes with you to chambers."
 ```
 
-The hearing waits until the task is done. Use tasks to teach the notebook by doing, in the tutorial only.
+The hearing waits until the challenge has been raised. The task panel offers a "Compare these two" button with the pair already chosen. Put the task after both sides of the challenge have been heard.
 
-### `conflicts` on a line
+### Judicial Comparison (`comparison:` and the `comparison` beat)
 
-`conflicts: [earlier_line_id]` marks a line as contradicting an earlier one. Every evidence line has a **Note a conflict** button. Picking a listed line pins both and links them as a contradiction. In Learning mode a wrong pick is explained and nothing is linked. In other modes any pick is linked, and grading uses `reasoning.links` as before.
+After closing submissions, a `- { type: comparison, id: comparison }` beat shows four short lists: not in dispute, in dispute, and what each side says the evidence shows. It never says who is right. Each point is `{ text, refs?, when? }`. Use `when` so a point a side may no longer make (for example, struck hearsay) drops out.
+
+### Bench Notes fields
+
+- `test:` on a slot is the legal test in plain words, shown at the top of that issue.
+- Bench Notes is used at prima facie (credible evidence: yes or no) and in chambers (evidence relied on, reasons, finding). The player picks evidence straight from the record: only unstruck evidence lines can be picked.
+
+### Exhibit fields for the binder
+
+`tenderedBy` (cast id), `source` (where it comes from), `relatesTo` (slot ids, shown as "may relate to"), `concern` (a reliability point, in neutral words). The status (ID, admitted, refused) comes from the hearing, never from the YAML.
+
+### Debrief card (`lesson:`)
+
+```yaml
+lesson:
+  mattered: ["...", "..."]
+  alternative: "Other outcomes that were legally open on this record."
+  takeaway: "One sentence."
+```
 
 ## The room and the record (story pass, 2026-11-22)
 
 A real court's notes of evidence are flat: each witness gets a heading and the oath, then question and answer, examination by examination. The game keeps two layers, and the gap between them is where the player feels the people in the room.
 
 - **The Court Record is the notes of evidence.** It groups lines under the stage of the hearing, then under each witness (`PW1 · name`, with the `oath` heading from the `call` beat), then under the examination: in chief, cross, re-examination, or questions from the court. Answers show as `Q:` / `A:`.
-- **The courtroom is everything the record leaves out.** A `narrator` line with `evidence: false` plays in the dialogue under "In the courtroom", but it stays out of the record and cannot be pinned. Write it from the bench: only what the judge can see or hear. A narrator line that is evidence (observed demeanour, for example) stays in the record.
+- **The courtroom is everything the record leaves out.** A `narrator` line with `evidence: false` plays in the dialogue under "In the courtroom", but it stays out of the record and cannot be relied on. Write it from the bench: only what the judge can see or hear. A narrator line that is evidence (observed demeanour, for example) stays in the record.
 - **Swearing in.** Give every `call` an `oath`, e.g. `"Security guard. Affirmed."`. Add one short beat as the witness takes the box: the oath itself, or one detail about them.
 - **Aftermath.** End every outcome with one to three lines. Use the built-in condition `{ beat: verdict, is: guilty | not_guilty }`, which works however the verdict was reached (plea, prima facie or chambers). Put not-guilty lines before the sentencing `phase` beat, and guilty lines after the `sentencing` beat. A line after sentence can also depend on the sentence passed: `{ beat: sentence, is: <option id> }`.
 - **Keep it short.** One thread per case that pays off at the end, such as the bag of kuih in C01 or the rubber band in C03.

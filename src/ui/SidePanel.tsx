@@ -1,9 +1,9 @@
-// The Court Record (CRT), the bench notebook (pins and links) and the evidence binder.
-// They sit in a bar along the bottom of the court and chambers screens; each opens as a sheet.
+// The Court Record (CRT) and the evidence binder. They sit in a bar along the bottom of the
+// court and chambers screens; each opens as a sheet, so the hearing keeps the screen.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Ban, BookOpen, FileText, GitCompareArrows, Link2, Pin, PinOff, Search, ShieldCheck, Unlink, X } from 'lucide-react';
-import type { CaseFile } from '../types/case';
-import { addLink, castMember, courtRecord, exhibitStates, isRoomOnly, lineById, removeLink, togglePin, type Link, type RecordEntry, type Run } from '../engine/run';
+import { Ban, BookOpen, FileText, Search, ShieldCheck, X } from 'lucide-react';
+import type { CaseFile, Exhibit } from '../types/case';
+import { castMember, courtRecord, exhibitStates, isRoomOnly, lineById, type ExhibitState, type RecordEntry, type Run } from '../engine/run';
 import { t } from '../i18n';
 import { GlossaryText } from './GlossaryText';
 import { Tip } from './Tip';
@@ -23,28 +23,16 @@ export function shortText(c: CaseFile, lineId: string, max = 90): string {
   return s.length > max ? `${s.slice(0, max - 1)}…` : s;
 }
 
-function LinkBadge({ type }: { type: Link['type'] }) {
-  return (
-    <span className={`badge badge--${type}`}>
-      {type === 'contradiction' ? <GitCompareArrows size={14} aria-hidden /> : <Link2 size={14} aria-hidden />}
-      {t(`notebook.${type}`)}
-    </span>
-  );
-}
-
 interface RecordProps {
   c: CaseFile;
   run: Run;
-  onRun?: (f: (c: CaseFile, run: Run) => Run) => void;
   highlight?: string | null;
-  readOnly?: boolean;
 }
 
-export function RecordPanel({ c, run, onRun, highlight, readOnly }: RecordProps) {
+export function RecordPanel({ c, run, highlight }: RecordProps) {
   const [q, setQ] = useState('');
   // The record holds what a court writes down. Scene-setting narration stays in the courtroom.
   const entries = courtRecord(c, run).filter((e) => !isRoomOnly(c, e.line));
-  const pinned = new Set(run.pins.map((p) => p.lineId));
   const listRef = useRef<HTMLOListElement>(null);
   const learning = run.mode === 'learning';
 
@@ -93,22 +81,7 @@ export function RecordPanel({ c, run, onRun, highlight, readOnly }: RecordProps)
         <ol className="record-list" ref={listRef}>
           {shown.flatMap((e, i) => [
             <RecordHeads key={`h-${e.line.id}`} c={c} e={e} prev={shown[i - 1]} />,
-            <RecordLine
-              key={e.line.id}
-              c={c}
-              e={e}
-              pinned={pinned.has(e.line.id)}
-              glow={learning && !!e.line.key && !e.struck}
-              highlight={highlight === e.line.id}
-              onPin={
-                readOnly || !onRun
-                  ? undefined
-                  : () => {
-                      sfx.pin();
-                      onRun((cc, r) => togglePin(cc, r, e.line.id));
-                    }
-              }
-            />,
+            <RecordLine key={e.line.id} c={c} e={e} glow={learning && !!e.line.key && !e.struck} highlight={highlight === e.line.id} />,
           ])}
         </ol>
       )}
@@ -151,28 +124,14 @@ function examBy(c: CaseFile, sec: RecordEntry['section'], exam: 'chief' | 'cross
   return c.cast.find((m) => m.station === side)?.name ?? '';
 }
 
-function RecordLine({
-  c,
-  e,
-  pinned,
-  glow,
-  highlight,
-  onPin,
-}: {
-  c: CaseFile;
-  e: RecordEntry;
-  pinned: boolean;
-  glow: boolean;
-  highlight: boolean;
-  onPin?: () => void;
-}) {
+function RecordLine({ c, e, glow, highlight }: { c: CaseFile; e: RecordEntry; glow: boolean; highlight: boolean }) {
   const l = e.line;
   const name = speakerName(c, l.speaker);
   const asker = l.q ? askerOf(c, e) : null;
   return (
     <li
       id={`rec-${l.id}`}
-      className={`rec ${e.struck ? 'rec--struck' : ''} ${glow ? 'rec--key' : ''} ${pinned ? 'rec--pinned' : ''} ${highlight ? 'rec--highlight' : ''}`}
+      className={`rec ${e.struck ? 'rec--struck' : ''} ${glow ? 'rec--key' : ''} ${highlight ? 'rec--highlight' : ''}`}
     >
       <div className="rec-who">
         <strong>{name}</strong>
@@ -212,18 +171,6 @@ function RecordLine({
         {e.struck ? <del>{l.text}</del> : <GlossaryText text={l.text} />}
       </p>
       {l.translation && !e.struck && <p className="rec-translation">{l.translation}</p>}
-      {onPin && !e.struck && (
-        <button
-          type="button"
-          className={`pin-btn ${pinned ? 'pin-btn--on' : ''}`}
-          aria-pressed={pinned}
-          aria-label={pinned ? t('record.unpinLabel', { text: shortText(c, l.id, 60) }) : t('record.pinLabel', { text: shortText(c, l.id, 60) })}
-          onClick={onPin}
-        >
-          {pinned ? <PinOff size={16} aria-hidden /> : <Pin size={16} aria-hidden />}
-          <span>{pinned ? t('record.unpin') : t('record.pin')}</span>
-        </button>
-      )}
     </li>
   );
 }
@@ -237,124 +184,6 @@ export function askerOf(c: CaseFile, e: RecordEntry): string | null {
   const callingSide = defenceWitness ? 'defence' : 'prosecution';
   const side = stage === 'cross' ? (callingSide === 'defence' ? 'prosecution' : 'defence') : callingSide;
   return c.cast.find((m) => m.station === side)?.name ?? null;
-}
-
-export function NotebookPanel({ c, run, onRun }: { c: CaseFile; run: Run; onRun: (f: (c: CaseFile, run: Run) => Run) => void }) {
-  const [linkFrom, setLinkFrom] = useState<string | null>(null);
-  const [linkTo, setLinkTo] = useState<string | null>(null);
-  const [status, setStatus] = useState('');
-  const order = new Map(c.script.map((b, i) => [b.id, i]));
-  const pins = [...run.pins].sort((a, b) => (order.get(a.lineId) ?? 0) - (order.get(b.lineId) ?? 0));
-
-  const finish = (type: Link['type']) => {
-    if (linkFrom && linkTo) {
-      onRun((_c, r) => addLink(r, linkFrom, linkTo, type));
-      setStatus(t('notebook.linked', { kind: t(`notebook.${type}`) }));
-      sfx.pin();
-    }
-    setLinkFrom(null);
-    setLinkTo(null);
-  };
-
-  return (
-    <section className="notebook" aria-labelledby="nb-h">
-      <div className="panel-head">
-        <h2 id="nb-h">{t('notebook.title')}</h2>
-      </div>
-      <p className="sr-only" role="status">
-        {status}
-      </p>
-      {pins.length === 0 ? (
-        <p className="empty">{t('notebook.empty')}</p>
-      ) : (
-        <ul className="pin-list">
-          {pins.map((p) => {
-            const l = lineById(c, p.lineId);
-            if (!l) return null;
-            const isFrom = linkFrom === p.lineId;
-            return (
-              <li key={p.lineId} className={`pin-card ${isFrom ? 'pin-card--from' : ''}`}>
-                <p className="pin-who">
-                  <Pin size={14} aria-hidden /> {speakerName(c, l.speaker)}
-                </p>
-                <p className="pin-text">{shortText(c, p.lineId, 140)}</p>
-                <div className="pin-actions">
-                  {linkFrom && !isFrom ? (
-                    <button type="button" className="btn btn--small" onClick={() => setLinkTo(p.lineId)}>
-                      <Link2 size={14} aria-hidden /> {t('notebook.linkTarget')}
-                    </button>
-                  ) : isFrom ? (
-                    <button type="button" className="btn btn--small btn--ghost" onClick={() => setLinkFrom(null)}>
-                      {t('notebook.linkCancel')}
-                    </button>
-                  ) : (
-                    <button type="button" className="btn btn--small btn--ghost" onClick={() => setLinkFrom(p.lineId)} disabled={pins.length < 2}>
-                      <Link2 size={14} aria-hidden /> {t('notebook.linkWith')}
-                    </button>
-                  )}
-                  <button type="button" className="btn btn--small btn--ghost" onClick={() => onRun((cc, r) => togglePin(cc, r, p.lineId))}>
-                    <PinOff size={14} aria-hidden /> {t('record.unpin')}
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {linkFrom && !linkTo && <p className="hint">{t('notebook.linkPick')}</p>}
-      {linkFrom && linkTo && (
-        <Dialog
-          title={t('notebook.linkKind')}
-          onClose={() => {
-            setLinkTo(null);
-            setLinkFrom(null);
-          }}
-          actions={
-            <>
-              <button type="button" className="btn" onClick={() => finish('contradiction')} data-autofocus>
-                <GitCompareArrows size={16} aria-hidden /> {t('notebook.contradiction')}
-              </button>
-              <button type="button" className="btn" onClick={() => finish('corroboration')}>
-                <Link2 size={16} aria-hidden /> {t('notebook.corroboration')}
-              </button>
-              <button
-                type="button"
-                className="btn btn--ghost"
-                onClick={() => {
-                  setLinkTo(null);
-                  setLinkFrom(null);
-                }}
-              >
-                {t('common.cancel')}
-              </button>
-            </>
-          }
-        >
-          <ul className="link-preview">
-            <li>“{shortText(c, linkFrom, 160)}”</li>
-            <li>“{shortText(c, linkTo, 160)}”</li>
-          </ul>
-        </Dialog>
-      )}
-      <h3>{t('notebook.links')}</h3>
-      {run.links.length === 0 ? (
-        <p className="empty">{t('notebook.noLinks')}</p>
-      ) : (
-        <ul className="link-list">
-          {run.links.map((l) => (
-            <li key={l.id} className="link-card">
-              <LinkBadge type={l.type} />
-              <p>“{shortText(c, l.a, 70)}”</p>
-              <p>“{shortText(c, l.b, 70)}”</p>
-              <button type="button" className="btn btn--small btn--ghost" onClick={() => onRun((_c, r) => removeLink(r, l.id))}>
-                <Unlink size={14} aria-hidden /> {t('notebook.removeLink')}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
 }
 
 export function BinderPanel({ c, run }: { c: CaseFile; run: Run }) {
@@ -398,11 +227,12 @@ export function BinderPanel({ c, run }: { c: CaseFile; run: Run }) {
           title={`${openExhibit.id}`}
           onClose={() => setOpen(null)}
           actions={
-            <button type="button" className="btn" onClick={() => setOpen(null)} data-autofocus>
+            <button type="button" className="btn" onClick={() => setOpen(null)}>
               {t('binder.close')}
             </button>
           }
         >
+          <ExhibitFacts c={c} x={openExhibit} state={openState} />
           <ExhibitDoc exhibit={openExhibit} status={openState.status} />
         </Dialog>
       )}
@@ -410,9 +240,46 @@ export function BinderPanel({ c, run }: { c: CaseFile; run: Run }) {
   );
 }
 
-type Tab = 'record' | 'notebook' | 'binder';
+/** What a judge needs to know about an exhibit before relying on it: who tendered it, where it came from, and its status. */
+function ExhibitFacts({ c, x, state }: { c: CaseFile; x: Exhibit; state: ExhibitState }) {
+  const slots = (x.relatesTo ?? []).map((id) => c.slots.find((s) => s.id === id)?.label ?? id);
+  return (
+    <dl className="exhibit-facts">
+      <div>
+        <dt>{t('binder.status')}</dt>
+        <dd>{t(`binder.statusText.${state.status}`)}</dd>
+      </div>
+      {x.tenderedBy && (
+        <div>
+          <dt>{t('binder.tenderedBy')}</dt>
+          <dd>{speakerName(c, x.tenderedBy)}</dd>
+        </div>
+      )}
+      {x.source && (
+        <div>
+          <dt>{t('binder.source')}</dt>
+          <dd>{x.source}</dd>
+        </div>
+      )}
+      {x.concern && (
+        <div>
+          <dt>{t('binder.concern')}</dt>
+          <dd>{x.concern}</dd>
+        </div>
+      )}
+      {slots.length > 0 && (
+        <div>
+          <dt>{t('binder.relatesTo')}</dt>
+          <dd>{slots.join('; ')}</dd>
+        </div>
+      )}
+    </dl>
+  );
+}
 
-export function SidePanel({ c, run, onRun }: { c: CaseFile; run: Run; onRun: (f: (c: CaseFile, run: Run) => Run) => void }) {
+type Tab = 'record' | 'binder';
+
+export function SidePanel({ c, run }: { c: CaseFile; run: Run }) {
   // A bar along the bottom of the screen. Each button opens its panel as a sheet above the bar;
   // pressing the same button again, the close button or Escape puts it away.
   const [tab, setTab] = useState<Tab | null>(null);
@@ -420,7 +287,6 @@ export function SidePanel({ c, run, onRun }: { c: CaseFile; run: Run; onRun: (f:
   const buttons = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
   const tabs: { id: Tab; label: string; icon: ReactNode }[] = [
     { id: 'record', label: t('tab.record'), icon: <BookOpen size={18} aria-hidden /> },
-    { id: 'notebook', label: t('tab.notebook', { n: run.pins.length }), icon: <Pin size={18} aria-hidden /> },
     { id: 'binder', label: t('tab.binder', { n: exhibits }), icon: <ShieldCheck size={18} aria-hidden /> },
   ];
   const close = () => {
@@ -447,8 +313,7 @@ export function SidePanel({ c, run, onRun }: { c: CaseFile; run: Run; onRun: (f:
           <button type="button" className="btn btn--small btn--ghost dock-close" onClick={close} aria-label={t('common.close')}>
             <X size={16} aria-hidden /> {t('common.close')}
           </button>
-          {tab === 'record' && <RecordPanel c={c} run={run} onRun={onRun} />}
-          {tab === 'notebook' && <NotebookPanel c={c} run={run} onRun={onRun} />}
+          {tab === 'record' && <RecordPanel c={c} run={run} />}
           {tab === 'binder' && <BinderPanel c={c} run={run} />}
         </div>
       )}

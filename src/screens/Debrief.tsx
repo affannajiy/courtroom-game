@@ -2,14 +2,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BookMarked, CheckCircle2, CircleSlash, Eye, HelpCircle, RotateCcw, XCircle } from 'lucide-react';
 import { useGame } from '../app/game';
-import { gradeRun, type GradeItem } from '../engine/grade';
+import { gradeRun, type Grade, type GradeItem } from '../engine/grade';
 import { buildAppeal } from '../engine/appeal';
-import { t } from '../i18n';
+import { t, type MessageKey } from '../i18n';
 import { benchCard } from '../data';
 import { RecordPanel } from '../ui/SidePanel';
 import { Dialog } from '../ui/Dialog';
 import { SceneCard } from '../ui/SceneCard';
-import type { CaseFile, Category } from '../types/case';
+import type { CaseFile, Category, Rating } from '../types/case';
 import type { Run } from '../engine/run';
 
 const CATS: Category[] = ['procedure', 'evidence', 'law', 'consistency', 'sentence'];
@@ -71,6 +71,8 @@ export function DebriefScreen() {
         <p className="judgment-order">{appeal.order}</p>
         <p className="judgment-sign">{t('debrief.signed')}</p>
       </article>
+
+      <DebriefCard c={c} run={run} grade={grade} />
 
       <section className="panel" aria-labelledby="scores-h">
         <h2 id="scores-h">{t('debrief.scores')}</h2>
@@ -173,10 +175,104 @@ export function DebriefScreen() {
             </button>
           }
         >
-          <RecordPanel c={c} run={run} highlight={recordFor || null} readOnly />
+          <RecordPanel c={c} run={run} highlight={recordFor || null} />
         </Dialog>
       )}
     </main>
+  );
+}
+
+const supported = (r: Rating | undefined) => r === 'best' || r === 'good';
+
+/** The plain debrief: what you decided, which findings the record supports, what mattered, and what else was open. */
+function DebriefCard({ c, run, grade }: { c: CaseFile; run: Run; grade: Grade }) {
+  const rm = c.reasoning;
+  const via: MessageKey =
+    grade.via === 'trial'
+      ? grade.verdict === 'guilty'
+        ? 'debrief.card.viaTrialGuilty'
+        : 'debrief.card.viaTrialAcquit'
+      : grade.via === 'prima_facie'
+        ? 'debrief.card.viaPf'
+        : grade.via === 'plea'
+          ? 'debrief.card.viaPlea'
+          : 'debrief.card.viaOrder';
+  const findings =
+    grade.via === 'trial'
+      ? c.slots.map((s) => {
+          const j = run.judgment[s.id];
+          const f = j?.finding ?? null;
+          const ok = f ? supported(rm.slots[s.id]?.findings[f]) : false;
+          // A sound finding of "proved" with no evidence relied on is only half a reason.
+          const bare = ok && (f === 'proved' || f === 'applies') && (j?.pins.length ?? 0) === 0;
+          return { id: s.id, label: s.label, said: f ? t(`finding.${f}`) : '—', ok, bare };
+        })
+      : grade.via === 'prima_facie'
+        ? c.slots
+            .filter((s) => s.kind === 'ingredient')
+            .map((s) => {
+              const v = run.pf[s.id]?.credible ?? null;
+              const exp = rm.slots[s.id]?.pf ?? 'either';
+              return { id: s.id, label: s.label, said: v ? t(v === 'yes' ? 'pf.yes' : 'pf.no') : '—', ok: v !== null && (exp === 'either' || exp === v), bare: false };
+            })
+        : [];
+  const reachedEvidence = grade.via === 'trial' || grade.via === 'prima_facie';
+  const challenges = reachedEvidence ? (c.challenges ?? []) : [];
+  return (
+    <section className="panel debrief-card" aria-labelledby="card-h">
+      <h2 id="card-h">{t('debrief.card.title')}</h2>
+      <h3>{t('debrief.card.decided')}</h3>
+      <p>{t(via)}</p>
+      {findings.length > 0 && (
+        <>
+          <h3>{t('debrief.card.findings')}</h3>
+          <ul className="card-findings">
+            {findings.map((f) => (
+              <li key={f.id}>
+                <span className={`badge ${f.bare ? 'badge--muted' : f.ok ? 'badge--up' : 'badge--down'}`}>
+                  {f.bare ? <HelpCircle size={14} aria-hidden /> : f.ok ? <CheckCircle2 size={14} aria-hidden /> : <XCircle size={14} aria-hidden />}
+                  {t(f.bare ? 'debrief.card.bare' : f.ok ? 'debrief.card.supported' : 'debrief.card.unsupported')}
+                </span>{' '}
+                <strong>{f.label}:</strong> {f.said}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {challenges.length > 0 && (
+        <>
+          <h3>{t('debrief.card.noted')}</h3>
+          <ul className="card-findings">
+            {challenges.map((ch) => {
+              const raised = run.challenges[ch.id];
+              if (!raised && ch.expected === false) return null;
+              return (
+                <li key={ch.id}>
+                  <span className={`badge ${raised && supported(ch.labels[raised.label]) ? 'badge--up' : 'badge--muted'}`}>
+                    {raised ? t(`challenge.label.${raised.label}`) : t('debrief.card.notRaised')}
+                  </span>{' '}
+                  {ch.issue}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+      {c.lesson && (
+        <>
+          <h3>{t('debrief.card.mattered')}</h3>
+          <ul>
+            {c.lesson.mattered.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+          <h3>{t('debrief.card.alternative')}</h3>
+          <p>{c.lesson.alternative}</p>
+          <h3>{t('debrief.card.takeaway')}</h3>
+          <p className="takeaway">{c.lesson.takeaway}</p>
+        </>
+      )}
+    </section>
   );
 }
 

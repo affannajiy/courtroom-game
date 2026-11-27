@@ -2567,3 +2567,243 @@ label.choice {
     background: none;
   }
 }
+
+/* ---------- Hearing redesign (v0.3): Compare…, Statement Challenge, Judicial Comparison, Bench Notes, debrief card */
+.statement-count {
+  margin-left: auto;
+  font-size: var(--text-s);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.compare-now {
+  font-family: var(--font-doc);
+  border-left: 3px solid var(--line);
+  padding-left: 10px;
+}
+.challenge-pair {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 700px) {
+  .challenge-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.challenge-side {
+  padding: 10px 12px;
+}
+.challenge-side p {
+  margin: 0 0 6px;
+}
+.challenge-issue {
+  font-weight: 600;
+  margin: 12px 0;
+}
+.challenge-part {
+  margin-top: 12px;
+}
+.objection-context {
+  border-left: 3px solid var(--line);
+  padding-left: 10px;
+}
+.objection-reply {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.objection-rule fieldset {
+  margin-top: 12px;
+}
+.comparison h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.comparison-block {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  margin-top: 12px;
+}
+.comparison-block h3 {
+  font-size: var(--text-m);
+  margin: 0 0 6px;
+}
+.comparison-block ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.comparison-block li + li {
+  margin-top: 4px;
+}
+.comparison-sides {
+  display: grid;
+  gap: 0 24px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 700px) {
+  .comparison-sides {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.exhibit-facts {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.exhibit-facts div {
+  display: grid;
+  gap: 2px;
+}
+.exhibit-facts dt {
+  font-size: var(--text-s);
+  color: var(--muted);
+}
+.exhibit-facts dd {
+  margin: 0;
+}
+.bench-notes .steps {
+  margin-bottom: 16px;
+}
+.step-done {
+  margin-left: 6px;
+  color: var(--ok);
+  display: inline-flex;
+  vertical-align: -2px;
+}
+.notes-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .notes-grid {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+}
+.notes-main {
+  min-width: 0;
+}
+.notes-rail {
+  border-left: 3px solid var(--line);
+  padding: 4px 0 4px 14px;
+  font-size: var(--text-s);
+}
+.notes-rail h3 {
+  font-size: var(--text-s);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin: 12px 0 4px;
+}
+.notes-rail section:first-child h3 {
+  margin-top: 0;
+}
+.notes-rail ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.notes-rail li + li {
+  margin-top: 4px;
+}
+.issue-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 0;
+}
+.issue-part {
+  margin-top: 16px;
+}
+.issue-part > h3 {
+  font-size: var(--text-m);
+  margin: 0 0 8px;
+}
+.relied {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+  display: grid;
+  gap: 6px;
+}
+.relied li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  border: 1px solid var(--paper-line);
+  border-radius: var(--radius-box);
+}
+.pick-group {
+  margin: 0 0 12px;
+}
+.pick-group legend {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.pick-q {
+  display: block;
+  font-size: var(--text-s);
+  color: var(--muted);
+}
+.check--key {
+  background: var(--key);
+  color: var(--key-ink);
+}
+.judgment-draft {
+  padding: 16px 20px;
+  font-family: var(--font-doc);
+}
+.judgment-draft h3 {
+  margin-top: 0;
+}
+.judgment-draft h4 {
+  margin: 14px 0 4px;
+  font-family: var(--font-ui);
+  font-size: var(--text-s);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.draft-finding p {
+  margin: 4px 0;
+}
+.draft-finding ul {
+  margin: 0 0 4px;
+}
+.debrief-card h3 {
+  font-size: var(--text-m);
+  margin: 16px 0 6px;
+}
+.card-findings {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.takeaway {
+  font-weight: 600;
+  border-left: 3px solid var(--accent);
+  padding-left: 10px;
+}
+.pick-translation {
+  display: block;
+  font-size: var(--text-s);
+  color: var(--muted);
+  font-style: italic;
+}
+@media (max-width: 560px) {
+  .bench-notes .steps {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .bench-notes .step {
+    white-space: nowrap;
+  }
+}

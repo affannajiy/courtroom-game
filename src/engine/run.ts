@@ -5,6 +5,9 @@
 import type {
   Beat,
   CaseFile,
+  Challenge,
+  ChallengeLabel,
+  Condition,
   CastMember,
   DecisionBeat,
   FindingId,
@@ -16,12 +19,10 @@ import type {
   TaskBeat,
 } from '../types/case';
 
-export const RUN_VERSION = 1;
+// v2 (hearing redesign): no global pins; Statement Challenges and ruling reasons are stored.
+export const RUN_VERSION = 2;
 
-export interface Pin {
-  lineId: string;
-}
-
+/** Legacy conflict note, for cases that have no authored `challenges` yet. */
 export interface Link {
   id: string;
   a: string;
@@ -29,12 +30,26 @@ export interface Link {
   type: 'contradiction' | 'corroboration';
 }
 
+/** A Statement Challenge the judge raised: the pair compared, where, and how it was dealt with. */
+export interface RaisedChallenge {
+  /** The earlier line or exhibit. */
+  a: string;
+  /** The later line the challenge was raised on. */
+  b: string;
+  /** Script position when it was raised. Lines that depend on it only show after this point. */
+  at: number;
+  label: ChallengeLabel;
+  response: string;
+}
+
 export interface PfSlot {
   credible: 'yes' | 'no' | null;
+  /** Evidence lines relied on (chosen in Bench Notes). */
   pins: string[];
 }
 
 export interface SlotJudgment {
+  /** Evidence lines relied on for this issue (chosen in Bench Notes). */
   pins: string[];
   answers: Record<string, string[]>;
   notes: Record<string, string>;
@@ -56,7 +71,10 @@ export interface RunCore {
   cursor: number;
   /** beat id -> result (decision option id, sustain/overrule, call_defence/acquit, guilty/not_guilty). */
   results: Record<string, string>;
-  pins: Pin[];
+  /** objection id -> the reason id the judge gave with the ruling. */
+  reasons: Record<string, string>;
+  /** challenge id -> how it was raised and dealt with. */
+  challenges: Record<string, RaisedChallenge>;
   links: Link[];
   pf: Record<string, PfSlot>;
   judgment: Record<string, SlotJudgment>;
@@ -81,7 +99,8 @@ export function createRun(c: CaseFile, mode: Mode): Run {
     mode: c.fixedMode ?? mode,
     cursor: 0,
     results: {},
-    pins: [],
+    reasons: {},
+    challenges: {},
     links: [],
     pf: Object.fromEntries(c.slots.filter((s) => s.kind === 'ingredient').map((s) => [s.id, { credible: null, pins: [] }])),
     judgment: Object.fromEntries(c.slots.map((s) => [s.id, { pins: [], answers: {}, notes: {}, finding: null }])),
@@ -130,6 +149,27 @@ export function benchLeft(c: CaseFile, run: RunCore, before = c.script.length): 
 /** Condition id that reads the verdict, whichever beat produced it. */
 export const VERDICT_BEAT = 'verdict';
 
+export function challengeById(c: CaseFile, id: string): Challenge | undefined {
+  return c.challenges?.find((x) => x.id === id);
+}
+
+/** Do these conditions hold for something at script position `at`? */
+export function condsHold(c: CaseFile, run: RunCore, when: Condition[] | undefined, at: number): boolean {
+  for (const cond of when ?? []) {
+    const allowed = Array.isArray(cond.is) ? cond.is : [cond.is];
+    if (challengeById(c, cond.beat)) {
+      // A challenge counts only for what comes after the point where it was raised.
+      const raised = run.challenges[cond.beat];
+      if (!raised || raised.at >= at || !allowed.includes(raised.response)) return false;
+      continue;
+    }
+    // 'verdict' is a built-in condition: the verdict however it was reached (plea, prima facie or chambers).
+    const got = cond.beat === VERDICT_BEAT ? (run.verdict ?? undefined) : run.results[cond.beat];
+    if (got === undefined || !allowed.includes(got)) return false;
+  }
+  return true;
+}
+
 export function isVisible(c: CaseFile, run: RunCore, beat: Beat): boolean {
   if (beat.type === 'line' && beat.noise && run.mode !== 'challenge') return false;
   if (beat.type === 'decision' && beat.kind === 'bench' && run.results[beat.id] === undefined) {
@@ -139,12 +179,8 @@ export function isVisible(c: CaseFile, run: RunCore, beat: Beat): boolean {
   if (beat.type === 'sentencing' && run.verdict !== 'guilty') return false;
   if (beat.type === 'chambers' && run.verdict !== null) return false;
   if (beat.when) {
-    for (const cond of beat.when) {
-      // 'verdict' is a built-in condition: the verdict however it was reached (plea, prima facie or chambers).
-      const got = cond.beat === VERDICT_BEAT ? (run.verdict ?? undefined) : run.results[cond.beat];
-      const allowed = Array.isArray(cond.is) ? cond.is : [cond.is];
-      if (got === undefined || !allowed.includes(got)) return false;
-    }
+    const at = c.script.indexOf(beat);
+    return condsHold(c, run, beat.when, at < 0 ? c.script.length : at);
   }
   return true;
 }
@@ -315,10 +351,13 @@ export function rulingsFor(beat: ObjectionBeat): Ruling[] {
   return beat.rephrase ? ['sustain', 'rephrase', 'overrule'] : ['sustain', 'overrule'];
 }
 
-export function rule(c: CaseFile, run: Run, ruling: Ruling): Run {
+/** Rule on the current objection. When the objection offers reasons, one must be given. */
+export function rule(c: CaseFile, run: Run, ruling: Ruling, reasonId?: string): Run {
   const beat = currentBeat(c, run);
   if (!beat || beat.type !== 'objection' || !rulingsFor(beat).includes(ruling)) return run;
+  if (beat.reasons?.length && !beat.reasons.some((r) => r.id === reasonId)) return run;
   let next: Run = { ...run, results: { ...run.results, [beat.id]: ruling } };
+  if (reasonId && beat.reasons?.length) next = { ...next, reasons: { ...next.reasons, [beat.id]: reasonId } };
   if (ruling !== 'overrule' && beat.strikes) next = dropLine(next, beat.strikes);
   return advance(c, next);
 }
@@ -330,7 +369,6 @@ function dropLine(run: Run, lineId: string): Run {
   const pf = Object.fromEntries(Object.entries(run.pf).map(([k, v]) => [k, { ...v, pins: v.pins.filter((p) => p !== lineId) }]));
   return {
     ...run,
-    pins: run.pins.filter((p) => p.lineId !== lineId),
     links: run.links.filter((l) => l.a !== lineId && l.b !== lineId),
     judgment,
     pf,
@@ -361,62 +399,60 @@ export function objectionBeat(c: CaseFile, id: string): ObjectionBeat | undefine
   return b && b.type === 'objection' ? b : undefined;
 }
 
-// ---------- Pins and links
+// ---------- Statement Challenges (and the legacy conflict note)
 
-export function canPin(c: CaseFile, run: RunCore, lineId: string): boolean {
-  if (struckLines(c, run).has(lineId)) return false;
-  return courtRecord(c, run).some((e) => e.line.id === lineId);
+/** Something a statement can be compared with: an earlier evidence line, or an exhibit before the court. */
+export type CompareTarget = { kind: 'line'; id: string } | { kind: 'exhibit'; id: string };
+
+/** Exhibits not excluded, then earlier unstruck evidence lines, newest first. */
+export function compareTargets(c: CaseFile, run: RunCore, lineId: string): CompareTarget[] {
+  const lines: CompareTarget[] = courtRecord(c, run)
+    .filter((e) => e.evidence && !e.struck && e.line.id !== lineId && !isRoomOnly(c, e.line))
+    .map((e) => ({ kind: 'line', id: e.line.id }));
+  const exhibits: CompareTarget[] = exhibitStates(c, run)
+    .filter((x) => x.status !== 'excluded')
+    .map((x) => ({ kind: 'exhibit', id: x.id }));
+  return [...exhibits, ...lines.reverse()];
 }
 
-export function togglePin(c: CaseFile, run: Run, lineId: string): Run {
-  if (run.pins.some((p) => p.lineId === lineId)) return dropLine(run, lineId);
-  if (!canPin(c, run, lineId)) return run;
-  return { ...run, pins: [...run.pins, { lineId }] };
+/** The authored challenge for this pair, either way round. */
+export function findChallenge(c: CaseFile, x: string, y: string): Challenge | undefined {
+  return c.challenges?.find((ch) => (ch.a.includes(x) && ch.b.includes(y)) || (ch.a.includes(y) && ch.b.includes(x)));
 }
 
-export function addLink(run: Run, a: string, b: string, type: Link['type']): Run {
-  if (a === b) return run;
-  const pinned = new Set(run.pins.map((p) => p.lineId));
-  if (!pinned.has(a) || !pinned.has(b)) return run;
-  const exists = run.links.some((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a));
-  if (exists) return { ...run, links: run.links.map((l) => ((l.a === a && l.b === b) || (l.a === b && l.b === a) ? { ...l, type } : l)) };
-  return { ...run, links: [...run.links, { id: `${a}~${b}`, a, b, type }] };
+function canCite(c: CaseFile, run: RunCore, id: string): boolean {
+  if (c.exhibits.some((x) => x.id === id)) return exhibitStates(c, run).some((x) => x.id === id && x.status !== 'excluded');
+  if (struckLines(c, run).has(id)) return false;
+  return courtRecord(c, run).some((e) => e.line.id === id && e.evidence);
 }
 
-export function removeLink(run: Run, id: string): Run {
-  return { ...run, links: run.links.filter((l) => l.id !== id) };
+/** Record how the judge dealt with an authored challenge. Raised once; both sides must be in the record. */
+export function raiseChallenge(c: CaseFile, run: Run, id: string, x: string, y: string, label: ChallengeLabel, response: string): Run {
+  const ch = challengeById(c, id);
+  if (!ch || run.challenges[id] || findChallenge(c, x, y) !== ch) return run;
+  if (!canCite(c, run, x) || !canCite(c, run, y)) return run;
+  if (!ch.responses.some((r) => r.id === response) || !(label in ch.labels)) return run;
+  const a = ch.a.includes(x) ? x : y;
+  const b = a === x ? y : x;
+  return { ...run, challenges: { ...run.challenges, [id]: { a, b, at: run.cursor, label, response } } };
 }
 
-/** "Note a conflict": pins both lines (if they can be pinned) and links them as a contradiction. */
-export function noteConflict(c: CaseFile, run: Run, lineId: string, withId: string): Run {
-  if (lineId === withId || !canPin(c, run, lineId) || !canPin(c, run, withId)) return run;
-  let next = run;
-  for (const id of [withId, lineId]) if (!next.pins.some((p) => p.lineId === id)) next = { ...next, pins: [...next.pins, { lineId: id }] };
-  return addLink(next, withId, lineId, 'contradiction');
-}
-
-/** Is a conflict between these two lines one the case expects (on either line's `conflicts`)? */
+/** Legacy cases: is a conflict between these two lines one the case expects (on either line's `conflicts`)? */
 export function isExpectedConflict(c: CaseFile, a: string, b: string): boolean {
   return !!(lineById(c, a)?.conflicts?.includes(b) || lineById(c, b)?.conflicts?.includes(a));
+}
+
+/** Legacy cases: note an expected conflict between two evidence lines. Anything else is not recorded. */
+export function noteConflict(c: CaseFile, run: Run, lineId: string, withId: string): Run {
+  if (lineId === withId || !isExpectedConflict(c, lineId, withId) || !canCite(c, run, lineId) || !canCite(c, run, withId)) return run;
+  if (run.links.some((l) => (l.a === withId && l.b === lineId) || (l.a === lineId && l.b === withId))) return run;
+  return { ...run, links: [...run.links, { id: `${withId}~${lineId}`, a: withId, b: lineId, type: 'contradiction' }] };
 }
 
 // ---------- Tutorial tasks
 
 export function taskDone(run: RunCore, task: TaskBeat): boolean {
-  if (task.do === 'pin') return (task.lines ?? []).every((id) => run.pins.some((p) => p.lineId === id));
-  const a = task.a ?? [];
-  const b = task.b ?? [];
-  return run.links.some(
-    (l) => (!task.link || l.type === task.link) && ((a.includes(l.a) && b.includes(l.b)) || (a.includes(l.b) && b.includes(l.a))),
-  );
-}
-
-/** The task panel's own button: pins both lines if needed and links them as the task asks. */
-export function linkForTask(c: CaseFile, run: Run, a: string, b: string, type: Link['type']): Run {
-  if (a === b || !canPin(c, run, a) || !canPin(c, run, b)) return run;
-  let next = run;
-  for (const id of [a, b]) if (!next.pins.some((p) => p.lineId === id)) next = { ...next, pins: [...next.pins, { lineId: id }] };
-  return addLink(next, a, b, type);
+  return !!run.challenges[task.challenge];
 }
 
 export function completeTask(c: CaseFile, run: Run): Run {
@@ -459,9 +495,9 @@ export function recordPf(c: CaseFile, run: Run, decision: 'call_defence' | 'acqu
 
 // ---------- Judgment builder
 
-/** Only pinned, unstruck evidence lines can go on the board. */
+/** Only unstruck evidence lines already in the record can be relied on. */
 export function attachable(c: CaseFile, run: RunCore, lineId: string): boolean {
-  if (!run.pins.some((p) => p.lineId === lineId)) return false;
+  if (!courtRecord(c, run).some((e) => e.line.id === lineId)) return false;
   const line = lineById(c, lineId);
   if (!line || !isEvidenceLine(c, line)) return false;
   return !struckLines(c, run).has(lineId);
@@ -471,6 +507,11 @@ function updateSlot(run: Run, slotId: string, f: (s: SlotJudgment) => SlotJudgme
   const slot = run.judgment[slotId];
   if (!slot) return run;
   return { ...run, judgment: { ...run.judgment, [slotId]: f(slot) } };
+}
+
+/** The evidence lines a judge may rely on in Bench Notes, in record order. */
+export function usableEvidence(c: CaseFile, run: RunCore): RecordEntry[] {
+  return courtRecord(c, run).filter((e) => e.evidence && !e.struck && !isRoomOnly(c, e.line));
 }
 
 export function attachPin(c: CaseFile, run: Run, slotId: string, lineId: string): Run {

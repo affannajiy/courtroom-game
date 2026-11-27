@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { getCase, CASES } from '../data';
-import type { CaseFile, FindingId, Mode } from '../types/case';
+import type { CaseFile, Challenge, ChallengeLabel, FindingId, Mode } from '../types/case';
 import {
-  addLink,
+  attachable,
   attachPin,
+  compareTargets,
+  condsHold,
+  exhibitStates,
+  findChallenge,
+  raiseChallenge,
   courtRecord,
   createRun,
   currentBeat,
@@ -15,14 +20,12 @@ import {
   rule,
   setFinding,
   setPfCredible,
-  togglePin,
   toggleAnswer,
   advance,
   benchLeft,
   completeTask,
   isVisible,
   isRoomOnly,
-  linkForTask,
   noteConflict,
   taskDone,
   verdictFollows,
@@ -30,7 +33,7 @@ import {
 } from './run';
 import { gradeRun } from './grade';
 import { buildAppeal } from './appeal';
-import { emptySave, parseSave, serialise, SaveError } from '../save/store';
+import { emptySave, parseSave, parseSaveInfo, serialise, SaveError } from '../save/store';
 
 type Policy = {
   decision?: (beatId: string) => string | undefined;
@@ -40,8 +43,29 @@ type Policy = {
   findings?: Record<string, FindingId>;
   sentence?: { optionId: string; params?: Record<string, number> };
   wrongRulings?: boolean;
-  pinKeys?: boolean;
+  /** Raise every authored challenge as soon as it can be (default true), with its best label and response. */
+  challenges?: boolean;
 };
+
+const best = <T extends string>(r: Record<T, string>): T => (Object.keys(r) as T[]).find((k) => r[k] === 'best')!;
+
+/** Raises a challenge on the current line if one of its later statements is speaking now. */
+function raiseIfDue(c: CaseFile, run: Run, lineId: string): Run {
+  for (const ch of c.challenges ?? []) {
+    if (run.challenges[ch.id] || !ch.b.includes(lineId)) continue;
+    const a = compareTargets(c, run, lineId).find((x) => ch.a.includes(x.id));
+    if (!a) continue;
+    run = raiseChallenge(c, run, ch.id, a.id, lineId, best(ch.labels), ch.responses.find((r) => r.rating === 'best')!.id);
+  }
+  return run;
+}
+
+function raiseTask(c: CaseFile, run: Run, ch: Challenge): Run {
+  const shown = new Set([...courtRecord(c, run).map((e) => e.line.id), ...exhibitStates(c, run).map((x) => x.id)]);
+  const a = ch.a.find((id) => shown.has(id))!;
+  const b = ch.b.find((id) => shown.has(id))!;
+  return raiseChallenge(c, run, ch.id, a, b, best(ch.labels), ch.responses.find((r) => r.rating === 'best')!.id);
+}
 
 function play(c: CaseFile, mode: Mode, p: Policy): Run {
   let run = createRun(c, mode);
@@ -49,21 +73,25 @@ function play(c: CaseFile, mode: Mode, p: Policy): Run {
     const beat = currentBeat(c, run)!;
     switch (beat.type) {
       case 'line':
-        if (p.pinKeys !== false && beat.key) run = togglePin(c, run, beat.id);
+        if (p.challenges !== false) {
+          run = raiseIfDue(c, run, beat.id);
+          // Legacy cases: note every expected conflict on this line.
+          for (const other of beat.conflicts ?? []) run = noteConflict(c, run, beat.id, other);
+        }
         run = advance(c, run);
         break;
       case 'ceremony':
+      case 'comparison':
         run = advance(c, run);
         break;
       case 'task': {
-        for (const id of beat.lines ?? []) if (!run.pins.some((x) => x.lineId === id)) run = togglePin(c, run, id);
-        if (beat.do === 'link') run = noteConflict(c, run, beat.b![0]!, beat.a![0]!);
-        run = completeTask(c, run);
+        run = completeTask(c, raiseTask(c, run, c.challenges!.find((x) => x.id === beat.challenge)!));
         break;
       }
       case 'objection': {
         const correct = beat.correct;
-        run = rule(c, run, p.wrongRulings ? (correct === 'overrule' ? 'sustain' : 'overrule') : correct);
+        const reason = beat.reasons?.find((r) => r.rating === 'best')?.id;
+        run = rule(c, run, p.wrongRulings ? (correct === 'overrule' ? 'sustain' : 'overrule') : correct, reason);
         break;
       }
       case 'decision': {
@@ -104,6 +132,21 @@ function play(c: CaseFile, mode: Mode, p: Policy): Run {
 }
 
 const C01 = getCase('C01')!;
+
+/** Plays the best path until the named beat is current. */
+function walkTo(c: CaseFile, id: string, pick?: (beatId: string) => string | undefined): Run {
+  let run = createRun(c, 'learning');
+  for (let g = 0; g < 400 && currentBeat(c, run)!.id !== id; g++) {
+    const b = currentBeat(c, run)!;
+    if (b.type === 'decision') run = decide(c, run, pick?.(b.id) ?? b.options.find((o) => o.rating === 'best')!.id);
+    else if (b.type === 'objection') run = rule(c, run, (pick?.(b.id) as never) ?? b.correct, b.reasons?.find((r) => r.rating === 'best')?.id);
+    else if (b.type === 'task') run = completeTask(c, raiseTask(c, run, c.challenges!.find((x) => x.id === b.challenge)!));
+    else if (b.type === 'prima_facie') run = recordPf(c, run, 'call_defence');
+    else run = advance(c, run);
+  }
+  expect(currentBeat(c, run)!.id).toBe(id);
+  return run;
+}
 
 describe('cases compile', () => {
   it('ships the five v1 cases', () => {
@@ -161,47 +204,44 @@ describe('C01 tutorial', () => {
     expect(gradeRun(C01, run).fatal).toBe(true);
   });
 
-  it('a sustained objection strikes the line and removes its pin', () => {
-    let run = createRun(C01, 'learning');
-    for (let g = 0; g < 300 && currentBeat(C01, run)!.id !== 'o_hearsay'; g++) {
-      const b = currentBeat(C01, run)!;
-      if (b.type === 'line' && b.id === 'pw3_hearsay') run = togglePin(C01, run, b.id);
-      if (b.type === 'decision') run = decide(C01, run, b.options.find((o) => o.rating === 'best')!.id);
-      else if (b.type === 'objection') run = rule(C01, run, b.correct);
-      else run = advance(C01, run);
-    }
-    expect(run.pins.some((p) => p.lineId === 'pw3_hearsay')).toBe(true);
-    run = rule(C01, run, 'sustain');
-    expect(run.pins.some((p) => p.lineId === 'pw3_hearsay')).toBe(false);
+  it('a sustained objection strikes the line, which can then be neither relied on nor compared', () => {
+    let run = walkTo(C01, 'o_hearsay');
+    expect(attachable(C01, run, 'pw3_hearsay')).toBe(true);
+    run = rule(C01, run, 'sustain', 'truth');
     const entry = courtRecord(C01, run).find((e) => e.line.id === 'pw3_hearsay')!;
     expect(entry.struck).toBe(true);
-    expect(togglePin(C01, run, 'pw3_hearsay').pins.length).toBe(run.pins.length);
+    expect(attachable(C01, run, 'pw3_hearsay')).toBe(false);
+    expect(attachPin(C01, run, 'identity', 'pw3_hearsay').judgment.identity!.pins).not.toContain('pw3_hearsay');
+    expect(compareTargets(C01, run, 'pw3_arrest').some((x) => x.id === 'pw3_hearsay')).toBe(false);
   });
 
-  it('a task blocks the hearing until it is done', () => {
-    let run = createRun(C01, 'learning');
-    while (currentBeat(C01, run)!.id !== 'task_pin') {
-      const b = currentBeat(C01, run)!;
-      run = b.type === 'decision' ? decide(C01, run, b.options.find((o) => o.rating === 'best')!.id) : advance(C01, run);
-    }
+  it('an objection with reasons needs a reason, and a right ruling for a wrong reason is mixed', () => {
+    const run = walkTo(C01, 'o_hearsay');
+    expect(rule(C01, run, 'sustain').cursor).toBe(run.cursor);
+    const done = rule(C01, run, 'sustain', 'police');
+    expect(done.results.o_hearsay).toBe('sustain');
+    expect(done.reasons.o_hearsay).toBe('police');
+    const full = play(C01, 'learning', { pf: 'acquit', pfMarks: { identity: 'no' } });
+    const mixed = { ...full, reasons: { ...full.reasons, o_hearsay: 'police' } };
+    const items = gradeRun(C01, mixed).items.filter((i) => i.ref?.beat === 'o_hearsay');
+    expect(items.map((i) => i.rating).sort()).toEqual(['best', 'poor']);
+  });
+
+  it('the guided Compare task blocks the hearing until the challenge is raised', () => {
+    const run = walkTo(C01, 'task_compare');
     const task = currentBeat(C01, run)!;
     if (task.type !== 'task') throw new Error('not a task');
     expect(taskDone(run, task)).toBe(false);
     expect(completeTask(C01, run).cursor).toBe(run.cursor);
-    run = togglePin(C01, togglePin(C01, run, 'pw1_distance'), 'pw1_glimpse');
-    expect(taskDone(run, task)).toBe(true);
-    expect(completeTask(C01, run).cursor).toBeGreaterThan(run.cursor);
+    const raised = raiseChallenge(C01, run, 'ch_face', 'pw1_face_statement', 'pw1_sure_now', 'material', 'note');
+    expect(raised.challenges.ch_face).toMatchObject({ a: 'pw1_face_statement', b: 'pw1_sure_now', label: 'material' });
+    expect(taskDone(raised, task)).toBe(true);
+    expect(completeTask(C01, raised).cursor).toBeGreaterThan(run.cursor);
   });
 
   it('rephrase strikes the leading answer and brings out the lighting in chief', () => {
-    let run = createRun(C01, 'learning');
-    for (let g = 0; g < 300 && currentBeat(C01, run)!.id !== 'o_leading'; g++) {
-      const b = currentBeat(C01, run)!;
-      if (b.type === 'decision') run = decide(C01, run, b.options.find((o) => o.rating === 'best')!.id);
-      else if (b.type === 'task') run = completeTask(C01, togglePin(C01, togglePin(C01, run, 'pw1_distance'), 'pw1_glimpse'));
-      else run = advance(C01, run);
-    }
-    run = rule(C01, run, 'rephrase');
+    let run = walkTo(C01, 'o_leading');
+    run = rule(C01, run, 'rephrase', 'disputed');
     expect(courtRecord(C01, run).find((e) => e.line.id === 'pw1_led')!.struck).toBe(true);
     expect(isVisible(C01, run, C01.script.find((b) => b.id === 'pw1_light')!)).toBe(true);
     expect(isVisible(C01, run, C01.script.find((b) => b.id === 'pw1_light_x')!)).toBe(false);
@@ -216,41 +256,58 @@ describe('C01 tutorial', () => {
     expect(gradeRun(C01, saved).upheld).toBe(true);
   });
 
-  it('note a conflict pins both lines and links them', () => {
-    let run = createRun(C01, 'learning');
-    for (let g = 0; g < 300 && currentBeat(C01, run)!.id !== 'pw1_sure_now'; g++) {
-      const b = currentBeat(C01, run)!;
-      if (b.type === 'decision') run = decide(C01, run, b.options.find((o) => o.rating === 'best')!.id);
-      else if (b.type === 'objection') run = rule(C01, run, b.correct);
-      else if (b.type === 'task') run = completeTask(C01, togglePin(C01, togglePin(C01, run, 'pw1_distance'), 'pw1_glimpse'));
-      else run = advance(C01, run);
-    }
-    run = noteConflict(C01, run, 'pw1_sure_now', 'pw1_face_statement');
-    expect(run.pins.map((p) => p.lineId)).toEqual(expect.arrayContaining(['pw1_sure_now', 'pw1_face_statement']));
-    expect(run.links).toHaveLength(1);
-    const task = C01.script.find((b) => b.id === 'task_link')!;
-    if (task.type !== 'task') throw new Error('not a task');
-    expect(taskDone(run, task)).toBe(true);
+  it('a challenge is raised only for an authored pair, once, with both sides in the record', () => {
+    const run = walkTo(C01, 'pw1_sure_now');
+    expect(findChallenge(C01, 'pw1_sure_now', 'pw1_face_statement')?.id).toBe('ch_face');
+    expect(findChallenge(C01, 'pw1_sure_now', 'pw1_job')).toBeUndefined();
+    const once = raiseChallenge(C01, run, 'ch_face', 'pw1_face_statement', 'pw1_sure_now', 'material', 'note');
+    expect(Object.keys(once.challenges)).toEqual(['ch_face']);
+    expect(raiseChallenge(C01, once, 'ch_face', 'pw1_face_statement', 'pw1_sure_now', 'minor', 'note')).toBe(once);
+    // The re-examination answer has not been given yet, so it cannot be compared.
+    expect(raiseChallenge(C01, run, 'ch_face', 'pw1_face_statement', 'pw1_reexam_sure', 'material', 'note')).toBe(run);
+    expect(raiseChallenge(C01, run, 'ch_face', 'pw1_face_statement', 'pw1_sure_now', 'material', 'nope')).toBe(run);
   });
 
-  it('a link task is unblocked by its own button, even after a wrong-kind link', () => {
-    let run = createRun(C01, 'learning');
-    for (let g = 0; g < 300 && currentBeat(C01, run)!.id !== 'task_link'; g++) {
-      const b = currentBeat(C01, run)!;
-      if (b.type === 'decision') run = decide(C01, run, b.options.find((o) => o.rating === 'best')!.id);
-      else if (b.type === 'objection') run = rule(C01, run, b.correct);
-      else if (b.type === 'task') run = completeTask(C01, togglePin(C01, togglePin(C01, run, 'pw1_distance'), 'pw1_glimpse'));
-      else run = advance(C01, run);
-    }
-    const task = currentBeat(C01, run)!;
-    if (task.type !== 'task') throw new Error('not at the link task');
-    run = togglePin(C01, togglePin(C01, run, 'pw1_face_statement'), 'pw1_sure_now');
-    run = addLink(run, 'pw1_face_statement', 'pw1_sure_now', 'corroboration');
-    expect(taskDone(run, task)).toBe(false);
-    run = linkForTask(C01, run, 'pw1_face_statement', 'pw1_sure_now', 'contradiction');
-    expect(run.links).toHaveLength(1);
-    expect(taskDone(run, task)).toBe(true);
-    expect(currentBeat(C01, completeTask(C01, run))!.id).not.toBe('task_link');
+  it('a refused exhibit cannot be compared', () => {
+    const run = walkTo(C01, 'pw2_report_guard', (id) => (id === 'd_tender_p1' ? 'refuse' : undefined));
+    expect(exhibitStates(C01, run).find((x) => x.id === 'P1')?.status).toBe('excluded');
+    expect(compareTargets(C01, run, 'pw2_report_guard').some((x) => x.id === 'P1')).toBe(false);
+  });
+
+  it('an unraised challenge is graded as missed, but a slip the judge may pass over is not', () => {
+    const run = play(C01, 'learning', { pf: 'acquit', pfMarks: { identity: 'no' }, challenges: false });
+    const g = gradeRun(C01, { ...run, challenges: {} });
+    const missed = g.items.filter((i) => i.text.startsWith('A discrepancy in the record was never raised'));
+    expect(missed.some((i) => i.text.includes('no description of the face'))).toBe(true);
+    expect(missed.some((i) => i.text.includes('16 March'))).toBe(false);
+  });
+
+  it('a wrong classification is graded, whatever the response', () => {
+    const run = play(C01, 'learning', { pf: 'acquit', pfMarks: { identity: 'no' } });
+    const wrong = { ...run, challenges: { ...run.challenges, ch_face: { ...run.challenges.ch_face!, label: 'minor' as ChallengeLabel } } };
+    expect(gradeRun(C01, wrong).items.some((i) => i.rating === 'wrong' && i.text.includes('not minor'))).toBe(true);
+  });
+
+  it('the comparison follows the rulings: a struck answer drops out of a side’s case', () => {
+    const at = C01.script.findIndex((b) => b.type === 'comparison');
+    const fair = play(C01, 'learning', { pf: 'call_defence' });
+    const unfair = play(C01, 'learning', { pf: 'call_defence', decision: (id) => (id === 'o_hearsay' ? 'overrule' : undefined) });
+    const neighbour = C01.comparison!.prosecution.find((p) => p.refs?.includes('pw3_hearsay'))!;
+    expect(condsHold(C01, fair, neighbour.when, at)).toBe(false);
+    expect(condsHold(C01, { ...unfair, results: { ...unfair.results, o_hearsay: 'overrule' } }, neighbour.when, at)).toBe(true);
+  });
+
+  it('a line that depends on a challenge shows only after it was raised', () => {
+    const c = structuredClone(C01);
+    const i = c.script.findIndex((b) => b.id === 'pw1_cap');
+    c.script.splice(i, 0, { type: 'line', id: 'tpr_dep', speaker: 'tpr_siti', text: 'I will deal with it.', evidence: false, when: [{ beat: 'ch_face', is: 'invite_tpr' }] });
+    const dep = c.script[i]!;
+    let run = walkTo(c, 'task_compare');
+    expect(isVisible(c, run, dep)).toBe(false);
+    run = raiseChallenge(c, run, 'ch_face', 'pw1_face_statement', 'pw1_sure_now', 'material', 'invite_tpr');
+    expect(isVisible(c, run, dep)).toBe(true);
+    const late = { ...run, challenges: { ch_face: { ...run.challenges.ch_face!, at: i + 5 } } };
+    expect(isVisible(c, late, dep)).toBe(false);
   });
 
   it('noise lines appear only in Challenge mode', () => {
@@ -262,10 +319,14 @@ describe('C01 tutorial', () => {
     expect(has(ch)).toBe(true);
   });
 
-  it('links require both lines pinned', () => {
-    let run = createRun(C01, 'learning');
-    run = addLink(run, 'pw1_face_statement', 'pw1_sure_now', 'contradiction');
-    expect(run.links).toHaveLength(0);
+  it('legacy cases note only the conflicts they expect', () => {
+    const c02 = getCase('C02')!;
+    const line = c02.script.find((b) => b.type === 'line' && b.conflicts?.length);
+    if (!line || line.type !== 'line') throw new Error('C02 has no legacy conflict');
+    const run = walkTo(c02, line.id);
+    expect(noteConflict(c02, run, line.id, line.conflicts![0]!).links).toHaveLength(1);
+    const other = courtRecord(c02, run).find((e) => e.evidence && e.line.id !== line.id && !line.conflicts!.includes(e.line.id))!;
+    expect(noteConflict(c02, run, line.id, other.line.id).links).toHaveLength(0);
   });
 
   it('replay from prima facie restores the snapshot and is marked as a replay', () => {
@@ -391,9 +452,18 @@ describe('saves', () => {
     expect(() => parseSave('x'.repeat(2 * 1024 * 1024 + 1), CASES)).toThrow(SaveError);
   });
 
-  it('rejects a run whose pins point at lines that do not exist', () => {
+  it('rejects a run whose challenge points at a line that does not exist', () => {
     const run = createRun(C01, 'learning');
-    const bad = { ...emptySave(), active: { ...run, pins: [{ lineId: 'nope' }] } };
+    const bad = { ...emptySave(), active: { ...run, challenges: { ch_face: { a: 'nope', b: 'pw1_sure_now', at: 1, label: 'material' as const, response: 'note' } } } };
     expect(() => parseSave(serialise(bad), CASES)).toThrow(SaveError);
+  });
+
+  it('drops a case in progress from an older version, but keeps the record', () => {
+    const run = createRun(C01, 'learning');
+    const old = { ...emptySave(), started: true, records: { C01: { first: { upheld: true, overall: 90, at: '2026-11-22' }, attempts: 1 } }, active: { ...run, v: 1, pins: [] } };
+    const { save, droppedRun } = parseSaveInfo(serialise(old as never), CASES);
+    expect(droppedRun).toBe(true);
+    expect(save.active).toBeNull();
+    expect(save.records.C01?.first?.upheld).toBe(true);
   });
 });

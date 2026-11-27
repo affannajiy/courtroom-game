@@ -105,9 +105,9 @@ export interface CastMember {
 
 /** A beat is shown only when every condition holds. */
 export interface Condition {
-  /** id of an earlier decision, objection, prima_facie or chambers beat. */
+  /** id of an earlier decision, objection, prima_facie or chambers beat, or of a Statement Challenge raised earlier. */
   beat: string;
-  /** option id / 'sustain' | 'overrule' / 'call_defence' | 'acquit' / 'guilty' | 'not_guilty'. */
+  /** option id / 'sustain' | 'overrule' / 'call_defence' | 'acquit' / 'guilty' | 'not_guilty' / a challenge response id. */
   is: string | string[];
 }
 
@@ -165,7 +165,7 @@ export interface LineBeat extends BeatBase {
   exhibit?: string;
   /** The speaker's face for this line. Default: 'tense' for a witness in cross-examination, else 'neutral'. */
   mood?: Expression;
-  /** Earlier lines this line conflicts with. "Note a conflict" on this line is a good catch if the player picks one of them. */
+  /** Legacy (cases not yet given `challenges`): earlier lines this line conflicts with. Compare… on this line notes a conflict if the player picks one of them. */
   conflicts?: string[];
   /** A courtroom sound that plays as the line begins (see CUES). */
   cue?: Cue;
@@ -179,10 +179,22 @@ export type ObjectionKind = 'hearsay' | 'leading' | 'relevance' | 'speculation' 
 export const OBJECTION_KINDS: readonly ObjectionKind[] = ['hearsay', 'leading', 'relevance', 'speculation', 'oppressive', 'alibi', 'other'];
 export type Ruling = 'sustain' | 'overrule' | 'rephrase';
 
+/** A reason the judge gives with a ruling, rated like a decision option. */
+export interface RulingReason {
+  id: string;
+  label: string;
+  rating: Rating;
+  feedback: string;
+}
+
 export interface ObjectionBeat extends BeatBase {
   type: 'objection';
   by: string;
   text: string;
+  /** The other side's answer to the objection, heard before the ruling. */
+  reply?: { by: string; text: string };
+  /** Reasons the judge may give for the ruling. The player picks one with the ruling. */
+  reasons?: RulingReason[];
   /** The ground of the objection, shown as a label. Default 'other'. */
   kind?: ObjectionKind;
   /** Offer a third ruling: sustained, and counsel must ask the question another way. */
@@ -242,21 +254,22 @@ export interface ExhibitBeat extends BeatBase {
   status: 'id' | 'admitted' | 'excluded';
 }
 
-/** Tutorial step: the hearing waits until the player has pinned or linked the named lines. */
+/** Tutorial step: the hearing waits until the player has raised the named Statement Challenge. */
 export interface TaskBeat extends BeatBase {
   type: 'task';
   /** Who gives the instruction (usually the clerk). */
   by: string;
   text: string;
-  do: 'pin' | 'link';
-  /** pin: every one of these lines must be pinned. */
-  lines?: string[];
-  /** link: one line from a and one from b, linked as `link`. */
-  a?: string[];
-  b?: string[];
-  link?: 'contradiction' | 'corroboration';
+  do: 'compare';
+  /** The challenge (from the case's `challenges`) the player is walked through. */
+  challenge: string;
   /** Shown once the task is done. */
   done: string;
+}
+
+/** Closing submissions are over: show the Judicial Comparison panel. */
+export interface ComparisonBeat extends BeatBase {
+  type: 'comparison';
 }
 
 export interface PrimaFacieBeat extends BeatBase {
@@ -281,6 +294,7 @@ export type Beat =
   | DecisionBeat
   | ExhibitBeat
   | TaskBeat
+  | ComparisonBeat
   | PrimaFacieBeat
   | ChambersBeat
   | SentencingBeat
@@ -296,6 +310,7 @@ export const BEAT_TYPES: readonly BeatType[] = [
   'decision',
   'exhibit',
   'task',
+  'comparison',
   'prima_facie',
   'chambers',
   'sentencing',
@@ -311,6 +326,60 @@ export interface Exhibit {
   kind: ExhibitKind;
   /** Paper text, one paragraph per entry. */
   body: string[];
+  /** Cast id of the side or person who tendered it. */
+  tenderedBy?: string;
+  /** Where it comes from (provenance), in plain words. */
+  source?: string;
+  /** Slot ids it may relate to. Shown as "may relate to", never as an answer. */
+  relatesTo?: string[];
+  /** A known authenticity or reliability point, in neutral words. */
+  concern?: string;
+}
+
+/** How the judge classifies a discrepancy. A reasoning aid, not a legal conclusion. */
+export type ChallengeLabel = 'material' | 'minor' | 'explained' | 'unresolved';
+export const CHALLENGE_LABELS: readonly ChallengeLabel[] = ['material', 'minor', 'explained', 'unresolved'];
+
+export interface ChallengeResponse {
+  id: string;
+  label: string;
+  rating: Rating;
+  feedback: string;
+  /** What happens in the room (a witness or counsel answering), shown in the panel. Not evidence. */
+  reaction?: { by: string; text: string };
+}
+
+/** An authored Statement Challenge: a later statement compared with an earlier one or an exhibit. */
+export interface Challenge {
+  id: string;
+  /** The earlier side: line ids or exhibit ids. */
+  a: string[];
+  /** The later statement(s): line ids. Compare… is raised on one of these. */
+  b: string[];
+  /** false = a slip the judge may rightly pass over: not raising it is not marked as missed. Default true. */
+  expected?: boolean;
+  /** The point, stated neutrally. */
+  issue: string;
+  labels: Record<ChallengeLabel, Rating>;
+  labelFeedback: Record<ChallengeLabel, string>;
+  responses: ChallengeResponse[];
+}
+
+export interface ComparisonPoint {
+  text: string;
+  /** Record lines the point rests on. */
+  refs?: string[];
+  when?: Condition[];
+}
+
+/** The Judicial Comparison: organises the parties' positions. It never says who is right. */
+export interface Comparison {
+  agreed: ComparisonPoint[];
+  disputed: ComparisonPoint[];
+  /** What the prosecution (or plaintiff, or applicant) says the evidence establishes. */
+  prosecution: ComparisonPoint[];
+  /** What the defence (or defendant, or respondent) says. */
+  defence: ComparisonPoint[];
 }
 
 export interface QuestionOption {
@@ -336,6 +405,8 @@ export interface Slot {
   /** ingredient = must be proved for a conviction; defence = a general exception that, if it applies, means acquittal. */
   kind: 'ingredient' | 'defence';
   claims: ClaimId[];
+  /** The legal test in plain words, shown at the top of this issue in Bench Notes. */
+  test?: string;
   questions: Question[];
 }
 
@@ -453,6 +524,11 @@ export interface CaseFile {
     kind: 'appeal' | 'revision';
   };
   truth: TruthEvent[];
+  /** Statement Challenges the case expects. Cases without them use the legacy `conflicts` and `reasoning.links`. */
+  challenges?: Challenge[];
+  comparison?: Comparison;
+  /** The debrief card's authored part. */
+  lesson?: { mattered: string[]; alternative: string; takeaway: string };
   debriefNotes: string[];
   benchbook: string[];
 }

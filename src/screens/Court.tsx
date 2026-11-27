@@ -1,33 +1,48 @@
 // The courtroom: strip, phase bar, "What now?", the current beat, and the side panel.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Check, GitCompareArrows, Gavel, Lightbulb, ListChecks, Pin, PinOff, Scale } from 'lucide-react';
-import type { CaseFile, DecisionBeat, Expression, LineBeat, ObjectionBeat, Ruling, SentenceOption, TaskBeat } from '../types/case';
+import { AlertTriangle, Check, GitCompareArrows, Gavel, Lightbulb, ListChecks, Scale } from 'lucide-react';
+import type {
+  CaseFile,
+  Challenge,
+  ChallengeLabel,
+  ComparisonPoint,
+  DecisionBeat,
+  Expression,
+  LineBeat,
+  ObjectionBeat,
+  Ruling,
+  SentenceOption,
+  TaskBeat,
+} from '../types/case';
+import { CHALLENGE_LABELS } from '../types/case';
 import {
   advance,
-  attachable,
   benchLeft,
   casePhases,
+  compareTargets,
   completeTask,
+  condsHold,
   courtRecord,
   currentBeat,
   currentPhase,
   currentWitness,
   decide,
+  exhibitStates,
+  findChallenge,
+  isEvidenceLine,
   isExpectedConflict,
   isRoomOnly,
+  isVisible,
   lineById,
-  linkForTask,
   noteConflict,
   passSentence,
-  pfComplete,
-  pfFollows,
+  raiseChallenge,
   recordPf,
   rule,
   rulingsFor,
-  setPfCredible,
   taskDone,
-  togglePfPin,
-  togglePin,
+  type CompareTarget,
+  type RecordEntry,
   type Run,
 } from '../engine/run';
 import { useGame } from '../app/game';
@@ -38,11 +53,12 @@ import { SidePanel, askerOf, shortText, speakerName } from '../ui/SidePanel';
 import { Portrait } from '../ui/Portrait';
 import { GlossaryText } from '../ui/GlossaryText';
 import { Dialog } from '../ui/Dialog';
-import { Tip } from '../ui/Tip';
 import { SceneCard, courtClock, useSceneCardHold } from '../ui/SceneCard';
 import { sfx } from '../audio/sfx';
-import { GLOSSARY, claim } from '../data';
+import { GLOSSARY } from '../data';
 import { paginate, type Page } from '../engine/pages';
+import { ClaimTip } from '../ui/ClaimTip';
+import { BenchNotes } from '../ui/BenchNotes';
 
 type OnRun = (f: (c: CaseFile, run: Run) => Run) => void;
 
@@ -59,7 +75,7 @@ export function CourtScreen() {
   const { run, activeCase: c, updateRun, go } = useGame();
   const beatNow = run && c ? currentBeat(c, run) : null;
   const witnessNow = run && c ? currentWitness(c, run) : null;
-  useCourtSounds(beatNow, witnessNow);
+  useCourtSounds(c, beatNow, witnessNow);
   if (!run || !c) {
     return (
       <main id="main" className="screen">
@@ -91,7 +107,7 @@ export function CourtScreen() {
   let message: string;
   switch (beat?.type) {
     case 'line':
-      message = t('whatnow.line');
+      message = t(isEvidenceLine(c, beat) && !isRoomOnly(c, beat) ? 'whatnow.line' : 'whatnow.lineCourt');
       break;
     case 'objection':
       message = t('whatnow.objection', { who: speakerName(c, beat.by) });
@@ -104,6 +120,9 @@ export function CourtScreen() {
       break;
     case 'prima_facie':
       message = t('whatnow.pf');
+      break;
+    case 'comparison':
+      message = t('whatnow.comparison');
       break;
     case 'ceremony':
       message = t('whatnow.ceremony');
@@ -151,8 +170,19 @@ export function CourtScreen() {
             <DecisionPanel key={beat.id} c={c} beat={beat} run={run} onRun={updateRun} />
           ) : beat.type === 'task' ? (
             <TaskPanel key={beat.id} c={c} run={run} beat={beat} onRun={updateRun} />
+          ) : beat.type === 'comparison' ? (
+            <ComparisonPanel key={beat.id} c={c} run={run} at={run.cursor} onNext={() => updateRun(advance)} />
           ) : beat.type === 'prima_facie' ? (
-            <PrimaFaciePanel c={c} run={run} onRun={updateRun} />
+            <BenchNotes
+              c={c}
+              run={run}
+              onRun={updateRun}
+              mode="pf"
+              onPf={(d) => {
+                sfx.gavel();
+                updateRun((cc, r) => recordPf(cc, r, d));
+              }}
+            />
           ) : beat.type === 'chambers' ? (
             <ChambersCard onNext={() => go({ name: 'chambers' })} />
           ) : beat.type === 'sentencing' ? (
@@ -161,7 +191,7 @@ export function CourtScreen() {
             <EndCard onNext={() => go({ name: 'debrief' })} />
           )}
         </section>
-        <SidePanel c={c} run={run} onRun={updateRun} />
+        <SidePanel c={c} run={run} />
       </div>
     </main>
   );
@@ -174,7 +204,7 @@ const GLOSSARY_FORMS = GLOSSARY.flatMap((g) => [g.term, ...(g.aliases ?? [])]);
  * witness is called, the gallery rising for "All rise", a murmur at a contradiction,
  * and any `cue:` written on a line. Nothing plays for the beat already showing on arrival.
  */
-function useCourtSounds(beat: ReturnType<typeof currentBeat>, witness: string | null) {
+function useCourtSounds(c: CaseFile | null, beat: ReturnType<typeof currentBeat>, witness: string | null) {
   const lastBeat = useRef(beat?.id);
   const lastWitness = useRef(witness);
   useEffect(() => {
@@ -185,9 +215,9 @@ function useCourtSounds(beat: ReturnType<typeof currentBeat>, witness: string | 
     else if (beat.type === 'ceremony' && beat.kind === 'all_rise') sfx.cue('stand');
     else if (beat.type === 'line') {
       if (beat.cue) sfx.cue(beat.cue);
-      else if (beat.conflicts?.length) sfx.cue('murmur', 0.6);
+      else if (beat.conflicts?.length || c?.challenges?.some((ch) => ch.b.includes(beat.id))) sfx.cue('murmur', 0.6);
     }
-  }, [beat]);
+  }, [beat, c]);
   useEffect(() => {
     if (witness === lastWitness.current) return;
     lastWitness.current = witness;
@@ -250,13 +280,14 @@ function DialogueBox({ c, run, line, onRun, cardId }: { c: CaseFile; run: Run; l
     if (page.emph && prev <= page.emph.start && n > page.emph.start) sfx.ping();
   }, [n, done, page, member, expression, line.speaker, witness]);
   const entry = courtRecord(c, run).find((e) => e.line.id === line.id);
-  const pinned = run.pins.some((p) => p.lineId === line.id);
   const learning = run.mode === 'learning';
   const asker = entry ? askerOf(c, entry) : null;
   const narration = line.speaker === 'narrator';
-  const [conflictOpen, setConflictOpen] = useState(false);
-  const [conflictMsg, setConflictMsg] = useState<string | null>(null);
-  const canConflict = !!entry && entry.evidence && !entry.struck;
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [challenge, setChallenge] = useState<{ ch: Challenge; other: string } | null>(null);
+  const [compareMsg, setCompareMsg] = useState<string | null>(null);
+  const canCompare = !!entry && entry.evidence && !entry.struck && !isRoomOnly(c, line);
+  const count = entry ? statementCount(c, run, entry) : null;
 
   return (
     <div className={`dialogue ${learning && line.key ? 'dialogue--key' : ''}`}>
@@ -277,6 +308,7 @@ function DialogueBox({ c, run, line, onRun, cardId }: { c: CaseFile; run: Run; l
             <p className="dialogue-name">
               {member && <span className="dialogue-role">{member.role}</span>}
               {entry?.label && <span className="tag">{entry.label}</span>}
+              {count && <span className="statement-count">{t('dialogue.statement', { n: count.n, total: count.total })}</span>}
               {learning && line.key && <span className="badge badge--key">{t('dialogue.keyLine')}</span>}
               {pages.length > 1 && <span className="page-count">{t('dialogue.page', { n: pageNo + 1, total: pages.length })}</span>}
             </p>
@@ -305,31 +337,18 @@ function DialogueBox({ c, run, line, onRun, cardId }: { c: CaseFile; run: Run; l
                 <Lightbulb size={16} aria-hidden /> <strong>{t('dialogue.tip')}</strong> {line.tip}
               </p>
             )}
-            {conflictMsg && (
+            {compareMsg && (
               <p className="conflict-msg" role="status">
-                <GitCompareArrows size={16} aria-hidden /> {conflictMsg}
+                <GitCompareArrows size={16} aria-hidden /> {compareMsg}
               </p>
             )}
           </div>
         </div>
       </div>
       <div className="stage-actions">
-        {!isRoomOnly(c, line) && (
-          <button
-            type="button"
-            className={`btn ${pinned ? 'btn--on' : ''}`}
-            aria-pressed={pinned}
-            onClick={() => {
-              sfx.pin();
-              onRun((cc, r) => togglePin(cc, r, line.id));
-            }}
-          >
-            {pinned ? <PinOff size={16} aria-hidden /> : <Pin size={16} aria-hidden />} {pinned ? t('dialogue.pinned') : t('dialogue.pin')}
-          </button>
-        )}
-        {canConflict && done && lastPage && (
-          <button type="button" className="btn" onClick={() => setConflictOpen(true)}>
-            <GitCompareArrows size={16} aria-hidden /> {t('conflict.button')}
+        {canCompare && done && lastPage && (
+          <button type="button" className="btn btn--ghost" onClick={() => setCompareOpen(true)}>
+            <GitCompareArrows size={16} aria-hidden /> {t('compare.button')}
           </button>
         )}
         {!done && (
@@ -350,58 +369,222 @@ function DialogueBox({ c, run, line, onRun, cardId }: { c: CaseFile; run: Run; l
           {t('dialogue.continue')}
         </button>
       </div>
-      {conflictOpen && (
-        <ConflictPicker
+      {compareOpen && (
+        <ComparePicker
           c={c}
           run={run}
           lineId={line.id}
-          onClose={() => setConflictOpen(false)}
+          onClose={() => setCompareOpen(false)}
           onPick={(other) => {
-            setConflictOpen(false);
-            const expected = isExpectedConflict(c, line.id, other);
-            if (learning && !expected) {
-              setConflictMsg(t('conflict.miss'));
-              return;
+            setCompareOpen(false);
+            const ch = findChallenge(c, line.id, other);
+            if (ch) {
+              if (run.challenges[ch.id]) return setCompareMsg(t('compare.already'));
+              return setChallenge({ ch, other });
             }
-            sfx.pin();
-            onRun((cc, r) => noteConflict(cc, r, line.id, other));
-            setConflictMsg(t(expected ? 'conflict.good' : 'conflict.noted'));
+            // Cases without authored challenges keep the old conflict note.
+            if (!c.challenges && isExpectedConflict(c, line.id, other)) {
+              sfx.pin();
+              onRun((cc, r) => noteConflict(cc, r, line.id, other));
+              return setCompareMsg(t('compare.legacyNoted'));
+            }
+            setCompareMsg(t('compare.nothing'));
           }}
+        />
+      )}
+      {challenge && (
+        <ChallengeDialog
+          c={c}
+          run={run}
+          ch={challenge.ch}
+          a={challenge.other}
+          b={line.id}
+          onClose={() => setChallenge(null)}
+          onDone={(msg) => {
+            setChallenge(null);
+            setCompareMsg(msg);
+          }}
+          onRun={onRun}
         />
       )}
     </div>
   );
 }
 
-function ConflictPicker({ c, run, lineId, onClose, onPick }: { c: CaseFile; run: Run; lineId: string; onClose: () => void; onPick: (id: string) => void }) {
-  const earlier = courtRecord(c, run).filter((e) => e.evidence && !e.struck && e.line.id !== lineId);
+/** Statement n of m for the witness now speaking: their evidence lines in this witness's section. */
+function statementCount(c: CaseFile, run: Run, entry: RecordEntry): { n: number; total: number } | null {
+  const sec = entry.section;
+  if (sec.kind !== 'witness' || entry.line.speaker !== sec.witness) return null;
+  const callAt = Number(sec.key.slice('call:'.length));
+  if (!Number.isInteger(callAt)) return null;
+  let total = 0;
+  let n = 0;
+  for (let i = callAt + 1; i < c.script.length; i++) {
+    const b = c.script[i]!;
+    if ((b.type === 'call' || b.type === 'phase') && isVisible(c, run, b)) break;
+    if (b.type !== 'line' || b.speaker !== sec.witness || !isVisible(c, run, b)) continue;
+    total++;
+    if (i <= entry.index) n++;
+  }
+  return total > 1 ? { n, total } : null;
+}
+
+function targetLabel(c: CaseFile, target: CompareTarget): { who: string; text: string } {
+  if (target.kind === 'exhibit') {
+    const x = c.exhibits.find((e) => e.id === target.id);
+    return { who: `${t('compare.exhibit')} ${target.id}`, text: x?.title ?? target.id };
+  }
+  // The words as said (a line's `translation` is sometimes only a note on one word).
+  const l = lineById(c, target.id);
+  const said = l?.text ?? target.id;
+  return { who: speakerName(c, l?.speaker ?? ''), text: said.length > 160 ? `${said.slice(0, 159)}…` : said };
+}
+
+function ComparePicker({ c, run, lineId, onClose, onPick }: { c: CaseFile; run: Run; lineId: string; onClose: () => void; onPick: (id: string) => void }) {
+  const targets = compareTargets(c, run, lineId);
+  const exhibits = targets.filter((x) => x.kind === 'exhibit');
+  const lines = targets.filter((x) => x.kind === 'line');
+  const item = (x: CompareTarget) => {
+    const { who, text } = targetLabel(c, x);
+    return (
+      <li key={`${x.kind}:${x.id}`}>
+        <button type="button" className="btn btn--choice" onClick={() => onPick(x.id)}>
+          <strong>{who}:</strong> {text}
+        </button>
+      </li>
+    );
+  };
   return (
     <Dialog
-      title={t('conflict.title')}
+      title={t('compare.title')}
       onClose={onClose}
       actions={
-        <button type="button" className="btn btn--ghost" onClick={onClose} data-autofocus>
-          {t('conflict.cancel')}
+        <button type="button" className="btn btn--ghost" onClick={onClose}>
+          {t('common.cancel')}
         </button>
       }
     >
-      <p className="muted">{t('conflict.intro')}</p>
-      {earlier.length === 0 ? (
-        <p className="empty">{t('conflict.none')}</p>
+      <p className="muted">{t('compare.intro')}</p>
+      <p className="compare-now">“{shortText(c, lineId, 200)}”</p>
+      {targets.length === 0 ? (
+        <p className="empty">{t('compare.none')}</p>
       ) : (
-        <ul className="conflict-list">
-          {[...earlier].reverse().map((e) => (
-            <li key={e.line.id}>
-              <button type="button" className="btn btn--choice" onClick={() => onPick(e.line.id)}>
-                <strong>
-                  {speakerName(c, e.line.speaker)}
-                  {e.label ? ` (${e.label})` : ''}:
-                </strong>{' '}
-                {shortText(c, e.line.id, 140)}
-              </button>
-            </li>
+        <>
+          {exhibits.length > 0 && (
+            <>
+              <h3>{t('compare.exhibits')}</h3>
+              <ul className="conflict-list">{exhibits.map(item)}</ul>
+            </>
+          )}
+          {lines.length > 0 && (
+            <>
+              <h3>{t('compare.earlier')}</h3>
+              <ul className="conflict-list">{lines.map(item)}</ul>
+            </>
+          )}
+        </>
+      )}
+    </Dialog>
+  );
+}
+
+/** The Statement Challenge: the two statements side by side, a classification, and what the court does about it. */
+function ChallengeDialog({
+  c,
+  run,
+  ch,
+  a,
+  b,
+  onClose,
+  onDone,
+  onRun,
+}: {
+  c: CaseFile;
+  run: Run;
+  ch: Challenge;
+  a: string;
+  b: string;
+  onClose: () => void;
+  onDone: (msg: string) => void;
+  onRun: OnRun;
+}) {
+  const [label, setLabel] = useState<ChallengeLabel | null>(null);
+  const [response, setResponse] = useState<string | null>(null);
+  const earlier = targetLabel(c, c.exhibits.some((x) => x.id === a) ? { kind: 'exhibit', id: a } : { kind: 'line', id: a });
+  const later = targetLabel(c, { kind: 'line', id: b });
+  const exhibit = c.exhibits.find((x) => x.id === a);
+  const learning = run.mode === 'learning';
+  const record = () => {
+    if (!label || !response) return;
+    sfx.pin();
+    onRun((cc, r) => raiseChallenge(cc, r, ch.id, a, b, label, response));
+    const resp = ch.responses.find((x) => x.id === response);
+    const reaction = resp?.reaction ? `${speakerName(c, resp.reaction.by)}: “${resp.reaction.text}”` : null;
+    onDone(reaction ?? t('compare.recorded'));
+  };
+  return (
+    <Dialog
+      title={t('challenge.title')}
+      onClose={onClose}
+      actions={
+        <>
+          <button type="button" className="btn btn--ghost" onClick={onClose}>
+            {t('common.cancel')}
+          </button>
+          <button type="button" className="btn btn--primary" disabled={!label || !response} onClick={record}>
+            <Gavel size={16} aria-hidden /> {t('challenge.record')}
+          </button>
+        </>
+      }
+    >
+      <div className="challenge-pair">
+        <div className="challenge-side paper">
+          <p className="muted small">{t('challenge.statement')}</p>
+          <p>
+            <strong>{later.who}:</strong> {later.text}
+          </p>
+        </div>
+        <div className="challenge-side paper">
+          <p className="muted small">{t('challenge.against')}</p>
+          <p>
+            <strong>{earlier.who}:</strong> {earlier.text}
+          </p>
+          {exhibit && <p className="small">{exhibit.body.join(' ')}</p>}
+        </div>
+      </div>
+      <p className="challenge-issue">{ch.issue}</p>
+      <fieldset className="challenge-part">
+        <legend>{t('challenge.classify')}</legend>
+        <p className="muted small">{t('challenge.classifyHelp')}</p>
+        <div className="choice-list">
+          {CHALLENGE_LABELS.map((l) => (
+            <label key={l} className={`choice ${label === l ? 'choice--on' : ''}`}>
+              <input type="radio" name={`label-${ch.id}`} checked={label === l} onChange={() => setLabel(l)} data-autofocus={l === 'material' ? true : undefined} />
+              <span>
+                <strong>{t(`challenge.label.${l}`)}</strong>
+                <span className="choice-detail">{t(`challenge.labelHelp.${l}`)}</span>
+              </span>
+            </label>
           ))}
-        </ul>
+        </div>
+      </fieldset>
+      <fieldset className="challenge-part">
+        <legend>{t('challenge.respond')}</legend>
+        <div className="choice-list">
+          {ch.responses.map((r) => (
+            <label key={r.id} className={`choice ${response === r.id ? 'choice--on' : ''}`}>
+              <input type="radio" name={`resp-${ch.id}`} checked={response === r.id} onChange={() => setResponse(r.id)} />
+              <span>
+                <strong>{r.label}</strong>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {learning && (
+        <p className="learn-tip">
+          <Lightbulb size={16} aria-hidden /> {t('challenge.learn')}
+        </p>
       )}
     </Dialog>
   );
@@ -411,14 +594,13 @@ function TaskPanel({ c, run, beat, onRun }: { c: CaseFile; run: Run; beat: TaskB
   const member = c.cast.find((m) => m.id === beat.by);
   const ok = taskDone(run, beat);
   const primary = useFocusPrimary(beat.id);
-  const targets = beat.do === 'pin' ? (beat.lines ?? []) : [...(beat.a ?? []), ...(beat.b ?? [])];
-  const linkA = beat.a?.[0];
-  const linkB = beat.b?.[0];
-  // The right two lines are linked, but as the other kind of link.
-  const wrongKind =
-    beat.do === 'link' &&
-    !ok &&
-    run.links.some((l) => ((beat.a ?? []).includes(l.a) && (beat.b ?? []).includes(l.b)) || ((beat.a ?? []).includes(l.b) && (beat.b ?? []).includes(l.a)));
+  const ch = c.challenges?.find((x) => x.id === beat.challenge);
+  const shown = new Set(courtRecord(c, run).filter((e) => !e.struck).map((e) => e.line.id));
+  const exhibits = new Set(exhibitStates(c, run).filter((x) => x.status !== 'excluded').map((x) => x.id));
+  const a = ch?.a.find((id) => shown.has(id) || exhibits.has(id));
+  const b = ch?.b.find((id) => shown.has(id));
+  const [open, setOpen] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
   return (
     <div className={`task ${ok ? 'task--done' : ''}`}>
       <p className="task-title" role="heading" aria-level={2}>
@@ -433,42 +615,25 @@ function TaskPanel({ c, run, beat, onRun }: { c: CaseFile; run: Run; beat: TaskB
           <p className="dialogue-text">
             <GlossaryText text={beat.text} />
           </p>
-          <ul className="task-targets">
-            {targets.map((id) => {
-              const pinned = run.pins.some((p) => p.lineId === id);
-              return (
-                <li key={id} className={pinned ? 'is-pinned' : ''}>
-                  <span className="task-line">
-                    {pinned ? <Check size={14} aria-label={t('dialogue.pinned')} /> : <Pin size={14} aria-hidden />} “{shortText(c, id, 110)}”
-                  </span>
-                  {beat.do === 'pin' && !pinned && (
-                    <button
-                      type="button"
-                      className="btn btn--small"
-                      onClick={() => {
-                        sfx.pin();
-                        onRun((cc, r) => togglePin(cc, r, id));
-                      }}
-                    >
-                      <Pin size={14} aria-hidden /> {t('dialogue.pin')}
-                    </button>
-                  )}
+          {a && b && (
+            <ul className="task-targets">
+              {[a, b].map((id) => (
+                <li key={id}>
+                  <span className="task-line">“{c.exhibits.some((x) => x.id === id) ? id : shortText(c, id, 110)}”</span>
                 </li>
-              );
-            })}
-          </ul>
-          {beat.do === 'link' && !ok && linkA && linkB && (
+              ))}
+            </ul>
+          )}
+          {!ok && a && b && ch && (
             <p>
-              <button
-                type="button"
-                className="btn btn--small"
-                onClick={() => {
-                  sfx.pin();
-                  onRun((cc, r) => linkForTask(cc, r, linkA, linkB, beat.link ?? 'contradiction'));
-                }}
-              >
-                <GitCompareArrows size={14} aria-hidden /> {t(beat.link === 'corroboration' ? 'task.linkNowCorroboration' : 'task.linkNow')}
+              <button type="button" className="btn btn--small" onClick={() => setOpen(true)}>
+                <GitCompareArrows size={14} aria-hidden /> {t('task.compareNow')}
               </button>
+            </p>
+          )}
+          {msg && (
+            <p className="conflict-msg" role="status">
+              {msg}
             </p>
           )}
           <p className={ok ? 'task-ok' : 'muted small'} aria-live="polite">
@@ -476,10 +641,8 @@ function TaskPanel({ c, run, beat, onRun }: { c: CaseFile; run: Run; beat: TaskB
               <>
                 <Check size={16} aria-hidden /> <strong>{t('task.done')}.</strong> {beat.done}
               </>
-            ) : wrongKind ? (
-              t('task.wrongKind', { kind: t(`notebook.${beat.link ?? 'contradiction'}`).toLowerCase() })
             ) : (
-              t(beat.do === 'pin' ? 'task.waiting' : 'task.waitingLink')
+              t('task.waitingCompare')
             )}
           </p>
         </div>
@@ -489,6 +652,21 @@ function TaskPanel({ c, run, beat, onRun }: { c: CaseFile; run: Run; beat: TaskB
           {t('dialogue.continue')}
         </button>
       </div>
+      {open && ch && a && b && (
+        <ChallengeDialog
+          c={c}
+          run={run}
+          ch={ch}
+          a={a}
+          b={b}
+          onRun={onRun}
+          onClose={() => setOpen(false)}
+          onDone={(m) => {
+            setOpen(false);
+            setMsg(m);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -534,30 +712,17 @@ function Ceremony({ kind, onNext }: { kind: 'all_rise' | 'defence_options'; onNe
   );
 }
 
-function ClaimTip({ ids }: { ids: string[] }) {
-  if (ids.length === 0) return null;
-  return (
-    <Tip label={ids.join(', ')}>
-      {ids.map((id) => {
-        const info = claim(id);
-        return (
-          <span key={id} className="claim-line">
-            <strong>{info?.source ?? id}</strong>
-            {info?.status === 'case_law' ? ` (${t('bb.caseLaw')})` : ''}
-          </span>
-        );
-      })}
-    </Tip>
-  );
-}
-
 function ObjectionPanel({ c, run, beat, onRun }: { c: CaseFile; run: Run; beat: ObjectionBeat; onRun: OnRun }) {
   const member = c.cast.find((m) => m.id === beat.by);
+  const replier = beat.reply ? c.cast.find((m) => m.id === beat.reply!.by) : undefined;
   const learning = run.mode === 'learning';
   const primary = useFocusPrimary(beat.id);
-  const ruleAs = (r: Ruling) => {
+  const [ruling, setRuling] = useState<Ruling | null>(null);
+  const [reason, setReason] = useState<string | null>(null);
+  const withReasons = !!beat.reasons?.length;
+  const ruleAs = (r: Ruling, why?: string) => {
     sfx.gavel();
-    onRun((cc, rr) => rule(cc, rr, r));
+    onRun((cc, rr) => rule(cc, rr, r, why));
   };
   return (
     <div className="objection">
@@ -575,7 +740,7 @@ function ObjectionPanel({ c, run, beat, onRun }: { c: CaseFile; run: Run; beat: 
             <GlossaryText text={beat.text} />
           </p>
           {beat.strikes && (
-            <p className="muted small">
+            <p className="objection-context muted small">
               {lineById(c, beat.strikes)?.q && (
                 <>
                   {t('record.q')}: “{lineById(c, beat.strikes)!.q}”
@@ -585,21 +750,75 @@ function ObjectionPanel({ c, run, beat, onRun }: { c: CaseFile; run: Run; beat: 
               “{shortText(c, beat.strikes, 120)}”
             </p>
           )}
-          {learning && beat.hint && (
-            <p className="learn-tip">
-              <Lightbulb size={16} aria-hidden /> <strong>{t('objection.hint')}</strong> {beat.hint}
-            </p>
-          )}
         </div>
       </div>
-      <div className={`ruling-choices ruling-choices--${rulingsFor(beat).length}`}>
-        {rulingsFor(beat).map((r, i) => (
-          <button key={r} ref={i === 0 ? primary : undefined} type="button" className="btn btn--ruling" onClick={() => ruleAs(r)}>
-            <Gavel size={18} aria-hidden /> {t(`objection.${r}`)}
-            <span className="btn-sub">{t(`objection.${r}Help`)}</span>
-          </button>
-        ))}
-      </div>
+      {beat.reply && (
+        <div className="dialogue-row objection-reply">
+          {replier && <Portrait spec={replier.portrait} size={64} />}
+          <div className="dialogue-body">
+            <p className="dialogue-name">
+              <strong>{speakerName(c, beat.reply.by)}</strong> <span className="muted">{t('objection.replies')}</span>
+            </p>
+            <p className="dialogue-text">
+              <GlossaryText text={beat.reply.text} />
+            </p>
+          </div>
+        </div>
+      )}
+      {learning && beat.hint && (
+        <p className="learn-tip">
+          <Lightbulb size={16} aria-hidden /> <strong>{t('objection.hint')}</strong> {beat.hint}
+        </p>
+      )}
+      {!withReasons ? (
+        <div className={`ruling-choices ruling-choices--${rulingsFor(beat).length}`}>
+          {rulingsFor(beat).map((r, i) => (
+            <button key={r} ref={i === 0 ? primary : undefined} type="button" className="btn btn--ruling" onClick={() => ruleAs(r)}>
+              <Gavel size={18} aria-hidden /> {t(`objection.${r}`)}
+              <span className="btn-sub">{t(`objection.${r}Help`)}</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <form
+          className="objection-rule"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (ruling && reason) ruleAs(ruling, reason);
+          }}
+        >
+          <fieldset>
+            <legend>{t('objection.yourRuling')}</legend>
+            <div className="choice-list">
+              {rulingsFor(beat).map((r) => (
+                <label key={r} className={`choice ${ruling === r ? 'choice--on' : ''}`}>
+                  <input type="radio" name={`ruling-${beat.id}`} checked={ruling === r} onChange={() => setRuling(r)} />
+                  <span>
+                    <strong>{t(`objection.${r}`)}</strong>
+                    <span className="choice-detail">{t(`objection.${r}Help`)}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{t('objection.because')}</legend>
+            <div className="choice-list">
+              {beat.reasons!.map((r) => (
+                <label key={r.id} className={`choice ${reason === r.id ? 'choice--on' : ''}`}>
+                  <input type="radio" name={`reason-${beat.id}`} checked={reason === r.id} onChange={() => setReason(r.id)} />
+                  <span>{r.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="stage-actions">
+            <button ref={primary} type="submit" className="btn btn--primary" disabled={!ruling || !reason}>
+              <Gavel size={16} aria-hidden /> {t('objection.rule')}
+            </button>
+          </div>
+        </form>
+      )}
       <p className="muted small">
         <ClaimTip ids={beat.claims} />
       </p>
@@ -724,114 +943,40 @@ function DecisionPanel({ c, beat, run, onRun }: { c: CaseFile; beat: DecisionBea
   );
 }
 
-function PrimaFaciePanel({ c, run, onRun }: { c: CaseFile; run: Run; onRun: OnRun }) {
-  const ingredients = c.slots.filter((s) => s.kind === 'ingredient');
-  const usable = run.pins.filter((p) => attachable(c, run, p.lineId));
-  const complete = pfComplete(run);
-  const follows = pfFollows(run);
-  const [decision, setDecision] = useState<'call_defence' | 'acquit' | null>(null);
-  const [confirm, setConfirm] = useState(false);
-  const chosen = decision ?? (complete ? follows : null);
+/** The Judicial Comparison: what is agreed, what is disputed, and what each side says. It never says who is right. */
+function ComparisonPanel({ c, run, at, onNext }: { c: CaseFile; run: Run; at: number; onNext: () => void }) {
+  const primary = useFocusPrimary('comparison');
+  const cp = c.comparison;
+  if (!cp) return null;
+  const keep = (list: ComparisonPoint[]) => list.filter((p) => condsHold(c, run, p.when, at));
+  const side = (station: 'prosecution' | 'defence') => c.cast.find((m) => m.station === station)?.name ?? t(`compare.${station}`);
+  const block = (title: string, list: ComparisonPoint[], cls: string) => (
+    <section className={`comparison-block ${cls}`}>
+      <h3>{title}</h3>
+      <ul>
+        {keep(list).map((p) => (
+          <li key={p.text}>{p.text}</li>
+        ))}
+      </ul>
+    </section>
+  );
   return (
-    <div className="pf">
-      <h2>{t('pf.title')}</h2>
-      <p>{t('pf.intro')}</p>
-      <p className="muted small">
-        {t('pf.source')} <ClaimTip ids={['L-007', 'L-007b']} />
-      </p>
-      <ol className="pf-list">
-        {ingredients.map((s) => {
-          const st = run.pf[s.id]!;
-          return (
-            <li key={s.id} className="pf-item paper">
-              <fieldset>
-                <legend>
-                  <strong>{s.label}</strong> <ClaimTip ids={s.claims} />
-                </legend>
-                <p className="small">{t('pf.credible')}</p>
-                <div className="seg">
-                  {(['yes', 'no'] as const).map((v) => (
-                    <label key={v} className={`seg-opt ${st.credible === v ? 'seg-opt--on' : ''}`}>
-                      <input type="radio" name={`pf-${s.id}`} checked={st.credible === v} onChange={() => onRun((_c, r) => setPfCredible(r, s.id, v))} />
-                      {t(v === 'yes' ? 'pf.yes' : 'pf.no')}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <details className="pf-pins">
-                <summary>
-                  {t('pf.attach')} ({st.pins.length})
-                </summary>
-                {usable.length === 0 ? (
-                  <p className="empty">{t('pf.noPins')}</p>
-                ) : (
-                  <ul>
-                    {usable.map((p) => (
-                      <li key={p.lineId}>
-                        <label className="check">
-                          <input type="checkbox" checked={st.pins.includes(p.lineId)} onChange={() => onRun((cc, r) => togglePfPin(cc, r, s.id, p.lineId))} />
-                          <span>
-                            <strong>{speakerName(c, lineById(c, p.lineId)?.speaker ?? '')}:</strong> {shortText(c, p.lineId, 110)}
-                          </span>
-                        </label>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </details>
-            </li>
-          );
-        })}
-      </ol>
-      <fieldset className="pf-decision">
-        <legend>{t('decision.ruling')}</legend>
-        <p className="muted" aria-live="polite">
-          {complete ? t(`pf.follows.${follows}`) : t('pf.incomplete')}
-        </p>
-        <div className="seg">
-          {(['call_defence', 'acquit'] as const).map((d) => (
-            <label key={d} className={`seg-opt ${chosen === d ? 'seg-opt--on' : ''}`}>
-              <input type="radio" name="pf-decision" checked={chosen === d} disabled={!complete} onChange={() => setDecision(d)} />
-              {t(`pf.${d}`)}
-            </label>
-          ))}
-        </div>
-        {complete && chosen && chosen !== follows && (
-          <p className="warn">
-            <AlertTriangle size={16} aria-hidden /> {t('pf.mismatch')}
-          </p>
-        )}
-      </fieldset>
+    <div className="comparison">
+      <h2>
+        <Scale size={20} aria-hidden /> {t('compare.panelTitle')}
+      </h2>
+      <p className="muted">{t('compare.panelIntro')}</p>
+      {block(t('compare.agreed'), cp.agreed, 'comparison-block--agreed')}
+      {block(t('compare.disputed'), cp.disputed, 'comparison-block--disputed')}
+      <div className="comparison-sides">
+        {block(t('compare.says', { who: side('prosecution') }), cp.prosecution, 'comparison-block--side')}
+        {block(t('compare.says', { who: side('defence') }), cp.defence, 'comparison-block--side')}
+      </div>
       <div className="stage-actions">
-        <button type="button" className="btn btn--primary" disabled={!complete || !chosen} onClick={() => setConfirm(true)}>
-          <Gavel size={16} aria-hidden /> {t('decision.confirm')}
+        <button ref={primary} type="button" className="btn btn--primary" onClick={onNext}>
+          {t('dialogue.continue')}
         </button>
       </div>
-      {confirm && chosen && (
-        <Dialog
-          title={t('decision.confirmTitle')}
-          onClose={() => setConfirm(false)}
-          actions={
-            <>
-              <button type="button" className="btn btn--ghost" onClick={() => setConfirm(false)} data-autofocus>
-                {t('decision.back')}
-              </button>
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={() => {
-                  sfx.gavel();
-                  onRun((cc, r) => recordPf(cc, r, chosen));
-                }}
-              >
-                {t(`pf.${chosen}`)}
-              </button>
-            </>
-          }
-        >
-          <p>{t(`pf.confirm.${chosen}`)}</p>
-        </Dialog>
-      )}
     </div>
   );
 }

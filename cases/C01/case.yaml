@@ -69,6 +69,10 @@ exhibits:
       - "At about 7.00 am on 15/03/2026 I found the motorcycle missing. I did not see who took it."
       - "According to the security guard on duty, a man wearing a dark jacket rode a motorcycle out of the car park at about 11.40 pm."
       - "I did not give anyone permission to take my motorcycle. I make this report for further action."
+    tenderedBy: tpr_siti
+    source: "Made by PW2 at Balai Polis Sentul on the morning after, and identified by him in court."
+    relatesTo: [property, consent, identity]
+    concern: "The description of the man is what the guard told PW2, not what PW2 saw himself."
   - id: P2
     title: "Rough sketch plan of the scene, drawn by the IO"
     kind: plan
@@ -76,12 +80,17 @@ exhibits:
       - "Not to scale. Guardhouse at the main entrance. Exit lane on the far side of the compound, about 20 m from the guardhouse window."
       - "Streetlight at the exit lane marked “X: not working (per management)”."
       - "Block C car park behind the exit lane. CCTV camera on Block C wall marked “system down since February”."
+    tenderedBy: tpr_siti
+    source: "Drawn by PW3, the IO, when she visited the scene on 15 March."
+    relatesTo: [identity]
+    concern: "Not to scale. The distances are the IO's estimates."
 
 slots:
   - id: property
     label: "Movable property: a motor vehicle"
     kind: ingredient
     claims: [L-022, L-001]
+    test: "Theft is of movable property (PC s.378). Under s.379A, the thing taken must be a motor vehicle, or a part of one."
     questions:
       - id: q_property
         text: "Was the thing taken movable property, and a motor vehicle?"
@@ -92,6 +101,7 @@ slots:
     label: "In another person's possession"
     kind: ingredient
     claims: [L-022]
+    test: "The property must be taken out of someone else's possession (PC s.378)."
     questions:
       - id: q_possession
         text: "Was the motorcycle in someone else's possession when it was taken?"
@@ -102,6 +112,7 @@ slots:
     label: "Taken without consent"
     kind: ingredient
     claims: [L-022]
+    test: "It must be moved without that person's consent (PC s.378)."
     questions:
       - id: q_consent
         text: "Was it taken without the owner's consent?"
@@ -112,6 +123,7 @@ slots:
     label: "Dishonest intention"
     kind: ingredient
     claims: [L-022]
+    test: "The taker must intend to take it dishonestly: to cause wrongful gain to one person or wrongful loss to another (PC s.24)."
     questions:
       - id: q_dishonest
         text: "Whoever took it: was the intention dishonest?"
@@ -123,6 +135,7 @@ slots:
     label: "Taken by the OKT (identity)"
     kind: ingredient
     claims: [L-022, L-009]
+    test: "The prosecution must prove it was the OKT who took it. Where that rests on a witness's identification, look at the conditions: how long, how far, the light, whether he knew the man, the gap in time, and any discrepancies (Turnbull, per case law)."
     questions:
       - id: q_id_reliable
         text: "Is PW1's identification of the OKT reliable? Pick your reasons."
@@ -151,7 +164,7 @@ script:
     text: "Mahkamah bersidang. Kes PP lwn Faizal bin Azmi. Pihak-pihak hadir."
     translation: "The court is in session. The case of PP versus Faizal bin Azmi. The parties are present."
     evidence: false
-    tip: "Everything said in court goes into the Court Record (CRT). You can search it and pin lines from it at any time."
+    tip: "Everything said in court goes into the Court Record (CRT). You can open it and search it at any time, from the bar at the bottom."
   - type: line
     id: tpr_intro
     speaker: tpr_siti
@@ -376,14 +389,6 @@ script:
     key: true
     text: "Not long. Two, three seconds. He was going fast."
     tip: "How long did the witness have the man in view?"
-  - type: task
-    id: task_pin
-    by: clerk
-    do: pin
-    lines: [pw1_distance, pw1_glimpse]
-    text: "(A folded note from the clerk.) Yang Arif, Tuan Rosli always says: pin what goes to identity, as you hear it. The distance and the time PW1 had him."
-    done: "Both lines are in your notebook. In chambers, you can only rely on what you pinned."
-
   - type: line
     id: pw1_led
     q: "And the light at the exit lane was good, so you could see his face clearly, isn't it?"
@@ -400,6 +405,13 @@ script:
     correct: rephrase
     accept: [sustain]
     claims: [L-030]
+    reply:
+      by: tpr_siti
+      text: "Yang Arif, I am only summarising what the witness told the police. I can move on quickly."
+    reasons:
+      - { id: disputed, label: "It suggests the answer on the lighting, which is the point in dispute", rating: best, feedback: "Your reason was the right one: a leading question may not be asked in chief on a disputed point if the other side objects (Evidence Act s.141, s.142(1))." }
+      - { id: never, label: "Leading questions are never allowed", rating: poor, feedback: "That reason goes too far. Leading questions are allowed on introductory or undisputed matters, and in cross-examination (Evidence Act s.142(2))." }
+      - { id: summary, label: "The TPR is only summarising, so it does no harm", rating: wrong, feedback: "Calling it a summary does not change what it does: it put the answer on the disputed point into the witness's mouth (Evidence Act s.141)." }
     hint: "Does the question suggest its own answer? Is the lighting introductory, or disputed? If you uphold it, does the TPR still need an answer on the lighting?"
     feedback:
       rephrase: "You sustained the objection and let the TPR ask again in proper form. The question suggested the answer on a disputed point, which s.142(1) of the Evidence Act forbids in examination-in-chief, and the rephrased question got PW1's own account of the light."
@@ -636,6 +648,13 @@ script:
     correct: rephrase
     accept: [sustain]
     claims: [L-032]
+    reply:
+      by: dc_priya
+      text: "Yang Arif, his eyesight goes to the identification. I am entitled to test it."
+    reasons:
+      - { id: form, label: "The subject is fair, but the question is needlessly offensive in form", rating: best, feedback: "Your reason was exact: the court forbids a question that is needlessly offensive in form, even when its subject is proper (Evidence Act s.152)." }
+      - { id: subject, label: "His eyesight has nothing to do with the case", rating: wrong, feedback: "His eyesight goes straight to the identification. The problem was the insult, not the subject (Evidence Act s.152)." }
+      - { id: test, label: "Counsel is entitled to test the witness's eyesight", rating: good, feedback: "True of the subject, and a good reason to let counsel ask again. But the way this question was put still had to be forbidden (Evidence Act s.152)." }
     hint: "His eyesight is relevant to identification. Is it the subject of the question that is wrong, or the way it was put?"
     feedback:
       rephrase: "Right. The court must forbid a question that is needlessly offensive in form (Evidence Act s.152), but his eyesight was a fair subject, so letting counsel rephrase kept a relevant line of questions."
@@ -666,9 +685,8 @@ script:
     stage: cross
     key: true
     when: [{ beat: o_leading, is: [sustain, overrule] }]
-    conflicts: [pw1_led]
     text: "No. That week it was spoilt. Only the guardhouse light."
-    tip: "If you let the TPR's leading question stand, compare this with what PW1 said in chief."
+    tip: "If you let the TPR's leading question stand, use Compare… to set this beside what PW1 said in chief."
   - type: line
     id: pw1_first_time
     cue: murmur
@@ -683,18 +701,15 @@ script:
     stage: cross
     mood: nervous
     key: true
-    conflicts: [pw1_face_statement]
     text: "Yes. But I am sure it is him. | Now I remember very clearly. Very clearly."
-    tip: "Does this fit with what he told the police the morning after? Try “Note a conflict”."
+    tip: "Does this fit with what he told the police the morning after?"
   - type: task
-    id: task_link
+    id: task_compare
     by: clerk
-    do: link
-    a: [pw1_face_statement]
-    b: [pw1_sure_now]
-    link: contradiction
-    text: "(Another note.) Yang Arif, the morning after he gave no face, and now he remembers it “very clearly”. Tuan Rosli would link those two as a contradiction. Use “Note a conflict” on a line, or “Link with…” in your notebook."
-    done: "The contradiction is in your notebook. Links like this carry weight in your judgment."
+    do: compare
+    challenge: ch_face
+    text: "(A folded note from the clerk.) Yang Arif, the morning after, he gave the police no face. Now he remembers it “very clearly”. Tuan Rosli says: don't decide here who is lying. Set the two side by side, say what kind of discrepancy it is, and decide what the court does about it."
+    done: "Noted. It goes with you to chambers, where you decide how much it matters."
   - type: line
     id: pw1_cap
     q: "Was his head covered at all? A cap?"
@@ -716,7 +731,6 @@ script:
     speaker: pw1
     stage: reexam
     key: true
-    conflicts: [pw1_face_statement]
     text: "The face. And the way he sat on the bike, a bit bent. | Every night I see so many people. I know faces, Yang Arif."
 
   - { type: call, id: call_pw2, witness: pw2, label: PW2, oath: "The owner of the motorcycle. Affirmed." }
@@ -874,7 +888,6 @@ script:
     stage: cross
     key: true
     exhibit: P1
-    conflicts: [pw1_reexam_sure]
     text: "The guard told me that, that morning. Dark jacket. | He said nothing about the face. Nothing. I asked him."
     tip: "The earliest written account of the man has no face in it. Compare it with PW1's evidence today."
   - type: line
@@ -913,6 +926,13 @@ script:
     strikes: pw3_intro
     correct: overrule
     claims: [L-030]
+    reply:
+      by: tpr_siti
+      text: "Yang Arif, it is only her name and posting."
+    reasons:
+      - { id: introductory, label: "It is leading, but only on introductory, undisputed matters", rating: best, feedback: "Your reason was exact: the court shall permit leading questions on introductory or undisputed matters (Evidence Act s.142(2))." }
+      - { id: any_leading, label: "Every leading question in chief must be stopped", rating: wrong, feedback: "Not so. Leading questions in chief are stopped on disputed matters. On introductory or undisputed ones the court shall permit them (Evidence Act s.142(2))." }
+      - { id: police, label: "A police officer can be led, because she is a professional witness", rating: poor, feedback: "There is no rule like that. The question could be asked because of what it was about, not who was answering (Evidence Act s.142(2))." }
     hint: "A leading question suggests its answer, yes. But what is it about? Does anyone dispute who the IO is?"
     feedback:
       overrule: "Right. The question was leading, but on introductory, undisputed matters, which the court shall permit (Evidence Act s.142(2))."
@@ -947,6 +967,13 @@ script:
     strikes: pw3_hearsay
     correct: sustain
     claims: [L-017]
+    reply:
+      by: tpr_siti
+      text: "Yang Arif, it only explains how the IO came to suspect the OKT."
+    reasons:
+      - { id: truth, label: "The IO repeats an absent neighbour's words, and they are offered as true", rating: best, feedback: "Your reason was exact. Oral evidence must be direct (Evidence Act s.60), and the answer went on to say the OKT is “known as a motorbike thief”, which was plainly offered as true." }
+      - { id: police, label: "Statements to the police are never evidence", rating: poor, feedback: "Too broad. A witness's own earlier statement can be proved, for example to corroborate them (Evidence Act s.157). The problem here was that the IO was repeating someone else who was not called (s.60)." }
+      - { id: explains, label: "It only explains the investigation, so it can stay", rating: wrong, feedback: "The TPR's reason did not fit the answer. It went beyond how the investigation began, to an absent neighbour saying the OKT is a thief. That is hearsay (Evidence Act s.60)." }
     hint: "Oral evidence must be direct: something the witness saw or heard themselves. Is Puan Lee in court?"
     feedback:
       sustain: "You rightly sustained the hearsay objection. The IO was repeating what an absent neighbour said, to prove it true (Evidence Act s.60)."
@@ -1122,6 +1149,13 @@ script:
     strikes: okt_alibi
     correct: sustain
     claims: [L-019]
+    reply:
+      by: dc_priya
+      text: "Yang Arif, my client is only telling the court where he was. Surely he may say that."
+    reasons:
+      - { id: notice, label: "No written notice of the alibi was given, so the prosecution could not investigate it", rating: best, feedback: "Your reason was exact. Alibi evidence needs written notice and reasonable time for the prosecution to investigate (CPC s.402A(3)), and the case file says none was served." }
+      - { id: lies, label: "An alibi raised this late is probably untrue", rating: wrong, feedback: "Whether it is true is not the question. The rule is about notice (CPC s.402A(3)), and the court makes no finding on the alibi itself." }
+      - { id: own_words, label: "The accused may always say where he was", rating: poor, feedback: "Not where it is alibi evidence given without notice. CPC s.402A(3) allows it only after written notice and time to investigate." }
     hint: "Check the case file notes. Was written notice of the alibi given to the prosecution?"
     feedback:
       sustain: "You rightly excluded the alibi. No written notice was given, so the prosecution had no chance to investigate it (CPC s.402A(3))."
@@ -1216,6 +1250,8 @@ script:
     when: [{ beat: pf, is: call_defence }, { beat: o_hearsay, is: overrule }]
     refs: [pw3_hearsay]
     text: "Further, Puan Lee's information, which is before the court, places the OKT around the motorbikes that very week."
+
+  - { type: comparison, id: comparison, when: [{ beat: pf, is: call_defence }] }
 
   - { type: phase, id: ph_judg, phase: judgment, when: [{ beat: pf, is: call_defence }] }
   - { type: chambers, id: chambers, when: [{ beat: pf, is: call_defence }] }
@@ -1312,19 +1348,7 @@ reasoning:
         not_proved: "Identity was rightly found not proved. A fleeting glimpse of a stranger in poor light, first confirmed in the dock, is the classic unsafe identification."
         proved: "Identity should not have been found proved. Every Turnbull factor was against the identification, and nothing else supported it."
       pf: either
-  links:
-    - a: [pw1_face_statement, pw2_report_guard]
-      b: [pw1_sure_now, pw1_reexam_sure]
-      type: contradiction
-      note: "PW1 gave no face at all the morning after, yet eight months later remembers the face “very clearly”."
-    - a: [pw1_no_parade, pw1_no_parade_en]
-      b: [pw3_no_parade]
-      type: corroboration
-      note: "PW1 and the IO both confirm there was never an identification parade."
-    - a: [pw1_led]
-      b: [pw1_light_x]
-      type: contradiction
-      note: "Led by the TPR, PW1 said the light let him see the face “clearly”. In cross-examination he agreed the streetlight was broken."
+  links: []
   primaFacie:
     call_defence: good
     acquit: best
@@ -1383,6 +1407,122 @@ appeal:
   kind: appeal
   adverse: "The appellant, Faizal bin Azmi, appeals against his conviction and sentence."
   favourable: "The Public Prosecutor appeals against the acquittal of the respondent, Faizal bin Azmi."
+
+challenges:
+  - id: ch_face
+    a: [pw1_face_statement, pw2_report_guard, P1]
+    b: [pw1_sure_now, pw1_reexam_sure]
+    issue: "The morning after, PW1 gave no description of the face. Eight months later, he says he remembers it very clearly."
+    labels: { material: best, unresolved: good, explained: poor, minor: wrong }
+    labelFeedback:
+      material: "You treated it as material. It goes to the only real issue, identity, and growing certainty over time is one of the warning signs Turnbull lists as a discrepancy to weigh."
+      unresolved: "Fair: nothing in the record explains it. But it is also material, because it goes to identity, the only real issue in the case."
+      explained: "Nothing in the record explains it. “I know faces” is a claim, not an explanation of why the face was missing the morning after."
+      minor: "This was not minor. It goes to identity, and identity is the whole case."
+    responses:
+      - id: note
+        label: "Note it for the judgment, and let counsel carry on"
+        rating: best
+        feedback: "Right. Counsel is testing the witness. The court notes the point and decides its weight at the end, on the whole record."
+      - id: invite_tpr
+        label: "Invite the TPR to deal with it in re-examination"
+        rating: good
+        feedback: "Fair, and it gave the prosecution a chance to answer the point. It was also something the TPR could see for herself."
+        reaction: { by: tpr_siti, text: "I am obliged, Yang Arif. I will." }
+      - id: lying
+        label: "Tell PW1 the court thinks he is making it up"
+        rating: wrong
+        feedback: "A discrepancy is not a finding that a witness is lying. Honest witnesses are often mistaken, and the court decides credibility in the judgment, not in the middle of cross-examination."
+        reaction: { by: pw1, text: "Yang Arif… I am not lying. I am not." }
+  - id: ch_light
+    a: [pw1_led]
+    b: [pw1_light_x]
+    issue: "In chief, led by the TPR, PW1 agreed he saw the face “clearly”. In cross-examination, he agreed the streetlight was broken and there was only the guardhouse light."
+    labels: { material: best, unresolved: good, explained: poor, minor: wrong }
+    labelFeedback:
+      material: "Material: lighting is a core condition of any identification, and the clearer answer was the one the TPR put in his mouth."
+      unresolved: "Nothing resolves it, true. It is also material, because the light is a core condition of the sighting."
+      explained: "Nothing explains it. If anything, the leading question explains where the “clearly” came from."
+      minor: "Not minor: the light at the exit lane is one of the main conditions of the identification."
+    responses:
+      - id: note
+        label: "Note it for the judgment"
+        rating: best
+        feedback: "Right. The earlier answer stays on the record as it was ruled. How much weight it carries is for the judgment."
+      - id: strike
+        label: "Strike out “Yes. Clearly” now"
+        rating: poor
+        feedback: "The answer had already been ruled on when the objection was decided. A later conflict is something to weigh in the judgment, rather than a reason to take an answer off the record."
+  - id: ch_photo
+    a: [pw1_sure_now, pw1_reexam_sure, pw1_dock_id]
+    b: [pw3_photo]
+    issue: "PW1 says he is sure. The IO says that before trial he was shown a single photograph of the OKT, and said only “Maybe. Looks like.”"
+    labels: { material: best, unresolved: good, explained: wrong, minor: wrong }
+    labelFeedback:
+      material: "Material. A single photograph shown before trial can become what the witness remembers, and his answer then was “maybe”."
+      unresolved: "It is not explained, true. It is material too: it may be where his certainty came from."
+      explained: "Nothing explains it. If anything, the photograph may explain why he is now so sure."
+      minor: "Not minor. It may be the source of the certainty the prosecution relies on."
+    responses:
+      - id: note
+        label: "Note it for the judgment"
+        rating: best
+        feedback: "Right. Your own question brought it out; the parties can deal with it in submissions, and you weigh it at the end."
+      - id: invite_dc
+        label: "Invite defence counsel to cross-examine on it"
+        rating: good
+        feedback: "Fair. An answer to the court's question can only be cross-examined on with the court's leave (Evidence Act s.165), so offering it was proper."
+        reaction: { by: dc_priya, text: "I am grateful, Yang Arif. Only one question: Inspektor, the guard said “maybe”? (She nods.) Thank you." }
+  - id: ch_date
+    a: [P1]
+    b: [pw3_received]
+    expected: false
+    issue: "The IO first said she received the report on 16 March. She corrected herself to 15 March, the date on P1."
+    labels: { explained: best, minor: best, unresolved: poor, material: wrong }
+    labelFeedback:
+      explained: "Right. She corrected herself at once, and the correction matches the report. Not every slip is a reason to doubt a witness."
+      minor: "Right. A one-day slip in the date she received the report, corrected at once, does not touch any ingredient."
+      unresolved: "It was resolved. She corrected herself, and P1 is dated 15 March."
+      material: "This was not material. The date the IO received the report proves nothing about who took the motorcycle, and she corrected it at once."
+    responses:
+      - id: none
+        label: "Nothing more is needed. Let the TPR carry on"
+        rating: best
+        feedback: "Right. A corrected slip on a side point needs no action from the bench."
+      - id: doubt
+        label: "Note that the IO's evidence is unreliable"
+        rating: wrong
+        feedback: "One corrected slip on a date that does not matter is no reason to doubt the rest of her evidence."
+
+comparison:
+  agreed:
+    - { text: "A Honda EX5, WXY 4821, was parked and locked at Block C at about 9 pm, and was gone the next morning.", refs: [pw2_parked] }
+    - { text: "The owner gave nobody permission to take it, and it was never recovered.", refs: [pw2_consent, pw3_no_recovery] }
+    - { text: "There was no CCTV for that night, no fingerprints, and no identification parade.", refs: [pw3_no_cctv, pw3_no_parade] }
+    - { text: "The OKT lives in Block A of the same flats.", refs: [pw3_arrest, okt_nearby] }
+  disputed:
+    - { text: "Whether PW1's sighting at the exit lane is reliable enough to identify the rider.", refs: [pw1_saw, pw1_glimpse, pw1_distance] }
+    - { text: "Whether the OKT was the man on the motorcycle. He denies it on oath.", refs: [okt_denial, okt_put] }
+  prosecution:
+    - { text: "PW1 was firm in court that the OKT is the man, and he sees faces every night.", refs: [pw1_sure_now, pw1_reexam_sure] }
+    - { text: "The OKT lives two minutes away and knows where the bikes are parked.", refs: [okt_nearby] }
+    - { text: "PW1 said in chief that he saw the face clearly.", refs: [pw1_led], when: [{ beat: o_leading, is: overrule }] }
+    - { text: "A neighbour's information places the OKT around the motorbikes that week.", refs: [pw3_hearsay], when: [{ beat: o_hearsay, is: overrule }] }
+    - { text: "The defence is a bare denial.", refs: [okt_denial] }
+  defence:
+    - { text: "Two or three seconds, from about twenty metres, with the streetlight broken, of a man PW1 had never seen before.", refs: [pw1_glimpse, pw1_distance, pw1_stranger] }
+    - { text: "No identification parade: the first time PW1 pointed at the OKT was in the dock, eight months later.", refs: [pw1_dock_id, pw3_no_parade] }
+    - { text: "The morning after, PW1 gave no description of the face at all.", refs: [pw1_face_statement, pw2_report_guard] }
+    - { text: "PW1 was shown a single photograph of the OKT before trial, and said only “maybe”.", refs: [pw3_photo], when: [{ beat: bq_pw3, is: photo }] }
+    - { text: "PW1 was wearing reading glasses when he looked up.", refs: [pw1_eyes], when: [{ beat: o_insult, is: rephrase }] }
+
+lesson:
+  mattered:
+    - "PW1's own account of the sighting: two or three seconds, about twenty metres, a broken streetlight, a stranger."
+    - "The first identification was in the dock, with no parade. Anything that made his certainty grow, like the single photograph, cuts against it."
+    - "The owner's evidence, which proved every ingredient except identity."
+  alternative: "Acquitting at the close of the prosecution case and acquitting after the defence were both open on this record. A conviction would have needed better identification evidence, or something else in the record to support it."
+  takeaway: "A confident witness can be honestly mistaken. Judge the conditions of the sighting, not how sure the witness sounds in court."
 
 truth:
   - { time: "14 Mar, 9.00 pm", text: "Tan Kok Wai parks and locks his Honda EX5 at the Block C car park.", court: proved }

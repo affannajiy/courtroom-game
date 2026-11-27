@@ -95,5 +95,8 @@ The owner commits and pushes. Claude never commits or pushes.
 | Bench Book | reference cards with section and date checked | none (reference) |
 | Settings | difficulty, text speed, sound, reduced motion, save export/import, reset | none |
 
+## Revisions
+- **27 November 2026, hearing redesign (v0.3):** pins become quiet (no pin button or Notebook tab), the Statement Challenge replaces links, Chambers becomes Bench Notes, and a debrief card is added to the appeal. This revises Decisions 2, 6, 7 and 11. See `HEARING_REDESIGN.md`.
+
 ## Open questions
 None open. The design phase and the legal check (2026-11-22) are complete. The first build (v0.1) is done: C01, C02, C03, P01 and P05 ship; V01 waits on L-015 and L-016 (see README). Owner to-do: check post-2013 amendments on lom.agc.gov.my (LEGAL_SOURCES "Open risk"), and play-test the five cases.

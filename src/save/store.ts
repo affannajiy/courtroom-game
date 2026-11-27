@@ -3,7 +3,7 @@
 // before anything is replaced; a bad file is rejected, never repaired.
 
 import type { CaseFile, FindingId, Mode } from '../types/case';
-import { FINDINGS, MODES } from '../types/case';
+import { CHALLENGE_LABELS, FINDINGS, MODES } from '../types/case';
 import { RUN_VERSION, type Run, type RunCore } from '../engine/run';
 import type { MessageKey } from '../i18n';
 
@@ -118,7 +118,24 @@ function validCore(v: unknown, c: CaseFile): v is RunCore {
   if (v.v !== RUN_VERSION || v.caseId !== c.id || !MODES.includes(v.mode as Mode)) return false;
   if (!Number.isInteger(v.cursor) || (v.cursor as number) < 0 || (v.cursor as number) > c.script.length) return false;
   if (!isObj(v.results) || !Object.entries(v.results).every(([k, r]) => beatIds.has(k) && isId(r))) return false;
-  if (!Array.isArray(v.pins) || !v.pins.every((p) => isObj(p) && onlyKeys(p, ['lineId']) && lineIds.has(p.lineId as string))) return false;
+  if (!isObj(v.reasons) || !Object.entries(v.reasons).every(([k, r]) => beatIds.has(k) && isId(r))) return false;
+  const challengeIds = new Set((c.challenges ?? []).map((x) => x.id));
+  const citable = new Set([...lineIds, ...c.exhibits.map((x) => x.id)]);
+  if (
+    !isObj(v.challenges) ||
+    !Object.entries(v.challenges).every(
+      ([k, x]) =>
+        challengeIds.has(k) &&
+        isObj(x) &&
+        onlyKeys(x, ['a', 'b', 'at', 'label', 'response']) &&
+        citable.has(x.a as string) &&
+        lineIds.has(x.b as string) &&
+        Number.isInteger(x.at) &&
+        CHALLENGE_LABELS.includes(x.label as never) &&
+        isId(x.response),
+    )
+  )
+    return false;
   if (
     !Array.isArray(v.links) ||
     !v.links.every(
@@ -164,6 +181,14 @@ function validRun(v: unknown, cases: readonly CaseFile[]): v is Run {
 
 /** Parses and validates a save. Throws SaveError with a plain-language reason. */
 export function parseSave(text: string, cases: readonly CaseFile[]): Save {
+  return parseSaveInfo(text, cases).save;
+}
+
+/**
+ * As parseSave, and also says whether a case in progress was dropped because an older
+ * version of the game saved it (its shape cannot be carried over). Finished cases are kept.
+ */
+export function parseSaveInfo(text: string, cases: readonly CaseFile[]): { save: Save; droppedRun: boolean } {
   if (text.length > MAX_IMPORT_BYTES) throw new SaveError('import.tooBig');
   let raw: unknown;
   try {
@@ -195,8 +220,13 @@ export function parseSave(text: string, cases: readonly CaseFile[]): Save {
   }
   if (!isStrArr(data.benchbook)) throw new SaveError('import.shape');
   if (!validSettings(data.settings)) throw new SaveError('import.shape');
+  let droppedRun = false;
+  if (isObj(data.active) && Number.isInteger(data.active.v) && (data.active.v as number) < RUN_VERSION) {
+    data = { ...data, active: null };
+    droppedRun = true;
+  }
   if (data.active !== null && !validRun(data.active, cases)) throw new SaveError('import.shape');
-  return { ...(data as unknown as Save), version: SAVE_VERSION };
+  return { save: { ...(data as unknown as Save), version: SAVE_VERSION }, droppedRun };
 }
 
 export function serialise(save: Save): string {
@@ -205,6 +235,8 @@ export function serialise(save: Save): string {
 
 export interface StorageStatus {
   available: boolean;
+  /** A case in progress was saved by an older version and had to be dropped. */
+  droppedRun?: boolean;
 }
 
 export function loadFromStorage(cases: readonly CaseFile[]): { save: Save; status: StorageStatus } {
@@ -212,7 +244,8 @@ export function loadFromStorage(cases: readonly CaseFile[]): { save: Save; statu
     const text = window.localStorage.getItem(STORAGE_KEY);
     if (!text) return { save: emptySave(), status: { available: true } };
     try {
-      return { save: parseSave(text, cases), status: { available: true } };
+      const { save, droppedRun } = parseSaveInfo(text, cases);
+      return { save, status: { available: true, droppedRun } };
     } catch {
       // A stored save that no longer validates (for example, a case was removed) starts fresh
       // but is kept under a backup key rather than silently destroyed.

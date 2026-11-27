@@ -90,7 +90,7 @@ function caseStatus(c: CaseFile, save: ReturnType<typeof useGame>['save']): Mess
 }
 
 export function DocketScreen() {
-  const { save, go } = useGame();
+  const { save, go, droppedRun, dismissDropped } = useGame();
   const rec = appealRecord(save);
   const weeks = [...new Set(CASES.map((c) => c.week))].sort((a, b) => a - b);
   const done = (c: CaseFile) => !!save.records[c.id]?.first;
@@ -114,6 +114,14 @@ export function DocketScreen() {
           </p>
         </div>
       </header>
+      {droppedRun && (
+        <p className="warn" role="status">
+          {t('docket.droppedRun')}{' '}
+          <button type="button" className="link-btn" onClick={dismissDropped}>
+            {t('common.close')}
+          </button>
+        </p>
+      )}
       <p>{t('docket.intro')}</p>
       {weeks.map((w) => {
         const open = unlocked(w);

@@ -23,6 +23,9 @@ interface GameApi {
   screen: Screen;
   go: (s: Screen) => void;
   storageOk: boolean;
+  /** A case in progress was saved by an older version and could not be resumed. */
+  droppedRun: boolean;
+  dismissDropped: () => void;
   savedAt: Date | null;
   reducedMotion: boolean;
   activeCase: CaseFile | null;
@@ -60,6 +63,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [save, setSave] = useState<Save>(initial.current.save);
   const [screen, setScreen] = useState<Screen>({ name: 'title' });
   const [storageOk, setStorageOk] = useState(initial.current.status.available);
+  const [droppedRun, setDroppedRun] = useState(!!initial.current.status.droppedRun);
+  const dismissDropped = useCallback(() => setDroppedRun(false), []);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
   const systemReduced = useSystemReducedMotion();
   const reducedMotion = save.settings.motion === 'on' || (save.settings.motion === 'system' && systemReduced);
@@ -153,6 +158,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
       screen,
       go,
       storageOk,
+      droppedRun,
+      dismissDropped,
       savedAt,
       reducedMotion,
       activeCase,
@@ -166,7 +173,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       resetProgress,
       beginCareer,
     }),
-    [save, screen, go, storageOk, savedAt, reducedMotion, activeCase, updateRun, startCase, replay, recordResult, updateSettings, replaceSave, resetProgress, beginCareer],
+    [save, screen, go, storageOk, droppedRun, dismissDropped, savedAt, reducedMotion, activeCase, updateRun, startCase, replay, recordResult, updateSettings, replaceSave, resetProgress, beginCareer],
   );
 
   return <GameContext.Provider value={api}>{children}</GameContext.Provider>;

@@ -3,7 +3,7 @@
 
 import type { CaseFile, Category, Rating, SentenceOption, SentenceRule } from '../types/case';
 import { t } from '../i18n';
-import { isVisible, lineById, verdictFollows, type Outcome, type Run, type Verdict } from './run';
+import { exhibitStates, isVisible, lineById, struckLines, verdictFollows, type Outcome, type Run, type Verdict } from './run';
 
 export interface GradeItem {
   category: Category;
@@ -66,6 +66,9 @@ export function gradeRun(c: CaseFile, run: Run): Grade {
         text,
         ref: { beat: b.id, line: b.strikes },
       });
+      // The reason given with the ruling is graded on its own: a right ruling for a wrong reason is mixed.
+      const reason = b.reasons?.find((r) => r.id === run.reasons[b.id]);
+      if (reason) items.push({ category: 'procedure', rating: reason.rating, text: reason.feedback, ref: { beat: b.id } });
     }
   }
   if (c.kind === 'remand') via = 'order';
@@ -165,28 +168,43 @@ export function gradeRun(c: CaseFile, run: Run): Grade {
     }
   }
 
-  // Links (only once the player has reached the judgment stage, or the case ended at prima facie).
+  // Statement Challenges (and, for cases without them, the legacy conflict links).
+  // Only once the case reached prima facie or the judgment: a case that ended at the plea never heard the evidence.
   if (via === 'trial' || via === 'prima_facie') {
-    for (const exp of rm.links) {
-      const found = run.links.some(
-        (l) => l.type === exp.type && ((exp.a.includes(l.a) && exp.b.includes(l.b)) || (exp.a.includes(l.b) && exp.b.includes(l.a))),
-      );
-      const reachable = [...exp.a, ...exp.b].every((id) => {
-        const line = lineById(c, id);
-        return line ? true : false;
-      });
-      const anyVisible = exp.a.some((id) => isVisible(c, run, lineById(c, id)!)) && exp.b.some((id) => isVisible(c, run, lineById(c, id)!));
-      if (!reachable || !anyVisible) continue;
-      if (via === 'prima_facie') {
-        const allBeforePf = [...exp.a, ...exp.b].every((id) => c.script.findIndex((b) => b.id === id) < c.script.findIndex((b) => b.type === 'prima_facie'));
-        if (!allBeforePf) continue;
+    const pfAt = c.script.findIndex((b) => b.type === 'prima_facie');
+    const struck = struckLines(c, run);
+    const exhibits = exhibitStates(c, run);
+    // Could the judge have compared this? Struck lines and excluded exhibits never count.
+    const heard = (id: string): boolean => {
+      const line = lineById(c, id);
+      if (!line) return exhibits.some((x) => x.id === id && x.status !== 'excluded');
+      if (!isVisible(c, run, line) || struck.has(id)) return false;
+      return via !== 'prima_facie' || c.script.indexOf(line) < pfAt;
+    };
+    if (c.challenges) {
+      for (const ch of c.challenges) {
+        const raised = run.challenges[ch.id];
+        if (!raised) {
+          if (ch.expected !== false && ch.a.some(heard) && ch.b.some(heard))
+            items.push({ category: 'evidence', rating: 'poor', text: t('grade.challenge.missed', { issue: ch.issue }), ref: { line: ch.b[0] } });
+          continue;
+        }
+        items.push({ category: 'evidence', rating: ch.labels[raised.label], text: ch.labelFeedback[raised.label], ref: { line: raised.b } });
+        const resp = ch.responses.find((r) => r.id === raised.response);
+        if (resp) items.push({ category: 'procedure', rating: resp.rating, text: resp.feedback, ref: { line: raised.b } });
       }
-      items.push({
-        category: 'evidence',
-        rating: found ? 'best' : 'poor',
-        text: t(found ? 'grade.link.found' : 'grade.link.missed', { note: exp.note }),
-        ref: { line: exp.a[0] },
-      });
+    } else {
+      // Legacy: only contradictions can still be noted (Compare…); corroboration links have no control any more.
+      for (const exp of rm.links.filter((l) => l.type === 'contradiction')) {
+        if (!exp.a.some(heard) || !exp.b.some(heard)) continue;
+        const found = run.links.some((l) => (exp.a.includes(l.a) && exp.b.includes(l.b)) || (exp.a.includes(l.b) && exp.b.includes(l.a)));
+        items.push({
+          category: 'evidence',
+          rating: found ? 'best' : 'poor',
+          text: t(found ? 'grade.link.found' : 'grade.link.missed', { note: exp.note }),
+          ref: { line: exp.a[0] },
+        });
+      }
     }
   }
 

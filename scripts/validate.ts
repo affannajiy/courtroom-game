@@ -8,6 +8,7 @@ import { LineCounter, parseDocument, type Document } from 'yaml';
 import {
   AGES,
   BEAT_TYPES,
+  CHALLENGE_LABELS,
   CATEGORIES,
   DECISION_KINDS,
   EXHIBIT_KINDS,
@@ -400,6 +401,11 @@ export function validateCase(
       str(r, x, 'title', ['exhibits', i]);
       oneOf(r, x, 'kind', EXHIBIT_KINDS, ['exhibits', i]);
       if (strList(r, x, 'body', ['exhibits', i]).length === 0) r.error(['exhibits', i, 'body'], 'An exhibit needs some text in “body”.');
+      if (x.tenderedBy !== undefined && (!isStr(x.tenderedBy) || !castIds.has(x.tenderedBy)))
+        r.error(['exhibits', i, 'tenderedBy'], `“${String(x.tenderedBy)}” is not in this case's cast.`);
+      str(r, x, 'source', ['exhibits', i], true);
+      str(r, x, 'concern', ['exhibits', i], true);
+      strList(r, x, 'relatesTo', ['exhibits', i], true);
     });
   }
 
@@ -415,6 +421,7 @@ export function validateCase(
       str(r, s, 'label', p);
       const sk = oneOf(r, s, 'kind', ['ingredient', 'defence'] as const, p);
       if (sid && sk) slotKinds.set(sid, sk);
+      str(r, s, 'test', p, true);
       cite(s.claims, [...p, 'claims']);
       if (!isArr(s.claims) || s.claims.length === 0) r.error([...p, 'claims'], `Slot “${sid}” must cite at least one register ID.`);
       if (!isArr(s.questions) || s.questions.length === 0) return r.error([...p, 'questions'], `Slot “${sid}” needs at least one guided question.`);
@@ -444,13 +451,38 @@ export function validateCase(
     });
   }
 
+  if (isArr(c.exhibits))
+    c.exhibits.forEach((x, i) => {
+      if (!isObj(x) || !isArr(x.relatesTo)) return;
+      x.relatesTo.forEach((sid, k) => {
+        if (!isStr(sid) || !slotKinds.has(sid)) r.error(['exhibits', i, 'relatesTo', k], `“${String(sid)}” is not a slot in this case.`);
+      });
+    });
+
+  // --- Statement Challenges (ids first: script conditions may depend on them)
+  const challengeIds = new Set<string>();
+  const challengeResponses = new Map<string, Set<string>>();
+  if (c.challenges !== undefined) {
+    if (!isArr(c.challenges)) r.error(['challenges'], '“challenges” must be a list.');
+    else {
+      uniqueIds(r, c.challenges, ['challenges'], 'challenges').forEach((x) => challengeIds.add(x));
+      c.challenges.forEach((ch) => {
+        if (!isObj(ch) || !isStr(ch.id) || !isArr(ch.responses)) return;
+        challengeResponses.set(ch.id, new Set(ch.responses.flatMap((o) => (isObj(o) && isStr(o.id) ? [o.id] : []))));
+      });
+    }
+  }
+
   // --- Script
   const beatKinds = new Map<string, { type: string; values: Set<string>; index: number }>();
   const lineInfo = new Map<string, { evidence: boolean; noise: boolean; index: number }>();
   const counts: Record<string, number> = {};
   // Built-in condition: the verdict, however it was reached.
   beatKinds.set('verdict', { type: 'verdict', values: new Set(['guilty', 'not_guilty']), index: -1 });
+  // A challenge can be raised at any time, so a line may depend on how it was dealt with.
+  for (const [cid, values] of challengeResponses) beatKinds.set(cid, { type: 'challenge', values, index: -1 });
   const usedExhibits = new Set<string>();
+  const taskChallenges: { id: string; index: number; p: PathKey[] }[] = [];
   if (!isArr(c.script) || c.script.length === 0) r.error(['script'], 'The case needs a script.');
   else {
     uniqueIds(r, c.script, ['script'], 'beats');
@@ -459,6 +491,7 @@ export function validateCase(
       if (!isObj(b)) return r.error(p, 'Each beat needs a type and an id.');
       const bid = str(r, b, 'id', p) ?? `#${i}`;
       if (bid === 'verdict') r.error([...p, 'id'], '“verdict” is reserved for the built-in verdict condition. Pick another id.');
+      if (challengeIds.has(bid)) r.error([...p, 'id'], `“${bid}” is also the id of a challenge. Pick another id.`);
       const type = oneOf(r, b, 'type', BEAT_TYPES, p);
       if (!type) return;
       counts[type] = (counts[type] ?? 0) + 1;
@@ -552,6 +585,31 @@ export function validateCase(
             str(r, b.feedback, 'overrule', [...p, 'feedback']);
             if (b.rephrase === true) str(r, b.feedback, 'rephrase', [...p, 'feedback']);
           }
+          if (b.reply !== undefined) {
+            if (!isObj(b.reply)) r.error([...p, 'reply'], '“reply” needs a “by” and a “text”.');
+            else {
+              const by = b.reply.by;
+              if (!isStr(by) || !castIds.has(by)) r.error([...p, 'reply', 'by'], `“${String(by)}” is not in this case's cast.`);
+              else if (by === b.by) r.error([...p, 'reply', 'by'], 'The reply comes from the other side, not from the counsel who objected.');
+              str(r, b.reply, 'text', [...p, 'reply']);
+            }
+          }
+          if (b.reasons !== undefined) {
+            if (!isArr(b.reasons) || b.reasons.length < 2) r.error([...p, 'reasons'], 'Give at least two reasons to choose from.');
+            else {
+              uniqueIds(r, b.reasons, [...p, 'reasons'], 'reasons');
+              let best = 0;
+              b.reasons.forEach((o, k) => {
+                const op: PathKey[] = [...p, 'reasons', k];
+                if (!isObj(o)) return r.error(op, 'Each reason needs an id, label, rating and feedback.');
+                str(r, o, 'id', op);
+                str(r, o, 'label', op);
+                str(r, o, 'feedback', op);
+                if (oneOf(r, o, 'rating', RATINGS, op) === 'best') best++;
+              });
+              if (best === 0) r.error([...p, 'reasons'], 'At least one reason must be rated “best”.');
+            }
+          }
           beatKinds.set(bid, { type, values: new Set(rulings), index: i });
           break;
         }
@@ -600,21 +658,15 @@ export function validateCase(
           speakerOk('by');
           str(r, b, 'text', p);
           str(r, b, 'done', p);
-          const todo = oneOf(r, b, 'do', ['pin', 'link'] as const, p);
-          const earlier = (field: string): void =>
-            strList(r, b, field, p).forEach((lid, k) => {
-              const info = lineInfo.get(lid);
-              if (!info) r.error([...p, field, k], `“${lid}” is not an earlier line.`);
-              else if (info.noise) r.error([...p, field, k], `“${lid}” is a Challenge-only noise line.`);
-            });
-          if (todo === 'pin') earlier('lines');
-          if (todo === 'link') {
-            earlier('a');
-            earlier('b');
-            oneOf(r, b, 'link', ['contradiction', 'corroboration'] as const, p);
-          }
+          oneOf(r, b, 'do', ['compare'] as const, p);
+          const cid = str(r, b, 'challenge', p);
+          if (cid && !challengeIds.has(cid)) r.error([...p, 'challenge'], `“${cid}” is not one of this case's challenges.`);
+          if (cid) taskChallenges.push({ id: cid, index: i, p });
           break;
         }
+        case 'comparison':
+          if (!isObj(c.comparison)) r.error([...p, 'type'], 'A comparison beat needs a “comparison” section in the case.');
+          break;
         case 'prima_facie':
           beatKinds.set(bid, { type, values: new Set(['call_defence', 'acquit']), index: i });
           break;
@@ -634,6 +686,100 @@ export function validateCase(
     });
     const last = c.script[c.script.length - 1];
     if (!isObj(last) || last.type !== 'end') r.error(['script', c.script.length - 1], 'The script must finish with an “end” beat.');
+  }
+  if (isArr(c.challenges))
+    c.challenges.forEach((ch, i) => {
+      const p: PathKey[] = ['challenges', i];
+      if (!isObj(ch)) return r.error(p, 'Each challenge needs an id, a, b, issue, labels, labelFeedback and responses.');
+      str(r, ch, 'id', p);
+      str(r, ch, 'issue', p);
+      if (ch.expected !== undefined && typeof ch.expected !== 'boolean') r.error([...p, 'expected'], '“expected” must be true or false.');
+      const sideOk = (side: 'a' | 'b'): number[] =>
+        strList(r, ch, side, p).flatMap((id, k) => {
+          if (side === 'a' && exhibitIds.has(id)) return [-1];
+          const info = lineInfo.get(id);
+          if (!info) {
+            r.error([...p, side, k], `“${id}” is not a line${side === 'a' ? ' or an exhibit' : ''} in this case.`);
+            return [];
+          }
+          if (!info.evidence) r.error([...p, side, k], `“${id}” is not evidence, so it cannot be compared.`);
+          if (info.noise) r.error([...p, side, k], `“${id}” is a Challenge-only noise line, so other modes could never compare it.`);
+          return [info.index];
+        });
+      const aAt = sideOk('a');
+      const bAt = sideOk('b');
+      if (aAt.length && bAt.length && Math.max(...bAt) <= Math.min(...aAt.filter((x) => x >= 0), Infinity) && !aAt.includes(-1))
+        r.error([...p, 'b'], 'At least one “b” line must come after an “a” line: Compare… is raised on the later statement.');
+      let bestLabel = 0;
+      if (!isObj(ch.labels)) r.error([...p, 'labels'], `Rate every classification (${CHALLENGE_LABELS.join(', ')}).`);
+      for (const l of CHALLENGE_LABELS) {
+        const rating = isObj(ch.labels) ? ch.labels[l] : undefined;
+        if (!RATINGS.includes(rating as never)) r.error([...p, 'labels'], `Rate “${l}” (${RATINGS.join(', ')}).`);
+        if (rating === 'best') bestLabel++;
+        if (!isObj(ch.labelFeedback) || !isStr(ch.labelFeedback[l])) r.error([...p, 'labelFeedback'], `Write feedback for “${l}”.`);
+      }
+      if (isObj(ch.labels) && bestLabel === 0) r.error([...p, 'labels'], 'At least one classification must be rated “best”.');
+      if (!isArr(ch.responses) || ch.responses.length < 2) return r.error([...p, 'responses'], 'A challenge needs at least two responses.');
+      uniqueIds(r, ch.responses, [...p, 'responses'], 'responses');
+      let best = 0;
+      ch.responses.forEach((o, k) => {
+        const op: PathKey[] = [...p, 'responses', k];
+        if (!isObj(o)) return r.error(op, 'Each response needs an id, label, rating and feedback.');
+        str(r, o, 'id', op);
+        str(r, o, 'label', op);
+        str(r, o, 'feedback', op);
+        if (oneOf(r, o, 'rating', RATINGS, op) === 'best') best++;
+        if (o.reaction !== undefined) {
+          if (!isObj(o.reaction) || !isStr(o.reaction.by) || !castIds.has(o.reaction.by)) r.error([...op, 'reaction'], 'A reaction needs “by” (someone in the cast) and “text”.');
+          else str(r, o.reaction, 'text', [...op, 'reaction']);
+        }
+      });
+      if (best === 0) r.error([...p, 'responses'], 'At least one response must be rated “best”.');
+    });
+  for (const tc of taskChallenges) {
+    const ch = isArr(c.challenges) ? c.challenges.find((x) => isObj(x) && x.id === tc.id) : undefined;
+    if (!isObj(ch)) continue;
+    const before = (side: Json) => (isArr(side) ? side : []).some((id) => isStr(id) && (exhibitIds.has(id) || (lineInfo.get(id)?.index ?? Infinity) < tc.index));
+    if (!before(ch.a) || !before(ch.b)) r.error([...tc.p, 'challenge'], `The task comes before the lines of challenge “${tc.id}”. Put it after both sides have been heard.`);
+  }
+  if (c.comparison !== undefined) {
+    const cp = c.comparison;
+    if (!isObj(cp)) r.error(['comparison'], '“comparison” needs agreed, disputed, prosecution and defence lists.');
+    else
+      for (const k of ['agreed', 'disputed', 'prosecution', 'defence']) {
+        const list = cp[k];
+        if (!isArr(list) || list.length === 0) {
+          r.error(['comparison', k], `“comparison.${k}” must be a list with at least one point.`);
+          continue;
+        }
+        list.forEach((pt, i) => {
+          const pp: PathKey[] = ['comparison', k, i];
+          if (!isObj(pt)) return r.error(pp, 'Each point needs a “text”.');
+          str(r, pt, 'text', pp);
+          strList(r, pt, 'refs', pp, true).forEach((ref, j) => {
+            if (!lineInfo.has(ref)) r.error([...pp, 'refs', j], `“${ref}” is not a line in the script.`);
+          });
+          if (pt.when !== undefined) {
+            if (!isArr(pt.when)) return r.error([...pp, 'when'], '“when” must be a list of conditions.');
+            pt.when.forEach((w, j) => {
+              if (!isObj(w) || !isStr(w.beat)) return r.error([...pp, 'when', j], 'Each condition needs a “beat” and an “is”.');
+              const target = beatKinds.get(w.beat);
+              if (!target) return r.error([...pp, 'when', j], `The condition points at “${w.beat}”, which is not a decision, objection or challenge.`);
+              for (const v of isArr(w.is) ? w.is : [w.is])
+                if (typeof v !== 'string' || !target.values.has(v)) r.error([...pp, 'when', j], `“${String(v)}” is not a possible result of “${w.beat}”.`);
+            });
+          }
+        });
+      }
+  }
+  if (counts.comparison && c.comparison === undefined) r.error(['script'], 'The script has a comparison beat, so the case needs a “comparison” section.');
+  if (c.lesson !== undefined) {
+    if (!isObj(c.lesson)) r.error(['lesson'], '“lesson” needs mattered, alternative and takeaway.');
+    else {
+      if (strList(r, c.lesson, 'mattered', ['lesson']).length === 0) r.error(['lesson', 'mattered'], 'List at least one piece of evidence that mattered.');
+      str(r, c.lesson, 'alternative', ['lesson']);
+      str(r, c.lesson, 'takeaway', ['lesson']);
+    }
   }
   for (const x of exhibitIds) {
     if (!usedExhibits.has(x)) r.error(['exhibits'], `Exhibit ${x} is never produced in the script, so the player could never see it.`);
