@@ -56,6 +56,10 @@ exhibits:
       - "On 3/08/2026 I found that my motorcar Perodua Kancil BCD 2217 was no longer parked outside my house at Jalan Kenari 5, Taman Sri Muda."
       - "I did not give anyone permission to take my car. I suspect my cousin Hafiz bin Kamarul took it."
       - "I make this report for police action."
+    tenderedBy: tpr_siti
+    source: "Made by PW1 at Balai Polis Seksyen 11 on 14 August, and identified by him in court."
+    relatesTo: [possession, consent]
+    concern: "Made eleven days after the car went, and the morning after the cousins quarrelled over money."
   - id: D1
     title: "Screenshot of WhatsApp messages between Rosli and Hafiz"
     kind: chat
@@ -64,12 +68,17 @@ exhibits:
       - "(Translation: Just use the car. I have the Bezza now.)"
       - "Hafiz (12/12/2025, 21:16): Ok bang, terima kasih. Roadtax aku bayar."
       - "(Translation: OK brother, thank you. I'll pay the road tax.)"
+    tenderedBy: dc_gerald
+    source: "A screenshot from the OKT's phone, put to PW1 in cross-examination. He agreed he sent the message."
+    relatesTo: [consent, dishonest]
+    concern: "Sent almost eight months before 3 August. It does not say how long the permission was meant to last."
 
 slots:
   - id: property
     label: "Movable property: a motor vehicle"
     kind: ingredient
     claims: [L-022, L-001]
+    test: "Theft is of movable property (PC s.378). Under s.379A, the thing taken must be a motor vehicle, or a part of one."
     questions:
       - id: q_property
         text: "Was the Kancil movable property, and a motor vehicle?"
@@ -80,6 +89,7 @@ slots:
     label: "In another person's possession"
     kind: ingredient
     claims: [L-022]
+    test: "The property must be taken out of someone else's possession (PC s.378)."
     questions:
       - id: q_possession
         text: "Was the Kancil in Rosli's possession?"
@@ -90,6 +100,7 @@ slots:
     label: "Taken without consent"
     kind: ingredient
     claims: [L-022]
+    test: "It must be moved without that person's consent (PC s.378). Here the question is whether a permission given before was still in place on 3 August."
     questions:
       - id: q_consent
         text: "Did Hafiz have Rosli's consent on 3 August?"
@@ -102,6 +113,7 @@ slots:
     label: "Dishonest intention"
     kind: ingredient
     claims: [L-022]
+    test: "The taker must intend to take it dishonestly: to cause wrongful gain to one person or wrongful loss to another (PC s.24)."
     questions:
       - id: q_dishonest
         text: "Did Hafiz take the car dishonestly?"
@@ -114,6 +126,7 @@ slots:
     label: "Moved by the OKT"
     kind: ingredient
     claims: [L-022]
+    test: "The prosecution must prove it was the OKT who moved it."
     questions:
       - id: q_by
         text: "Was it the OKT who moved the car?"
@@ -374,6 +387,13 @@ script:
     strikes: pw1_used_before
     correct: overrule
     claims: [L-030]
+    reply:
+      by: dc_gerald
+      text: "Yang Arif, this is cross-examination. Leading is rather the point of it."
+    reasons:
+      - { id: cross, label: "This is cross-examination of the other side's witness, where leading is allowed", rating: best, feedback: "Your reason was exact: leading questions may be asked in cross-examination (Evidence Act s.143(1))." }
+      - { id: undisputed, label: "It is only about undisputed matters", rating: poor, feedback: "Not here. How often Hafiz drove the car is very much disputed. The question could be put because it was cross-examination (Evidence Act s.143(1))." }
+      - { id: can_disagree, label: "The witness is free to say no, so it does no harm", rating: wrong, feedback: "That is not the test. Whether a leading question may be asked depends on who is asking and about what, not on whether the witness can disagree (Evidence Act s.142, s.143(1))." }
     hint: "Whose witness is PW1? Which part of his evidence are we in now?"
     feedback:
       overrule: "Right. Leading questions may be asked in cross-examination (Evidence Act s.143(1)), and the defence was cross-examining the prosecution's witness."
@@ -416,7 +436,7 @@ script:
     mood: nervous
     q: "Did you ever send him any message taking that permission back?"
     text: "No message. I told him by mouth. | …I think so. Hari Raya, maybe."
-    tip: "“I think so” and “maybe”. How sure is he that permission was ever withdrawn?"
+    tip: "“I think so” and “maybe”. How sure is he that the permission in D1 was ever taken back?"
   - type: line
     id: pw1_debt
     speaker: pw1
@@ -436,10 +456,9 @@ script:
     speaker: pw1
     stage: cross
     key: true
-    conflicts: [pw1_late]
     q: "From 3 August to 14 August, you knew the car was with Hafiz, didn't you?"
     text: "I thought maybe he had it. | Where else? Who else drives a Kancil with that tail light?"
-    tip: "He knew where the car was. Compare this with what he said in chief about the eleven days."
+    tip: "He knew where the car was. Use Compare… to set this beside what he said in chief about the eleven days."
   - type: line
     id: pw1_noise_bezza
     speaker: pw1
@@ -460,6 +479,15 @@ script:
     key: true
     q: "Encik Rosli, did Hafiz have your permission on 3 August?"
     text: "No. Not this time. | Last time is last time."
+  - type: line
+    id: pw1_reexam_family
+    speaker: pw1
+    stage: reexam
+    key: true
+    mood: nervous
+    when: [{ beat: ch_days, is: invite_tpr }]
+    q: "Encik Rosli, if you thought Hafiz had the car, why did you wait eleven days to go to the police?"
+    text: "Because he is family, Yang Arif. You don't call the police on family. | (He looks at his hands.) Then on the thirteenth he said he cannot pay. So."
   - type: line
     id: lunch_break
     cue: stand
@@ -577,7 +605,7 @@ script:
     key: true
     when: [{ beat: pf, is: call_defence }]
     q: "What happened on 13 August?"
-    text: "He called me about the RM 3,000. He said if I don't pay by the end of the month, he will make me suffer. | Two days later, the police came to my factory."
+    text: "He called me about the RM 3,000. He said if I don't pay by the end of the month, he will make me suffer. | The next day the police came to my factory. (He stops.) No. Two days. The fifteenth."
   - type: line
     id: dw1_ashamed
     speaker: okt
@@ -642,6 +670,13 @@ script:
     strikes: dw2_hearsay
     correct: sustain
     claims: [L-017]
+    reply:
+      by: dc_gerald
+      text: "Yang Arif, Puan Kamala has lived next door for twenty years. The whole taman knows the car was given to him."
+    reasons:
+      - { id: direct, label: "She did not hear Rosli say it. She repeats the OKT's mother, and offers it as true", rating: best, feedback: "Your reason was exact. Oral evidence must be direct: something the witness heard herself (Evidence Act s.60). This was Rosli's words, through the OKT's mother, through Puan Kamala." }
+      - { id: taman, label: "What the whole neighbourhood knows may be repeated", rating: wrong, feedback: "Talk in the taman is still other people's words. Unless she heard it herself, it is not direct evidence (Evidence Act s.60)." }
+      - { id: biased, label: "The OKT's mother would naturally take her son's side", rating: poor, feedback: "Whether the mother is biased was not the point. The answer was not direct evidence, whoever first said it (Evidence Act s.60)." }
     hint: "Did Puan Kamala hear Rosli say this herself?"
     feedback:
       sustain: "You rightly sustained it. Puan Kamala was repeating what the OKT's mother told her about what Rosli said, to prove it true. Oral evidence must be direct (Evidence Act s.60)."
@@ -748,6 +783,16 @@ script:
     when: [{ beat: pf, is: call_defence }]
     refs: [pw1_no_consent, pw1_reexam, dw1_debt_admit]
     text: "Yang Arif, PW1 is the owner, and he was clear: no permission this time. | Old permission is not permanent permission. The OKT kept a car that was not his while refusing to pay his debt."
+  - type: line
+    id: sub_tpr_family
+    speaker: tpr_siti
+    stage: submission
+    evidence: false
+    when: [{ beat: pf, is: call_defence }, { beat: ch_days, is: invite_tpr }]
+    refs: [pw1_reexam_family]
+    text: "As for the eleven days, PW1 told the court why. He did not want to call the police on his own cousin."
+
+  - { type: comparison, id: comparison, when: [{ beat: pf, is: call_defence }] }
 
   - { type: phase, id: ph_judg, phase: judgment, when: [{ beat: pf, is: call_defence }] }
   - { type: chambers, id: chambers, when: [{ beat: pf, is: call_defence }] }
@@ -836,23 +881,7 @@ reasoning:
         doubt: "Hafiz never denied having the car."
         not_proved: "Hafiz accepted he had and used the car."
       pf: yes
-  links:
-    - a: [pw1_no_consent, pw1_reexam]
-      b: [pw1_whatsapp]
-      type: contradiction
-      note: "Rosli denies permission, but his own message (D1) told Hafiz to use the car, and he never withdrew it in writing."
-    - a: [pw1_used_before, pw1_used_open, pw2_found]
-      b: [dw2_all_time, dw2_rosli_drove]
-      type: corroboration
-      note: "The neighbour confirms what Rosli half-admitted: Hafiz used the car openly for two years."
-    - a: [pw1_quarrel]
-      b: [dw1_threat]
-      type: corroboration
-      note: "Both cousins place the money quarrel the day before the police report."
-    - a: [pw1_late]
-      b: [pw1_knew, pw1_asked_back]
-      type: contradiction
-      note: "Rosli says he spent eleven days looking for the car, yet he knew Hafiz had it and never asked for it back."
+  links: []
   primaFacie:
     call_defence: best
     acquit: good
@@ -898,6 +927,109 @@ appeal:
   kind: appeal
   adverse: "The appellant, Hafiz bin Kamarul, appeals against his conviction and sentence."
   favourable: "The Public Prosecutor appeals against the acquittal of the respondent, Hafiz bin Kamarul."
+
+challenges:
+  - id: ch_permission
+    a: [D1, pw1_whatsapp]
+    b: [pw1_no_consent, pw1_no_withdraw, pw1_reexam]
+    issue: "PW1 says Hafiz had no permission on 3 August. His own message in December told Hafiz to “just use the car”, and he sent nothing taking it back."
+    labels: { material: best, unresolved: good, explained: poor, minor: wrong }
+    labelFeedback:
+      material: "You treated it as material. Consent is the heart of this case, and the owner's own words in D1 point the other way from his evidence."
+      unresolved: "Fair: nothing in the record settles it. It is also material, because consent is the real issue in the case."
+      explained: "He offered an explanation, that he took the permission back by mouth. But “I think so” and “Hari Raya, maybe” do not explain the message away."
+      minor: "This was not minor. If the permission was still in place on 3 August, there was no theft."
+    responses:
+      - id: note
+        label: "Note it for the judgment, and let counsel carry on"
+        rating: best
+        feedback: "Right. Whether the permission was ever taken back is for the judgment, on the whole record."
+      - id: clarify
+        label: "Ask PW1 yourself when and how he took the permission back"
+        rating: good
+        feedback: "Fair. The court may ask a question to clear a point up (Evidence Act s.165). Here counsel was already on it, and his answer made it no clearer."
+        reaction: { by: pw1, text: "(He glances at the front bench, then away.) Hari Raya, Yang Arif. At my mother's house. Everybody was there. I said… something. I don't remember the words." }
+      - id: consented
+        label: "Tell PW1 that his own message shows he consented"
+        rating: wrong
+        feedback: "That decides the issue before the court has heard the whole case. A discrepancy is weighed in the judgment, not announced in the middle of cross-examination."
+        reaction: { by: pw1, text: "(Quietly.) That was December, Yang Arif. December." }
+  - id: ch_days
+    a: [pw1_late]
+    b: [pw1_knew, pw1_asked_back]
+    issue: "In chief, PW1 spent the eleven days before his report looking for the car and asking around. In cross-examination, he says he thought Hafiz had it all along."
+    labels: { material: best, unresolved: good, explained: poor, minor: poor }
+    labelFeedback:
+      material: "Material. If he knew where the car was, the late report looks less like a search and more like the quarrel of 13 August. That goes to his motive, and so to his denial of consent."
+      unresolved: "Fair, nothing in his evidence so far resolves it. It is also material: it goes to why the report was made when it was."
+      explained: "Nothing in his evidence explained it at that point. He searched for a car he says he knew his cousin had."
+      minor: "Not minor. The timing of the report, the morning after a quarrel about money, is one of the main points in the defence case."
+    responses:
+      - id: note
+        label: "Note it for the judgment"
+        rating: best
+        feedback: "Right. The court notes it and weighs it at the end, with everything else about the timing of the report."
+      - id: invite_tpr
+        label: "Invite the TPR to deal with it in re-examination"
+        rating: good
+        feedback: "Fair. It gave the prosecution a chance to explain the delay. The answer you got cut both ways: family loyalty, and then the quarrel."
+        reaction: { by: tpr_siti, text: "I am obliged, Yang Arif. I will." }
+      - id: disbelieve
+        label: "Tell PW1 the court does not believe he spent eleven days searching"
+        rating: wrong
+        feedback: "A discrepancy is not a finding that a witness is lying, and the court does not make findings in the middle of cross-examination. Credibility is decided in the judgment."
+        reaction: { by: pw1, text: "(His jaw tightens.) I knew where it was, Yang Arif. I was waiting for him to call me. He never called." }
+  - id: ch_police_day
+    a: [pw2_found]
+    b: [dw1_threat]
+    expected: false
+    issue: "The OKT first said the police came to his factory the day after the quarrel. He corrected himself at once to two days, the fifteenth, which is the date in Koperal Lim's notebook."
+    labels: { explained: best, minor: best, unresolved: poor, material: wrong }
+    labelFeedback:
+      explained: "Right. He corrected himself at once, and the correction matches PW2's notebook. An accused person's slips get the same fair reading as anyone else's."
+      minor: "Right. Which day the police came to the factory does not touch any ingredient, and he put it right himself."
+      unresolved: "It was resolved. He corrected himself, and PW2's notebook says 15 August."
+      material: "This was not material. Nobody disputes the police found the car at his factory on 15 August."
+    responses:
+      - id: none
+        label: "Nothing more is needed. Let counsel carry on"
+        rating: best
+        feedback: "Right. A corrected slip on a side point needs no action from the bench."
+      - id: doubt
+        label: "Note that the OKT's evidence is unreliable"
+        rating: wrong
+        feedback: "One corrected slip on a date nobody disputes is no reason to doubt the rest of his evidence."
+
+comparison:
+  agreed:
+    - { text: "The Kancil BCD 2217 is registered to Rosli and was kept outside his house in Taman Sri Muda.", refs: [pw1_own] }
+    - { text: "Hafiz had the car and the key. It was found parked in the open at his workplace on 15 August, and he handed over the key at once.", refs: [pw2_found, pw2_key, pw2_no_tamper] }
+    - { text: "In December 2025, Rosli messaged Hafiz: “Kereta tu kau guna je la.”", refs: [pw1_whatsapp] }
+    - { text: "Hafiz owes Rosli RM 3,000. They quarrelled about it on 13 August, and the report was made the next morning.", refs: [pw1_debt, pw1_quarrel, dw1_debt_admit] }
+  disputed:
+    - { text: "Whether Rosli took back the permission in his message before 3 August.", refs: [pw1_no_withdraw, pw1_reexam, dw1_never_asked] }
+    - { text: "Whether Hafiz believed he was still allowed to use the car.", refs: [dw1_given, dw1_just_ask] }
+  prosecution:
+    - { text: "The owner was clear on oath: no permission this time.", refs: [pw1_no_consent, pw1_reexam] }
+    - { text: "Rosli says he took the permission back by mouth, around Hari Raya.", refs: [pw1_no_withdraw] }
+    - { text: "Old permission is not permanent permission. Hafiz kept the car while refusing to pay his debt.", refs: [dw1_debt_admit] }
+    - { text: "The report was late because Rosli did not want to call the police on family.", refs: [pw1_reexam_family], when: [{ beat: ch_days, is: invite_tpr }] }
+  defence:
+    - { text: "Rosli's own message told Hafiz to use the car, and nothing in writing ever took it back.", refs: [pw1_whatsapp, pw1_no_withdraw] }
+    - { text: "Hafiz used the car openly every day for two years, and paid its road tax in his own name.", refs: [dw2_all_time, pw2_roadtax, dw1_given] }
+    - { text: "Rosli knew Hafiz had the car, and never asked for it back. Only for the money.", refs: [pw1_knew, dw1_never_asked] }
+    - { text: "Asked by the court, Rosli admitted he never once asked for the car back.", refs: [pw1_asked_back], when: [{ beat: bq_pw1, is: asked_back }] }
+    - { text: "The neighbour never saw Rosli drive the Kancil after December.", refs: [dw2_rosli_drove], when: [{ beat: bq_dw2, is: rosli_drove }] }
+    - { text: "The report came the morning after Rosli said he would “make him suffer”.", refs: [pw1_quarrel, dw1_threat] }
+    - { text: "Puan Kamala heard that Rosli had said the car was Hafiz's for good.", refs: [dw2_hearsay], when: [{ beat: o_hearsay, is: overrule }] }
+
+lesson:
+  mattered:
+    - "Rosli's own message, D1, and the fact that nothing in writing ever took it back."
+    - "The timing: eleven days of silence about a car he knew his cousin had, then a report the morning after a quarrel over money."
+    - "How Hafiz used the car: openly, every day, at his own workplace, with the key and the road tax paid."
+  alternative: "Calling for the defence was sound, and an acquittal at the close of the prosecution case was also open. A conviction would have needed clear evidence that the permission was taken back before 3 August, and that Hafiz knew it."
+  takeaway: "An interested witness can be telling the truth about one thing and shading it about another. Test each part of his evidence on its own."
 
 truth:
   - { time: "Mar 2024", text: "Rosli gives Hafiz the spare key so he can get to his new job in Shah Alam.", court: proved }

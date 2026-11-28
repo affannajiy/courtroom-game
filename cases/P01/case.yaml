@@ -367,6 +367,14 @@ appeal:
   adverse: "The suspect, through counsel, applies to the High Court to revise the remand order."
   favourable: "The Public Prosecutor applies to the High Court to revise the refusal of remand."
 
+lesson:
+  mattered:
+    - "The cap. Section 380 carries up to 10 years, so a first order could be at most 4 days (CPC s.117(2)). Seven days was unlawful on its face."
+    - "The diary. The victim's phone and the CCTV were already seized and his statement recorded. Only the laptop was left to trace."
+    - "The suspect himself: a fixed address for two years, a job, and no previous record."
+  alternative: "A short order of 2 days was also defensible, if you thought the laptop lead needed him held. Four days was lawful but more than the diary showed was needed. Seven days was never open."
+  takeaway: "Remand is for what the investigation still needs, never because the suspect is probably guilty."
+
 truth:
   - { time: "18 Nov, 8.05 pm", text: "Amirul slips through the open gate of No. 12 and takes a laptop, a phone and RM 300.", court: not_before_court }
   - { time: "19 Nov", text: "He sells the laptop to a friend from the restaurant. The friend's number is saved in Amirul's phone.", court: not_before_court }

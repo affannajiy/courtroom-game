@@ -61,6 +61,10 @@ exhibits:
       - "Date and time of report: 10/07/2026, 09:40. Balai Polis Petaling Jaya."
       - "On 9/07/2026 at about 8.15 pm at the Pasar Malam Taman Megah, the fruit seller Lim Ah Seng suddenly punched me in the face. My nose bled a lot."
       - "I did nothing to him. I make this report for action."
+    tenderedBy: tpr_siti
+    source: "Made by PW1 at Balai Polis Petaling Jaya the next morning, and identified by him in court."
+    relatesTo: [hurt, private_defence]
+    concern: "It says the punch came “suddenly”, and says nothing about the argument PW1 accepts in court."
   - id: P2
     title: "Medical report, Klinik Kesihatan Seksyen 7 (fictional)"
     kind: medical
@@ -68,6 +72,10 @@ exhibits:
       - "Patient: Kumar a/l Rajan, 38. Examined 11/07/2026, 10:15."
       - "Findings: swelling and bruising over the nasal bridge. X-ray: undisplaced fracture of the nasal bone."
       - "Opinion: injuries consistent with a single blunt blow, such as a fist. Time of injury cannot be fixed precisely."
+    tenderedBy: tpr_siti
+    source: "Prepared by PW2, Dr Farah, who examined PW1 on 11 July."
+    relatesTo: [hurt]
+    concern: "The examination was two days after the event, so the time of the injury cannot be fixed."
   - id: P3
     title: "Phone video, 21 seconds, recorded by Wong Mei Ling"
     kind: video
@@ -76,6 +84,10 @@ exhibits:
       - "0:04 The older man (Lim Ah Seng) punches the other man (Kumar) once in the face."
       - "0:06 Kumar staggers back, hand to his nose. Ah Seng steps back, arms raised, shouting “Tolong! Tolong!”"
       - "0:21 Recording ends."
+    tenderedBy: tpr_siti
+    source: "Recorded by PW3 on her own phone, and identified by her in court. No s.90A certificate."
+    relatesTo: [hurt, by_accused, private_defence]
+    concern: "It starts after the shouting began. Whatever came before is not on it."
   - id: D1
     title: "Police report PJ/04398/26, made by Lim Ah Seng"
     kind: report
@@ -83,12 +95,17 @@ exhibits:
       - "Date and time of report: 09/07/2026, 23:05. Balai Polis Petaling Jaya."
       - "At about 8.15 pm Kumar, who sells kuih next to me, argued about my stall spot. He pushed me hard on the chest with both hands. I fell back against my table where my fruit knives were."
       - "He came at me again with his fist raised. I hit him once to stop him, then stepped back and shouted for help."
+    tenderedBy: dc_haziq
+    source: "Made by the OKT at Balai Polis Petaling Jaya at 11.05 pm the same night, and identified by him in court."
+    relatesTo: [private_defence]
+    concern: "The OKT's own account. It can show that his story has stayed the same, not prove the shove on its own."
 
 slots:
   - id: hurt
     label: "Hurt was caused"
     kind: ingredient
     claims: [L-025]
+    test: "The prosecution must prove that Kumar was hurt. Look at the medical evidence and the video together."
     questions:
       - id: q_hurt
         text: "Was hurt caused to Kumar?"
@@ -99,6 +116,7 @@ slots:
     label: "Voluntarily"
     kind: ingredient
     claims: [L-025]
+    test: "The hurt must be caused voluntarily: a deliberate act, not an accident."
     questions:
       - id: q_voluntary
         text: "Was the hurt caused voluntarily?"
@@ -109,6 +127,7 @@ slots:
     label: "By the OKT"
     kind: ingredient
     claims: [L-025]
+    test: "The prosecution must prove it was the OKT who caused the hurt."
     questions:
       - id: q_by
         text: "Was it the OKT who caused the hurt?"
@@ -119,6 +138,7 @@ slots:
     label: "Private defence (PC s.96–102)"
     kind: defence
     claims: [L-014]
+    test: "Nothing done in private defence is an offence (PC s.96). The right starts when there is a reasonable fear of danger to the body (s.102). It does not arise if there was time to get help from the authorities (s.99(3)), and it never extends to more harm than was necessary (s.99(4))."
     questions:
       - id: q_apprehension
         text: "When Ah Seng punched, was there a reasonable fear of danger to his body (s.102)?"
@@ -255,6 +275,13 @@ script:
     text: "Objection, Yang Arif. My learned friend is trying to contradict the witness with his own report."
     correct: overrule
     claims: [L-018]
+    reply:
+      by: dc_haziq
+      text: "Yang Arif, it is his own report. I have shown it to him, and the passage I rely on."
+    reasons:
+      - { id: drawn, label: "A witness may be cross-examined on his own earlier written statement, and counsel first drew his attention to the passage", rating: best, feedback: "Your reason was exact. That is what Evidence Act s.145(1) allows, and what it requires first." }
+      - { id: whose, label: "The report belongs to the prosecution, so the defence may not use it against PW1", rating: wrong, feedback: "Who tendered the report does not matter. It is PW1's own earlier written statement, and he may be cross-examined on it (Evidence Act s.145(1))." }
+      - { id: anything, label: "In cross-examination, counsel may put anything at all to a witness", rating: poor, feedback: "Too broad. What made this proper was that it was the witness's own earlier statement, and counsel drew his attention to the passage first (Evidence Act s.145(1))." }
     hint: "A witness may be cross-examined on an earlier written statement. What must counsel do first? Did he do it?"
     feedback:
       overrule: "You rightly overruled the objection. Counsel drew the witness's attention to the part of P1 he relied on, which is what Evidence Act s.145(1) requires before contradicting him with it."
@@ -344,6 +371,15 @@ script:
     stage: cross
     evidence: false
     text: "No further questions, Yang Arif."
+  - type: line
+    id: pw1_reexam_sudden
+    speaker: pw1
+    stage: reexam
+    key: true
+    mood: nervous
+    when: [{ beat: ch_report, is: invite_tpr }]
+    q: "Encik Kumar, why did you write that he punched you “suddenly”?"
+    text: "Because for me it was sudden, Puan. One second we are talking, next second my face is wet. | (Quieter.) Talking loud. Okay. Shouting."
 
   - type: decision
     id: bq_pw1
@@ -646,6 +682,13 @@ script:
     text: "Objection, Yang Arif. The OKT's own police report is self-serving. It should not go in."
     correct: overrule
     claims: [L-018]
+    reply:
+      by: dc_haziq
+      text: "Yang Arif, he made it the same night, three hours later, before he had ever spoken to a lawyer."
+    reasons:
+      - { id: consistency, label: "A statement made at about the time of the event may be proved to corroborate the witness", rating: best, feedback: "Your reason was exact (Evidence Act s.157). D1 shows his account has stayed the same since that night. It is not independent proof of the shove." }
+      - { id: proves, label: "Made so soon after, it proves what really happened", rating: poor, feedback: "It goes further than the rule. A former statement corroborates the witness: it shows consistency, not independent proof of the facts in it (Evidence Act s.157)." }
+      - { id: self_serving, label: "An accused person's own report is self-serving, so it can never go in", rating: wrong, feedback: "Not so. A former statement made at or about the time of the fact may be proved to corroborate the witness, the accused included (Evidence Act s.157)." }
     hint: "Can a statement made at or about the time of the event be used to show the witness's account has been consistent?"
     feedback:
       overrule: "You rightly admitted D1. A former statement made at or about the time of the fact may be proved to corroborate the witness (Evidence Act s.157). It shows consistency, not independent proof."
@@ -705,7 +748,6 @@ script:
     stage: chief
     key: true
     when: [{ beat: pf, is: call_defence }]
-    conflicts: [pw1_no_touch, pw1_deny_push]
     q: "Encik Mat Isa, what did you see?"
     text: "Kumar pushed Ah Seng with two hands. Hard. Ah Seng hit the table, and the pineapples fell, rolling everywhere. | Then Kumar went at him again, and Ah Seng punched once."
   - type: line
@@ -716,6 +758,13 @@ script:
     when: [{ beat: pf, is: call_defence }]
     q: "What were you selling that night?"
     text: "Durian. Musang King, fifty-eight ringgit a kilo that week. Very expensive this year."
+  - type: line
+    id: dw2_time
+    speaker: dw2
+    stage: chief
+    when: [{ beat: pf, is: call_defence }]
+    q: "What time was this?"
+    text: "Early. Eight o'clock like that. The crowd not come yet."
   - type: line
     id: dw2_friend
     speaker: dw2
@@ -765,6 +814,16 @@ script:
     when: [{ beat: pf, is: call_defence }]
     refs: [pw1_no_touch, pw2_findings, dw2_friend, dw1_not_mean]
     text: "Yang Arif, even taking the defence at its highest, a push does not justify a blow that broke a man's nose. | DW2 is the OKT's friend of twelve years. The force was more than necessary."
+  - type: line
+    id: sub_tpr_sudden
+    speaker: tpr_siti
+    stage: submission
+    evidence: false
+    when: [{ beat: pf, is: call_defence }, { beat: ch_report, is: invite_tpr }]
+    refs: [pw1_reexam_sudden]
+    text: "As for the word “suddenly” in P1, PW1 explained it. To the man whose nose was broken, it was sudden."
+
+  - { type: comparison, id: comparison, when: [{ beat: pf, is: call_defence }] }
 
   - { type: phase, id: ph_judg, phase: judgment, when: [{ beat: pf, is: call_defence }] }
   - { type: chambers, id: chambers, when: [{ beat: pf, is: call_defence }] }
@@ -886,23 +945,7 @@ reasoning:
       findingFeedback:
         applies: "Finding that private defence applied was open on the evidence: a shove into a table of knives, a second advance, one blow and an immediate retreat."
         not_applies: "Finding that private defence did not apply was open on the evidence, if the force was more than necessary or the shove was not accepted."
-  links:
-    - a: [pw1_no_touch, pw1_deny_push]
-      b: [dw2_saw_push, dw1_push]
-      type: contradiction
-      note: "Kumar says he never touched Ah Seng; Ah Seng and DW2 describe a two-handed shove."
-    - a: [dw1_push, dw1_report]
-      b: [dw2_saw_push]
-      type: corroboration
-      note: "Ah Seng's account in court, his report the same night, and DW2 all describe the shove."
-    - a: [pw3_started_after]
-      b: [pw1_no_touch]
-      type: contradiction
-      note: "The video cannot confirm Kumar's “I did nothing”: it began only after the shouting."
-    - a: [pw3_turn]
-      b: [dw2_saw_push, dw1_push]
-      type: corroboration
-      note: "Before she turned, PW3 heard a bang on a table and saw pineapples rolling. DW2 and the OKT describe Ah Seng being shoved into his fruit table."
+  links: []
   primaFacie:
     call_defence: best
     acquit: wrong
@@ -954,6 +997,135 @@ appeal:
   kind: appeal
   adverse: "The appellant, Lim Ah Seng, appeals against his conviction and sentence."
   favourable: "The Public Prosecutor appeals against the acquittal of the respondent, Lim Ah Seng."
+
+challenges:
+  - id: ch_report
+    a: [P1]
+    b: [pw1_argue, pw1_omits]
+    issue: "PW1's report, made the next morning, says the OKT punched him “suddenly” and that he did nothing. In court he accepts there was an argument first, and says they argue every week."
+    labels: { material: best, unresolved: good, explained: poor, minor: poor }
+    labelFeedback:
+      material: "Material. What came before the punch is the whole question in a private defence case, and his first account left it out."
+      unresolved: "Fair: his answer does not really resolve it. It is also material, because what came before the punch is the heart of the defence."
+      explained: "He gave a reason, that arguing is “normal”. It explains why he left out the argument, not why he wrote that the punch was sudden and he did nothing."
+      minor: "It may look like a small omission, but it goes to what came before the punch, which is the issue the case turns on."
+    responses:
+      - id: note
+        label: "Note it for the judgment"
+        rating: best
+        feedback: "Right. Counsel has already put it to him. The court notes it and weighs it with everything else about what came before the punch."
+      - id: invite_tpr
+        label: "Invite the TPR to deal with it in re-examination"
+        rating: good
+        feedback: "Fair. It gave the prosecution a chance to explain the word “suddenly”. The answer you got helped a little, and then let slip that there was shouting."
+        reaction: { by: tpr_siti, text: "I am obliged, Yang Arif." }
+      - id: dishonest
+        label: "Tell PW1 that his report was dishonest"
+        rating: wrong
+        feedback: "An incomplete report is not a finding of dishonesty, and the court does not make findings in the middle of cross-examination. Weigh it in the judgment."
+        reaction: { by: pw1, text: "(He grips the edge of the box.) I am the one with the broken nose, Yang Arif." }
+  - id: ch_bang
+    a: [pw1_no_touch, pw1_deny_push]
+    b: [pw3_turn]
+    issue: "PW1 says he never touched the OKT. Before she turned round to film, PW3 heard a bang, like something heavy hitting a table, and saw pineapples rolling across the road."
+    labels: { material: best, unresolved: good, explained: wrong, minor: wrong }
+    labelFeedback:
+      material: "Material. The only independent witness heard something hit the fruit table before the punch. That fits the shove the defence describes, and sits badly with “I never touch”."
+      unresolved: "Fair: she did not see what made the bang, so it does not settle what happened. It is also material, because it is the only independent evidence of what came before the punch."
+      explained: "Nothing in PW1's evidence explains the bang or the rolling fruit."
+      minor: "Not minor. It is the only independent evidence of what happened before the video starts."
+    responses:
+      - id: note
+        label: "Note it for the judgment"
+        rating: best
+        feedback: "Right. Your own question brought it out. The parties can deal with it in submissions, and you weigh it at the end."
+      - id: invite_dc
+        label: "Invite defence counsel to cross-examine PW3 on it"
+        rating: good
+        feedback: "Fair. An answer to the court's question can only be cross-examined on with the court's leave (Evidence Act s.165), so offering it was proper."
+        reaction: { by: dc_haziq, text: "I am grateful, Yang Arif. Only one question. Cik Wong, the bang came before the shouting? (She nods.) Thank you." }
+      - id: proves
+        label: "Tell PW3 that what she heard proves there was a shove"
+        rating: wrong
+        feedback: "She heard a bang. What caused it is for the court to decide in the judgment, on the whole record, not to announce to a witness."
+        reaction: { by: pw3, text: "(Her eyes go wide.) I… I only heard it, Yang Arif. I didn't see." }
+  - id: ch_push
+    a: [pw1_no_touch, pw1_deny_push]
+    b: [dw1_push, dw2_saw_push]
+    issue: "PW1 says he never touched the OKT. The OKT and DW2 both describe a hard, two-handed shove into the fruit table, and a second advance."
+    labels: { unresolved: best, material: best, explained: wrong, minor: wrong }
+    labelFeedback:
+      unresolved: "Right. Two accounts that cannot both be true. Nothing in the evidence explains it away, so it is for you to resolve in the judgment, weighing who has an interest and why."
+      material: "Right. Whether there was a shove decides whether private defence even arises."
+      explained: "Nothing explains it. One side says there was a shove, the other says there was not."
+      minor: "Not minor. Without a shove, there is no private defence to consider."
+    responses:
+      - id: note
+        label: "Note it for the judgment"
+        rating: best
+        feedback: "Right. A straight conflict between witnesses is resolved in the judgment, on the whole record: DW2's friendship with the OKT, PW1's incomplete report, and what PW3 heard."
+      - id: ask_sure
+        label: "Ask the defence witness yourself whether he is really sure"
+        rating: poor
+        feedback: "Testing a defence witness is the TPR's job in cross-examination. From the bench, the question only invites a firmer answer."
+      - id: decide
+        label: "Say that the court accepts DW2 and the OKT over PW1"
+        rating: wrong
+        feedback: "That decides the case before the evidence is closed and before submissions. Credibility is decided in the judgment."
+        reaction: { by: tpr_siti, text: "Yang Arif, with respect, the defence case is not even closed." }
+  - id: ch_time
+    a: [P1, D1]
+    b: [dw2_time]
+    expected: false
+    issue: "Both police reports put the incident at about 8.15 pm. DW2 says it was “eight o'clock like that”."
+    labels: { minor: best, explained: good, unresolved: poor, material: wrong }
+    labelFeedback:
+      minor: "Right. A quarter of an hour, given as “eight o'clock like that”, touches nothing in the case."
+      explained: "Fair. He was plainly giving a rough time, and nobody disputes when it happened."
+      unresolved: "There is nothing to resolve. A rough time, a few minutes off, does not need explaining."
+      material: "Not material. Nobody disputes when the punch happened."
+    responses:
+      - id: none
+        label: "Nothing more is needed. Let counsel carry on"
+        rating: best
+        feedback: "Right. A rough time on an undisputed point needs no action from the bench."
+      - id: doubt
+        label: "Note that DW2's evidence is unreliable"
+        rating: wrong
+        feedback: "A rough time a few minutes off is no reason to doubt the rest of his evidence. His friendship with the OKT is the real point to weigh."
+
+comparison:
+  agreed:
+    - { text: "The two vendors argued over the stall spot that evening.", refs: [pw1_argue, pw1_spot] }
+    - { text: "The OKT punched PW1 once in the face, and broke his nose.", refs: [pw2_findings, pw2_one_blow, dw1_came_again] }
+    - { text: "Straight after the punch, the OKT stepped back with his hands up, shouting for help.", refs: [pw3_help] }
+    - { text: "The OKT's fruit knives were on the table behind him.", refs: [pw1_knives] }
+    - { text: "PW3's video starts after the shouting began. She did not see what came before.", refs: [pw3_started_after] }
+  disputed:
+    - { text: "Whether PW1 shoved the OKT into the table and came at him again.", refs: [pw1_deny_push, dw1_push, dw2_saw_push] }
+    - { text: "If he did, whether one punch was more harm than was necessary.", refs: [dw1_came_again, dw1_no_time, dw1_not_mean] }
+  prosecution:
+    - { text: "PW1 never touched the OKT.", refs: [pw1_no_touch, pw1_deny_push] }
+    - { text: "Even at its highest, a push does not justify a blow that broke a man's nose.", refs: [pw2_findings] }
+    - { text: "The only witness to the shove besides the OKT is his friend of twelve years.", refs: [dw2_friend] }
+    - { text: "The OKT could have walked away, or called for help first.", refs: [dw1_no_time] }
+    - { text: "PW1 explained the word “suddenly” in his report.", refs: [pw1_reexam_sudden], when: [{ beat: ch_report, is: invite_tpr }] }
+  defence:
+    - { text: "PW1 shoved the OKT with both hands into a table of knives, and came at him again.", refs: [dw1_push, dw1_came_again, dw2_saw_push] }
+    - { text: "The OKT reported the shove to the police the same night.", refs: [dw1_report], when: [{ beat: o_d1, is: overrule }] }
+    - { text: "One blow, and then he stepped back at once and called for help.", refs: [pw2_one_blow, pw3_help] }
+    - { text: "It happened in seconds, with his back against the table.", refs: [dw1_no_time] }
+    - { text: "PW1's own report left out the argument, and called the punch “sudden”.", refs: [pw1_omits], when: [{ beat: o_p1, is: overrule }] }
+    - { text: "Before she turned round, PW3 heard a bang on a table and saw the fruit rolling.", refs: [pw3_turn], when: [{ beat: bq_pw3, is: turn }] }
+    - { text: "PW1 could not say his hands were down when he was punched.", refs: [pw1_hands], when: [{ beat: bq_pw1, is: hands }] }
+
+lesson:
+  mattered:
+    - "The video was genuine, but it started after the shouting. What came before had to come from the witnesses."
+    - "The account of the shove, from the OKT, DW2 and the report made the same night, against PW1's denial and his incomplete report. DW2's friendship with the OKT was a fair reason for caution."
+    - "One blow, then an immediate retreat. That is where the proportionality question was decided, either way."
+  alternative: "Both verdicts were open. An acquittal, if you found the OKT acted in private defence. A conviction, if you did not accept the shove, or found one punch was more harm than necessary. Acquitting at the close of the prosecution case was not open: every ingredient had credible evidence."
+  takeaway: "A genuine recording can still be incomplete. Always ask what happened before it started."
 
 truth:
   - { time: "8.10 pm", text: "Kumar moves his kuih table into the spot Ah Seng has used for twelve years.", court: proved }

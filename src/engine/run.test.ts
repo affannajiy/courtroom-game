@@ -320,9 +320,12 @@ describe('C01 tutorial', () => {
   });
 
   it('legacy cases note only the conflicts they expect', () => {
-    const c02 = getCase('C02')!;
-    const line = c02.script.find((b) => b.type === 'line' && b.conflicts?.length);
-    if (!line || line.type !== 'line') throw new Error('C02 has no legacy conflict');
+    // No shipped case uses the legacy shape any more, so build one: C02 without challenges.
+    const c02 = structuredClone(getCase('C02')!);
+    delete c02.challenges;
+    const line = c02.script.find((b) => b.id === 'pw1_knew');
+    if (!line || line.type !== 'line') throw new Error('C02 has no pw1_knew line');
+    line.conflicts = ['pw1_late'];
     const run = walkTo(c02, line.id);
     expect(noteConflict(c02, run, line.id, line.conflicts![0]!).links).toHaveLength(1);
     const other = courtRecord(c02, run).find((e) => e.evidence && e.line.id !== line.id && !line.conflicts!.includes(e.line.id))!;

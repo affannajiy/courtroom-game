@@ -1,12 +1,16 @@
 # THE BENCH: Hearing redesign plan (v0.3)
 
-Status: **design agreed 27 November 2026 (grill session). C01 pass built 27 November 2026, waiting for the owner's play-test.**
+Status: **design agreed 27 November 2026 (grill session). C01 pass built 27 November 2026. C02, C03, P01 and P05 converted 27 November 2026, waiting for the owner's play-test.**
 
 Notes from the C01 build:
 
-- **Not built yet, on purpose.** Choosing the wording of the judgment blocks (R7): the draft is built from your notes, but you cannot reword it yet. The `defer` ruling (R10): it is not in C01 and its legal basis is not verified. C02, C03, P01 and P05 still use the legacy conflict notes and have no comparison or lesson; they stay playable. Pin-board CSS that nothing uses any more is still in `styles.css`.
+- **Not built yet, on purpose.** Choosing the wording of the judgment blocks (R7): the draft is built from your notes, but you cannot reword it yet. The `defer` ruling (R10): it is not in C01 and its legal basis is not verified. No shipped case uses the legacy `conflicts` field or `reasoning.links` any more. The engine still supports them (a test builds a legacy copy of C02), so they can be removed later. Pin-board CSS that nothing uses any more is still in `styles.css`.
 - **No new legal claims.** The objection reasons and challenge feedback stay inside the claims each beat already cites (L-009, L-017, L-019, L-029, L-030, L-032). The discrepancy labels carry no claim.
 - **C01 challenges:** `ch_face` (the guided one), `ch_light` (only if the leading answer stands), `ch_photo` (only if you asked the IO about the photograph), and `ch_date` (a corrected slip, `expected: false`, to show that not every discrepancy matters).
+- **C02 challenges:** `ch_permission` (Rosli's denial against his own message, D1), `ch_days` ("eleven days searching" against "I knew he had it"; inviting the TPR unlocks a re-examination answer), and `ch_police_day` (the OKT's own corrected slip, `expected: false`, so the accused gets the same fair reading).
+- **C03 challenges:** `ch_report` (P1's "suddenly" against the argument he accepts; inviting the TPR unlocks a re-examination answer), `ch_bang` (only if you asked PW3 what made her turn), `ch_push` (a straight conflict of accounts, where "unresolved" and "material" are both best), and `ch_time` (DW2's rough time, `expected: false`).
+- **P01 and P05** have no slots or testimony, so they only got the `lesson:` card. Their slot `test:` fields do not apply.
+- **C03 slot tests** for hurt, voluntariness and identity are plain words with no section: L-025 covers only the s.323 penalty, not the definition of hurt.
 - **Saves.** `RUN_VERSION` is 2. A v1 case in progress is dropped with a notice on the docket; finished cases and the appeal record are kept.
 
 Goal: the later stages felt like an evidence-management dashboard (pin buttons on every line, a Notebook tab, a drag slot board in Chambers). The transcript and the current speaker become the centre again, and one decision is shown at a time. The player is the judge, never the detective or counsel.

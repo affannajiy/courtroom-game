@@ -402,6 +402,14 @@ appeal:
   adverse: "The appellant, Kevin Raj a/l Selvam, appeals against sentence."
   favourable: "The Public Prosecutor appeals against sentence as manifestly inadequate."
 
+lesson:
+  mattered:
+    - "His age. At 19 he was a youthful offender, so the options in CPC s.293 were open."
+    - "An early plea, a first offence, and RM 340 repaid in full."
+    - "His mother in court, which made a release to her care a real option."
+  alternative: "Release to his mother, community service, and a bond without recording a conviction were all equally sound. A bond after conviction or a modest fine were lawful, but left him with a conviction."
+  takeaway: "Sentencing has a range. For a young first offender who has repaid, start from rehabilitation, not from a trend in the area."
+
 truth:
   - { time: "Sep 2026", text: "Puan Lakshmi loses her cleaning job. The rent is late.", court: proved }
   - { time: "2 Oct 2026", text: "Kevin takes groceries for the house and is stopped at the exit.", court: proved }
